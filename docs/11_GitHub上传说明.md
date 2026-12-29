@@ -1,6 +1,6 @@
 # GitHub 上传说明
 
-> 当前状态：本地 Git 仓库已提交（`main` 分支，HEAD `41d303d`）；**尚未推送到 GitHub**——当前环境没有 GitHub 账号凭据（无 git/gh，SSH key 为 Gitee），已向用户请求仓库地址 + 细粒度 PAT，但尚未收到实际值。本文档给出一步上传命令与手工备选。
+> 当前状态：本地 Git 仓库已提交（`main` 分支；HEAD 见 `git log -1`）；**尚未推送到 GitHub**——当前环境没有 GitHub 账号凭据（无 git/gh，SSH key 为 Gitee），已向用户请求仓库地址 + 细粒度 PAT，但尚未收到实际值。本文档给出一步上传命令与手工备选。
 
 ## 1. 一次上传所需
 

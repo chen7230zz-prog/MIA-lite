@@ -34,5 +34,3 @@ results/dense/cache/
 # GitHub release binaries are attached to Releases; keep the local exe out of git history
 release/*.exe
 release/*.zip
-
-_tools/

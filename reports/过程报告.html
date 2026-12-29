@@ -1,0 +1,1521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIA-lite 研究对照与过程报告</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+:root { --ink:#16221c; --muted:#5c6b63; --green:#166b4e; --cream:#f7f5ef; --line:#dbe4dd; --accent:#c08457; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+       color: var(--ink); line-height: 1.72; font-size: 10.6pt; max-width: 820px; margin: 0 auto;
+       padding: 28px 30px 50px; background: #fff; }
+h1 { font-family: "Georgia", "Noto Serif SC", "Songti SC", serif; font-size: 23pt; color: #0f3d2e;
+     line-height: 1.3; margin: 0 0 8px; border-bottom: 3px solid #166b4e; padding-bottom: 12px; }
+h2 { font-family: "Georgia", "Noto Serif SC", "Songti SC", serif; font-size: 15pt; color: #0f3d2e;
+     margin: 28px 0 10px; border-left: 5px solid #c08457; padding-left: 10px; page-break-after: avoid; }
+h3 { font-size: 11.6pt; color: #1d4e3d; margin: 18px 0 7px; page-break-after: avoid; }
+h4 { font-size: 10.8pt; color: #2c4638; margin: 14px 0 5px; }
+p { margin: 7px 0; text-align: justify; }
+a { color: #166b4e; text-decoration: none; }
+code { background: #eef3ef; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 9pt; }
+pre { background: #0f1d18; color: #d9efe5; padding: 12px 14px; border-radius: 8px; font-size: 8.6pt;
+      line-height: 1.5; overflow-x: auto; page-break-inside: avoid; }
+pre code { background: transparent; color: inherit; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; font-size: 8.4pt; page-break-inside: avoid; }
+th { background: #eef5f0; color: #1c3a2d; text-align: left; padding: 6px 7px; border-bottom: 1.4px solid #b9d2c2; }
+td { padding: 5px 7px; border-bottom: 0.7px solid #e3ebe6; vertical-align: top; }
+tr:nth-child(even) td { background: #fafcfa; }
+blockquote { margin: 12px 0; padding: 10px 14px; background: #f7f5ef; border-left: 4px solid #c08457;
+             color: #405148; font-size: 9.8pt; }
+figure { margin: 16px 0; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid #e0e8e2; border-radius: 6px; }
+figcaption, .caption { color: var(--muted); font-size: 8.8pt; margin-top: 5px; }
+hr { border: none; border-top: 1px solid #dbe4dd; margin: 24px 0; }
+ul, ol { padding-left: 22px; }
+li { margin: 3px 0; }
+.small { font-size: 9pt; color: var(--muted); }
+strong { color: #10271f; }
+@media print {
+  body { max-width: none; padding: 0; font-size: 10.2pt; }
+  h2 { page-break-before: auto; }
+  table { font-size: 8pt; }
+  figure img { max-height: 155mm; object-fit: contain; }
+}
+</style>
+</head>
+<body>
+<h1 id="mia-lite">面向对话记忆筛选过程的轻量级可观测工具 MIA-lite：设计、实现与对照实验</h1>
+<p><strong>——程序性交付阶段过程报告（研究对照与过程报告）</strong></p>
+<blockquote>
+<p>课题：面向对话记忆筛选过程的轻量级可观测工具设计与实现<br />
+学生：张宸（20230742146，网络工程2301）　指导教师：杨永旭、李林娟<br />
+依据：兰州工商学院本科毕业论文（设计）开题报告<br />
+版本：MIA-lite 1.0.0 ｜ 报告生成日期：2026-12-29 ｜ 数据版本：见 <code>data/manifests/build_manifest.json</code><br />
+报告性质：<strong>程序性交付阶段的研究对照与过程报告，不是学位论文正文</strong>。论文正文暂未撰写。</p>
+</blockquote>
+<hr />
+<h2 id="_1">摘要</h2>
+<p>大语言模型在长程对话中依赖外部记忆检索，但受上下文窗口与推理成本约束，候选记忆必须在有限 Token 预算内完成排序、装入与淘汰。现有长期记忆研究与可观测平台多以最终问答、检索结果或调用链为观测单位，较少把“某条候选记忆为何入选或被淘汰”作为可逐条复核的对象。本文设计并实现离线审计工具 <strong>MIA-lite</strong>：以 <code>dialog.json</code> 与 <code>memory.json</code> 为输入，使用关键词重叠与指数时间衰减构造复合分数，在 Token 预算与条数上限下执行确定性贪心装入，并记录每条候选的评分构成、Token 成本、排序位置、入选状态与五类淘汰原因；同时以 0-1 背包动态规划给出评分目标下的精确参照。我们在 LoCoMo、LongMemEval-S 与 PerLTQA v2 上构建了 200 个查询、4,000 个候选—查询对的主基准（候选池均 ≥200），在统一候选、计数、预算与装入口径下比较 Random、Recency、Keyword、BM25、Contriever、BGE-M3 与 MIA-lite，并完成预算/K 敏感性、25 组 α×H 消融、统计检验与 CPU 成本测评。主实验中，稠密检索在精度上明显领先：BGE-M3 的 nDCG@10=0.635±0.214、Contriever=0.572±0.222，均显著高于 MIA-lite 的 0.437±0.258 与 BM25 的 0.441±0.291（Holm p&lt;0.001，大效应量）。MIA-lite 与 BM25 的 nDCG 差异不显著（Holm p=0.497）；在规则方法内部，MIA 的 Recall（0.343）与 Precision（0.483）均值略高，但 Holm 校正后不显著；MIA 在 LongMemEval-S 上优于词法基线（nDCG 0.493），在 PerLTQA（0.322 vs BM25 0.431）与千级全池（0.308 vs BM25 0.385）上不及 BM25。贪心相对评分目标 DP 的平均损失为 5.63%（中位数 0.11%，51.5% 查询存在非零损失），入选集合 Jaccard=0.649。消融显示 α=0.9、H=7 最优（nDCG=0.439），IDF 与长度归一变体可进一步提升 nDCG（0.447），说明“简单重叠”并非不可改进。成本方面，MIA 评分+装入仅 0.98ms/查询，BGE-M3/Contriever 的缓存语料在线查询分别为 70.0/21.5ms（约 71/22 倍），冷启动摊销约 2.49/2.38s；稠密方法以数量级成本换取约 0.13–0.20 的 nDCG 提升。<strong>本报告的标签为证据可追溯的银标准标签，未实施人工双标，因而不报告人工加权 κ；可用性研究未招募被试，不报告参与者结果。</strong> 上述限制不影响程序、数据、对照流程与过程证据的完整性，但论文阶段必须补做真实人工标注与可用性测试后才能作出确定性结论。</p>
+<p><strong>关键词</strong>：对话记忆；记忆筛选；可观测性；审计；Token 预算；0-1 背包；可复现评测</p>
+<h2 id="abstract">Abstract</h2>
+<p>Long-term dialogue assistants retrieve candidate memories from an external store and must rank, select and reject them under a tight token budget. Existing evaluations usually observe final answers or retrieved lists, leaving the item-level filtering decision—why a memory was selected or rejected—largely opaque. This report presents <strong>MIA-lite</strong>, a lightweight, offline observability tool for dialogue-memory filtering. It takes <code>dialog.json</code> and <code>memory.json</code>, computes a keyword-overlap and exponential-recency composite score, applies deterministic greedy packing under token-budget and count caps, and records for every candidate its score components, token cost, rank, decision and one of five rejection reasons. An exact 0-1 knapsack DP provides a reference optimum for the same score objective. On a 200-query, 4,000-pair benchmark built from LoCoMo, LongMemEval-S and PerLTQA v2 (candidate pools ≥200), we compare Random, Recency, Keyword, BM25, Contriever, BGE-M3 and MIA-lite under a shared candidate, token-count, budget and packing protocol. Dense retrieval leads on accuracy: BGE-M3 reaches nDCG@10=0.635±0.214 and Contriever 0.572±0.222, both significantly above MIA-lite (0.437±0.258) and BM25 (0.441±0.291; Holm p&lt;0.001, large effects). MIA-lite is statistically indistinguishable from BM25 on nDCG (Holm p=0.497); within lexical methods it has slightly higher Recall (0.343) and Precision (0.483), though these differences are not significant after Holm correction. MIA-lite beats lexical baselines on LongMemEval-S (nDCG 0.493) but trails BM25 on PerLTQA (0.322 vs 0.431) and on the full pool (0.308 vs 0.385). Greedy packing loses 5.63% of the DP objective on average (median 0.11%; Jaccard=0.649). An α×H ablation peaks at α=0.9, H=7 (nDCG=0.439), and IDF/length-normalised variants improve nDCG to 0.447, showing that plain overlap is not the ceiling. MIA-lite scores and packs a query in 0.98 ms, versus 70.0/21.5 ms online for BGE-M3/Contriever with a cached corpus (≈71/22×), and ≈2.49/2.38 s when corpus encoding is amortised. <strong>Labels are evidence-grounded silver labels; no human double annotation or human usability study was conducted in this phase, so no human κ or participant outcomes are reported.</strong> These are explicitly disclosed as limitations that must be addressed before drawing confirmatory conclusions.</p>
+<p><strong>Keywords</strong>: dialogue memory; memory filtering; observability; audit; token budget; 0-1 knapsack; reproducible evaluation</p>
+<hr />
+<h2 id="1">1 引言</h2>
+<h3 id="11">1.1 问题背景</h3>
+<p>大语言模型已广泛用于智能问答、个人助理与任务型智能体。持续服务要求系统在多轮、跨会话交互中反复调用历史信息，但上下文窗口长度与推理成本使系统无法把全部历史写入每轮提示词。典型做法是从外部记忆库检索候选记忆，再依据当前问题与 Token 预算完成筛选；筛选结果直接决定进入上下文的信息构成，并影响后续回答。当候选数量较多、预算有限时，如何在有限成本内保留有用记忆并使筛选依据可检查，是记忆系统落地中的现实问题。</p>
+<p>已有研究提出了分层上下文管理、综合考虑相关性/近期性/重要性的检索、以及提示词压缩等方法，但多从最终问答或检索结果评价这些设计，对记忆条目在筛选阶段的评分、成本与淘汰原因缺乏系统记录。在实际开发与调试中，仅知道“哪些记忆被写入提示词”往往不足以定位问题：开发者还需要知道每条候选记忆的相关性得分、时间得分、Token 占用、排序位置以及未入选的原因。例如，当无关记忆进入上下文、相关记忆被遗漏或预算利用率偏低时，缺少这些中间信息就难以判断问题出在检索、评分还是预算分配环节。</p>
+<p>本课题设计并实现 <strong>MIA-lite（Memory Injection Audit Lite）</strong>：以对话与候选记忆为输入，以“关键词重叠+时间衰减”计算复合分数，在 Token 预算约束下完成候选记忆筛选，并生成包含入选条目、评分构成、Token 数与淘汰原因的 Markdown/HTML 审计报告。工具采用 Python 实现，离线运行、不调用在线大模型，可作为记忆系统开发过程中的离线调试组件。</p>
+<h3 id="12">1.2 研究问题</h3>
+<p>与开题报告一致，本报告围绕四个问题组织证据：</p>
+<ul>
+<li><strong>RQ1（排序质量）</strong>：关键词+时间复合评分相对 Random、Recency、Keyword、BM25 与稠密检索，排序质量差异有多大？增益在哪些预算区间与数据子集上稳定？</li>
+<li><strong>RQ2（预算与淘汰）</strong>：Token 预算从 80 放宽到 1000 时，各方法的排序、预算利用率与淘汰构成如何变化？贪心装入相对评分目标最优解的损失有多大？</li>
+<li><strong>RQ3（审计可用性）</strong>：条目级评分、Token 成本与淘汰原因能否帮助定位“相关记忆被误淘汰”？现有审计信息能回答什么、不能回答什么？</li>
+<li><strong>RQ4（成本—精度）</strong>：规则化方法相对稠密语义检索能节省多少计算开销，精度损失处于什么范围？</li>
+</ul>
+<h3 id="13">1.3 主要工作与贡献</h3>
+<ol>
+<li><strong>条目级筛选审计</strong>：把观测粒度细化到单条候选记忆，固定记录 <code>K_i</code>、<code>T_i</code>、<code>S_i</code>、Token 数、排序位置、入选状态、累计 Token 与淘汰原因，并输出机器可读 JSON/CSV 与人工可读的 Markdown/HTML 报告。</li>
+<li><strong>统一口径的对照评测</strong>：在相同候选集合、Token 计数器、预算、K 上限与贪心装入程序下，比较 7 种方法；以 5 折按查询分层交叉验证选择 MIA/BM25 参数；同时报告全池压力测试、α×H 消融、单因素对照、IDF/长度归一变体与贪心—DP 差距。</li>
+<li><strong>可复现的研究软件</strong>：固定随机种子、数据/模型哈希、环境快照与运行清单；核心功能有单元/集成/边界测试；提供离线可视化工作台（总览、审计、对照、消融与成本、数据与标注、可用性研究、报告与复现）。</li>
+<li><strong>诚实的边界与可执行的人工研究方案</strong>：交付标注手册、盲标队列、双人录入/仲裁/加权 κ 工具与可用性研究方案；本阶段明确使用银标准标签、未实施人工标注与被试研究，不伪造数据或显著性。</li>
+</ol>
+<h3 id="14">1.4 范围与边界</h3>
+<p>本报告<strong>不撰写学位论文正文</strong>，只交付程序性成果及其研究对照与过程证据。工具不构建完整长期记忆系统，不生成回答，不替代在线监控平台；不把离线结果表述为真实系统的在线注入日志；不把 DP 的评分目标最优表述为真实相关性最优。人工双标、可用性被试与论文写作列为后续阶段，详见 §6.4 与 <code>docs/05_可用性研究方案.md</code>。</p>
+<hr />
+<h2 id="2">2 相关工作与定位</h2>
+<h3 id="21">2.1 长期对话记忆的组织与检索</h3>
+<p>MemGPT 将模型上下文划分为主上下文与外部存储，以分页式管理在有限窗口内调用外部记忆[1]；Generative Agents 把历史经历保存为自然语言记忆，检索时综合相关性、近期性与重要性[2]；MemoryBank 借鉴艾宾浩斯遗忘曲线，以时间衰减与重要性对记忆进行强化或遗忘[3]。这些工作说明记忆检索不能只看内容相关性，还需考虑时间因素与记忆价值。A-Mem 通过结构化笔记与动态关联组织记忆[6]，SeCom 利用主题分段与压缩记忆单元改进记忆构建与检索[7]。不过，它们主要关注记忆组织与检索策略的整体效果，较少把每条候选记忆的评分、Token 成本与未入选原因作为独立输出，因而难以支持逐条检查。</p>
+<h3 id="22">2.2 长期记忆评测数据</h3>
+<p>LoCoMo 包含 10 段长跨度对话，覆盖多跳、时间、开放域、单跳与对抗性问题[4]；LongMemEval 围绕信息提取、多会话推理、时间推理、知识更新与拒绝回答五类能力设置 500 个问题，并把长期记忆流程划分为索引、检索与阅读阶段[5]；PerLTQA 将个人资料、社会关系、事件与对话纳入统一评测，设置记忆分类、检索与融合子任务[18]。中文场景中，LeMon/DuLeMon/PLATO-LTM 关注跨会话人物信息一致性，ChMapData 研究基于历史对话的主动对话[17,19]。这些数据与系统为候选记忆构造与评价提供基础，但其原始任务主要面向最终问答或记忆组织，单条记忆在排序与预算筛选中的表现仍需额外标注与指标。</p>
+<h3 id="23">2.3 上下文压缩与预算控制</h3>
+<p>LLMLingua 采用粗到细的提示词压缩与 Token 级迭代压缩，在降低输入长度的同时尽量保留语义信息[8]；LongLLMLingua 进一步考虑长上下文中的关键信息密度、位置偏差与推理成本[9]；LLMLingua-2 将提示词压缩建模为 Token 分类任务[10]。这些方法与 MIA-lite 都面对有限 Token 预算，但处理粒度不同：前者压缩提示词内部的 Token 或词语，本工具第一版以<strong>完整候选记忆</strong>为单位决定保留或淘汰，并记录每条记忆的 Token 占用。因此，LLMLingua 系列适合作为预算控制与后续细粒度压缩的参考，其压缩率指标不能直接与 Precision@K 等排序指标比较。</p>
+<h3 id="24">2.4 记忆治理与应用可观测性</h3>
+<p>记忆治理方面，TimlMemBench 关注事实撤销、信息更新、隐私范围、来源追溯与记忆激活等治理问题[11]；ROME 通过因果干预定位并编辑事实关联[12]；ALCE 研究带引用文本的生成与自动评价[13]；Cheng 等系统梳理个人信息泄露风险[14]；MemGAS 通过多粒度记忆关联与自适应路由平衡信息完整性与噪声[15]。工程界则形成了以调用链追踪与端到端评测为核心的工具链：LangSmith、Langfuse、Arize Phoenix 等平台通常记录每次调用的提示词、检索结果与输出；Ragas 将忠实度、答案相关性与上下文召回等指标封装为可计算评分[16]。这类工具的观测单位通常是调用或问答结果，对候选记忆在预算筛选阶段的逐条决策与淘汰原因记录有限。</p>
+<h3 id="25">2.5 定位对照</h3>
+<p><strong>表 1 代表性工作与 MIA-lite 的定位对照</strong></p>
+<table>
+<thead>
+<tr>
+<th>工作/工具</th>
+<th>观测对象</th>
+<th>是否记录条目级淘汰原因</th>
+<th>是否需在线模型/服务</th>
+<th>是否报告 Token 成本</th>
+<th>与 MIA-lite 的关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MemGPT[1]</td>
+<td>上下文分页与外部记忆</td>
+<td>否（系统行为）</td>
+<td>是</td>
+<td>间接</td>
+<td>记忆组织参照，非审计工具</td>
+</tr>
+<tr>
+<td>Generative Agents[2]</td>
+<td>记忆检索与行为</td>
+<td>否</td>
+<td>是</td>
+<td>间接</td>
+<td>相关性/近期性/重要性综合评分的思想来源</td>
+</tr>
+<tr>
+<td>MemoryBank[3]</td>
+<td>记忆强化/遗忘</td>
+<td>否</td>
+<td>是</td>
+<td>间接</td>
+<td>时间衰减思想来源</td>
+</tr>
+<tr>
+<td>LoCoMo / LongMemEval / PerLTQA[4,5,18]</td>
+<td>最终问答/检索</td>
+<td>否</td>
+<td>视任务</td>
+<td>否</td>
+<td>本工作候选与证据来源</td>
+</tr>
+<tr>
+<td>LLMLingua 系列[8–10]</td>
+<td>提示词 Token 压缩</td>
+<td>否（压缩单元）</td>
+<td>是</td>
+<td>是</td>
+<td>Token 预算控制参照，粒度不同</td>
+</tr>
+<tr>
+<td>LangSmith / Langfuse / Phoenix</td>
+<td>调用链、检索与输出</td>
+<td>部分（调用级）</td>
+<td>是</td>
+<td>是</td>
+<td>在线观测平台；MIA-lite 互补而非替代</td>
+</tr>
+<tr>
+<td>Ragas[16]</td>
+<td>端到端 RAG 指标</td>
+<td>否</td>
+<td>是</td>
+<td>否</td>
+<td>评价框架；不审计预算筛选过程</td>
+</tr>
+<tr>
+<td><strong>MIA-lite（本工作）</strong></td>
+<td><strong>单条候选记忆的评分/Token/排序/淘汰</strong></td>
+<td><strong>是（5 类原因）</strong></td>
+<td><strong>否（离线）</strong></td>
+<td><strong>是（逐条）</strong></td>
+<td>轻量离线审计与统一对照</td>
+</tr>
+</tbody>
+</table>
+<p>综合来看，长期对话记忆研究已形成从记忆组织、检索评分、评测数据到上下文压缩、应用可观测性的脉络；但“条目级筛选过程”仍缺少轻量、可离线复现的审计手段。MIA-lite 不提出新的记忆模型，而是把筛选过程从整体行为中单独抽出，并给出在统一预算与计数口径下比较规则方法与语义方法的实验框架。</p>
+<hr />
+<h2 id="3">3 系统设计与实现</h2>
+<h3 id="31">3.1 总体架构与数据流</h3>
+<p>MIA-lite 由输入校验、预处理、评分、预算筛选、DP 参照、审计产物与实验/可视化层组成，数据流如图 1 所示。核心管线完全离线；一次审计只依赖两份 JSON 输入、一个显式配置和当前环境，不触发网络请求或模型调用。实验层复用同一套 <code>score → select → evaluate</code> 函数，确保 CLI 审计与对照实验不是两套实现。</p>
+<p><img alt="图 1 系统架构与审计数据流" src="figures/fig_architecture.png" /></p>
+<p><em>图 1 系统架构与审计数据流。左侧为输入与校验，中部为评分、预算/条数装入与 DP 参照，右侧为审计产物、对照实验与可视化工作台。</em></p>
+<h3 id="32">3.2 输入契约与校验</h3>
+<p><code>dialog.json</code> 记录对话编号、查询编号、当前问题、时间基准与对话上下文；<code>memory.json</code> 记录记忆编号、文本、创建时间与可选来源。为便于对接不同数据源，实现接受字段别名（如 <code>query</code>、<code>current_time</code>、<code>id</code>、<code>content</code>），但所有产物均规范化到统一字段。校验区分两类：</p>
+<ul>
+<li><strong>fatal error</strong>：文件不存在、非法 JSON、根类型错误、缺 <code>question</code> 或 <code>time_reference</code>、<code>messages</code> 非数组、重复 <code>turn_id</code>、缺/重复 <code>memory_id</code>、空记忆文本等。</li>
+<li><strong>warning</strong>：缺 <code>conversation_id</code>/<code>query_id</code>/<code>messages</code>、空 turn 文本、非法 turn 时间、缺/非法 <code>created_at</code>、<code>conversation_id</code> 不一致、tokenizer 回退等。</li>
+</ul>
+<p>warning 不阻断审计，但会写入 <code>warnings</code> 与 <code>overview.warning_counts</code>，并在报告与界面中展示。每次运行保存输入文件 SHA-256、配置、Tokenizer 描述、环境快照与运行耗时；<code>audit_id</code> 由规范化输入与配置的 SHA-256 派生，因此同一输入与配置可复现同一编号。</p>
+<h3 id="33-token">3.3 预处理与 Token 计数</h3>
+<p>查询与记忆采用统一预处理：Unicode NFKC 与全半角归一、英文小写、去除所有格 <code>'s</code>、中文区间使用 jieba 分词、英文/数字使用 <code>[a-z0-9]+</code>、去停用词、英文单字符丢弃（数字除外）、中文单字内容词保留。数字做归一（去前导零、去小数尾零），使 <code>05</code>、<code>5.0</code>、<code>5</code> 等价。停用词表保留 <code>before/after/first/last/next/today/yesterday</code> 等时间内容词，避免把时间线索当噪声删除。</p>
+<p>Token 计数首选 <code>tiktoken cl100k_base</code>，记录库版本与编码器名；仅当依赖不可用时回退到明确标注的字符估算：CJK 字符 1 token/字、非 CJK 字符 4 字符/token，向上取整，非空至少 1。回退不是主实验口径，且每次报告都会记录 <code>fallback</code>、<code>fallback_reason</code> 与估算公式。Token 只统计候选记忆文本，不含系统提示词、当前问题与模板；这保证了不同方法在同一预算口径下比较。</p>
+<h3 id="34">3.4 关键词与时间复合评分</h3>
+<p>设查询关键词集合为 $Q$，第 $i$ 条候选记忆的关键词集合为 $M_i$：</p>
+<p>$$K_i = \frac{|Q \cap M_i|}{|Q|}, \qquad T_i = 2^{-d_i/H}, \qquad S_i = \alpha K_i + \beta T_i,\ \alpha+\beta=1.$$</p>
+<p>默认 $\alpha=0.8$、$\beta=0.2$、$H=30$ 天；$d_i$ 为时间基准与 <code>created_at</code> 之差（天）。缺失、非法或晚于时间基准的创建时间使 $T_i=0$ 并分别标记 <code>missing_created_at</code>、<code>invalid_created_at</code>、<code>future_created_at</code>；空查询使所有 $K_i=0$ 并标记 <code>empty_query_keywords</code>。排序键为 $S_i$ 降序 → $K_i$ 降序 → <code>memory_id</code> 升序，保证同一输入唯一输出。</p>
+<p>需要特别说明：由于有效时间戳的 $T_i&gt;0$，在默认 $\alpha&lt;1$ 时，<strong>没有关键词重叠但时间有效的记忆仍会有正分</strong>；$S_i=0$ 只会出现在“无关键词重叠且时间异常/极旧”的情形。因此 <code>relevance_insufficient</code> 不能简单理解为“语义无关”，它主要捕获的是评分两项同时为 0 的条目。该数学性质在报告 §5.2 与界面中显式标注，是审计工具必须让开发者看到的“评分机制事实”。</p>
+<h3 id="35-dp">3.5 预算装入、淘汰原因与 DP 参照</h3>
+<p>筛选规则与开题报告一致，并补充了必要的 <code>k_cap</code> 原因：</p>
+<ol>
+<li>$S_i \le$ <code>min_score</code>（默认 0）→ <code>relevance_insufficient</code>；</li>
+<li>单条 Token 数超过总预算 $B$ → <code>single_item_over_budget</code>；</li>
+<li>已选满 $K$ 条 → <code>k_cap</code>；</li>
+<li>剩余预算装不下当前条目 → <code>budget_exceeded</code>；</li>
+<li>否则入选，记录累计 Token。</li>
+</ol>
+<p>优先级自上而下，因此一条候选只有一个最终原因；被 K 截断的条目不会再被记为预算原因。贪心按分数降序装入，复杂度为排序 $O(n\log n)$ 加扫描 $O(n)$。它简单、可解释，但不保证评分目标全局最优。</p>
+<p>作为参照，我们求解 0-1 背包：在 $\sum_{i\in S} c_i \le B$（以及 $|S|\le K$）下最大化 $\sum_{i\in S} S_i$。实现提供两版：仅预算约束的 $O(nB)$ DP（对应开题报告式写法）与 $B+K$ 双约束的 $O(nBK)$ DP。两者都只使用 $S_i&gt;0$ 的候选，输出目标分、Token 使用、Jaccard 与可行性。<strong>“最优”只相对于给定评分函数</strong>，不代表真实相关性最优；当贪心与 DP 差距为 0 时，只说明贪心恰好达到该评分下的目标最优，不说明评分本身有效。</p>
+<h3 id="36">3.6 审计报告与结构化输出</h3>
+<p>一次审计输出 <code>audit_result.json</code>、<code>candidates.csv</code>、<code>audit_report.md</code>、<code>audit_report.html</code> 与 <code>run_manifest.json</code>。报告包含运行信息、筛选概览、入选表（编号、文本、$K_i$、$T_i$、$S_i$、Token、累计 Token、来源）、淘汰表（排序位置、得分、Token、原因、说明）、参数说明、DP 参照、时间异常、复现命令与解释边界。JSON/CSV 保留逐条完整文本与 <code>components</code>（匹配关键词、年龄、时间异常、关键词模式等），供程序复核与二次分析。</p>
+<h3 id="37">3.7 可视化工作台</h3>
+<p>界面为 <strong>PySide6 原生 Windows 桌面程序（<code>release/MIA-lite.exe</code>，1.1.0）</strong>，无 HTTP 服务、无浏览器、无 CDN；启动即进入审计工作台，而不是营销式首页。提供五个工作区：审计工作台、方法对照、消融与成本、数据与标注、报告与交付。审计工作台在进程内调用 <code>mia_lite.workbench</code>：切换 200 题查询、方法、B/K、α/H 后即时重算，展示预算进度、5 类淘汰原因、候选表与右侧详情（评分拆解、Token/累计、匹配关键词、年龄、来源、银标准标签、DP 参照），支持导出 Markdown/HTML 与打开自定义 <code>dialog.json</code>/<code>memory.json</code> 审计；方法对照提供 7 方法排行榜、预算曲线、分数据集表与配对检验；消融与成本提供 α×H 热力图、成本表与成本—精度散点；数据与标注提供数据集/标签披露与查询浏览器；报告与交付提供 20 个文档、文件地图与复现校验。所有图表由 <code>results/dashboard.json</code> 驱动，QPainter 自绘，默认路径不硬编码结果。视觉上采用深色侧栏、浅灰工作区、单一蓝色强调、13px 正文、6px 圆角、1px 边线，删除旧版的 hero/渐变/大卡片；设计调研（Linear、Obsidian、Raycast/HN、Spyder、Logseq）与规则见 <code>docs/10_桌面应用设计.md</code>。截图见 <code>reports/screenshots/</code>。</p>
+<h3 id="38">3.8 实现与复杂度</h3>
+<p>核心工具无训练过程：候选评分为 $O(n \cdot \bar{\ell})$（$\bar{\ell}$ 为平均记忆关键词数），排序 $O(n\log n)$，贪心 $O(n)$，DP 为 $O(nB)$ 或 $O(nBK)$。在主基准 $n=20$、$B=200$、$K=10$ 下，DP 的状态规模约 $2\times10^4$，单查询毫秒级。全池场景 $n\approx 1{,}300$、$B=200$、$K=10$ 时，$B+K$ DP 的状态约 $2.6\times10^6$，仍是可接受的离线审计规模；更大规模可转向分数背包松弛或近似算法。</p>
+<hr />
+<h2 id="4">4 实验设计</h2>
+<blockquote>
+<p>完整协议见 <code>docs/04_实验方案.md</code>；本节给出与结果解释直接相关的口径。实验在运行前写定，偏差在 <code>docs/08_过程日志.md</code> 与 §6.4 登记。</p>
+</blockquote>
+<h3 id="41">4.1 数据、采样与基准</h3>
+<p>数据来自三个公开数据集：LoCoMo[4]、LongMemEval-S[5] 与 PerLTQA v2[18]。候选记忆由对话历史按固定规则切分（目标 64 个 cl100k Token；超长 turn 按句子再切；保留说话人、turn/session 标识与时间），每查询候选池不少于 200 条。</p>
+<p><strong>表 2 基准组成</strong></p>
+<table>
+<thead>
+<tr>
+<th>数据集</th>
+<th style="text-align: right;">题数</th>
+<th style="text-align: right;">主集候选对</th>
+<th style="text-align: right;">主集候选池 min/mean/max</th>
+<th style="text-align: right;">银标准标签 0/1/2</th>
+<th style="text-align: right;">全池候选池 min/mean/max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LoCoMo</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">232 / 376.0 / 430</td>
+<td style="text-align: right;">743 / 150 / 107</td>
+<td style="text-align: right;">232 / 376.0 / 430</td>
+</tr>
+<tr>
+<td>LongMemEval-S</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">2,000</td>
+<td style="text-align: right;">2,091 / 2,247.5 / 2,308</td>
+<td style="text-align: right;">1,232 / 281 / 487</td>
+<td style="text-align: right;">2,091 / 2,247.5 / 2,308</td>
+</tr>
+<tr>
+<td>PerLTQA v2</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">268 / 339.9 / 453</td>
+<td style="text-align: right;">690 / 87 / 223</td>
+<td style="text-align: right;">268 / 339.9 / 453</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td style="text-align: right;"><strong>200</strong></td>
+<td style="text-align: right;"><strong>4,000</strong></td>
+<td style="text-align: right;"><strong>232 / 1,303.5 / 2,308</strong></td>
+<td style="text-align: right;"><strong>2,728 / 533 / 739</strong></td>
+<td style="text-align: right;"><strong>260,690 对</strong></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="图 2 数据集题量、银标准标签构成与全池候选规模" src="figures/fig_dataset_composition.png" /></p>
+<p><em>图 2 数据集题量、主集银标准标签构成与全池候选规模。左：各数据集题数；中：主集 20 候选/题的 0/1/2 标签构成；右：全池每查询候选数箱线图。</em></p>
+<p>采样规则：LongMemEval 从 438 个“所有答案会话均含 <code>has_answer=true</code> turn”的题目中按 6 类配额抽 100 题（temporal 27、multi-session 27、knowledge-update 15、single-user 14、single-assistant 11、single-preference 6）；排除 62 题（21 题无 turn 标记、41 题部分答案会话无标记），避免整段答案会话被统一标为 2 导致退化。LoCoMo 在 10 段对话中各抽 5 题（仅 category 1–4、有可解析证据；排除 446 道 adversarial 题及无证据题）。PerLTQA 覆盖 30/32 个 QA 角色，按 profile 12、social 9、events 17、dialogues 12 分层抽 50 题，每角色最多 2 题；排除无记忆记录的 <code>dragon beautiful</code> 与候选池不足 200 的 <code>Chen Zhi</code>。PerLTQA 仍有 7 条主集候选文本含原始数据缺陷 <code>unknown:</code>（全池 251 条），保留原样、不臆造说话人，已在 <code>benchmark_stats.json</code> 登记。</p>
+<p>主集 20 条候选的构造为：全部 <code>label=2</code>（上限 20，实际无截断）→ 至多 3 条 <code>label=1</code> → BM25 top-5 硬负例 → 固定随机种子补足。实测 4,000 条主集候选由 739 条 rel=2、533 条 rel=1、989 条 BM25 负例与 1,739 条随机补充构成；3 道题因 rel=2+rel=1 已填满 20 槽而无 BM25 负例。<strong>该构造可能相对有利于词法方法</strong>，因此我们同时提供全池压力测试作为稳健性对照，并在解释时不把主集差异单独当作普遍结论。</p>
+<h3 id="42">4.2 标签：银标准与人工标注边界</h3>
+<p>主实验使用证据可追溯的 <strong>银标准标签</strong> <code>evidence_grounded_silver_v1</code>：<code>2</code> 表示候选块直接包含原始证据（LoCoMo 的 evidence turn、LongMemEval 的 <code>has_answer=true</code> turn、PerLTQA 的 Reference Memory 对应单元）；<code>1</code> 表示同会话或同事件上下文（LoCoMo 同 session、LongMemEval 答案会话但无答案 turn、PerLTQA 同 event 的对话/事件块）；<code>0</code> 为其余。所有标签保留 <code>label_reason</code>，主集每题至少 1 条 <code>label=2</code>，且无“全 rel=2”题。</p>
+<p><strong>这些标签不是人工判断。</strong> 它们继承了源数据的证据标注偏差；例如 rel=1 的“同会话/同事件”可能偏宽，nDCG 的等级也依赖该规则。人工双人独立标注（0/1/2）、第三人仲裁、加权 Cohen's κ≥0.70 的完整流程已写入 <code>docs/03_标注手册.md</code>，盲标队列与录入模板见 <code>data/labels/</code>，κ/仲裁工具见 <code>src/mia_lite/data/annotation.py</code>；论文阶段需真实执行并重跑主实验。本报告不报告人工 κ，也不以银标准标签替代人工一致性证据。</p>
+<h3 id="43">4.3 对照方法</h3>
+<p><strong>表 3 方法设置</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>排序信号</th>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random</td>
+<td>均匀随机</td>
+<td>种子 0–19</td>
+<td>每查询/条件独立 RNG；报告跨种子均值与 SD</td>
+</tr>
+<tr>
+<td>Recency</td>
+<td>$T_i=2^{-d_i/H}$</td>
+<td>H=30</td>
+<td>缺失/未来时间 $T_i=0$</td>
+</tr>
+<tr>
+<td>Keyword</td>
+<td>$K_i=</td>
+<td>Q\cap M_i</td>
+<td>/</td>
+</tr>
+<tr>
+<td>BM25</td>
+<td>Okapi BM25</td>
+<td>k1∈{1.2,1.5,2.0}, b∈{0.5,0.75,0.9}，训练折选择</td>
+<td>统一预处理；正 IDF</td>
+</tr>
+<tr>
+<td>Contriever</td>
+<td>稠密余弦</td>
+<td><code>facebook/contriever</code>，mean pooling，L2</td>
+<td>本地 CPU；无指令前缀</td>
+</tr>
+<tr>
+<td>BGE-M3</td>
+<td>稠密余弦</td>
+<td><code>BAAI/bge-m3</code>，CLS pooling，L2</td>
+<td>本地 CPU；无指令前缀</td>
+</tr>
+<tr>
+<td>MIA-lite</td>
+<td>$\alpha K_i+\beta T_i$</td>
+<td>α∈{0.5..0.9}, H∈{7,14,30,60,90}，训练折选择</td>
+<td>默认 α=0.8,H=30；同分 K/id</td>
+</tr>
+</tbody>
+</table>
+<p>所有方法共享同一候选集合、Token 计数器（tiktoken）、预算装入、K、零分过滤与标签。稠密方法只对候选文本编码，不使用 <code>created_at</code> 与来源元数据；这是它与 MIA-lite 的刻意对照，也是其时间推理局限。BM25、Contriever、BGE-M3 与 Random 均与 MIA-lite 使用同一贪心装入函数，避免实现差异混杂。</p>
+<h3 id="44">4.4 评价指标、交叉验证与统计</h3>
+<p>对查询 $q$，相关集合 $R_q={i|rel_i\ge1}$，入选有序集合 $S_q$，预算 $B$，条数上限 $K$：</p>
+<p>$$Precision@K=\frac{|S_q\cap R_q|}{|S_q|},\quad Recall@K=\frac{|S_q\cap R_q|}{|R_q|},\quad nDCG@K=\frac{DCG@K}{IDCG@K},$$</p>
+<p>$$DCG@K=\sum_{j=1}^{K}\frac{2^{rel_j}-1}{\log_2(j+1)},\quad U=\frac{\sum_{i\in S_q}c_i}{B},\quad E_{rel}=\frac{|R_q\setminus S_q|}{|R_q|},\quad I_{irr}=\frac{|S_q\setminus R_q|}{|S_q|}.$$</p>
+<p>Precision 分母采用实际入选数；$|S_q|=0$ 时记 0。nDCG 的 IDCG 由全部候选标签降序取前 K，缺失位置按 0 增益。所有指标按查询宏平均；报告均值±SD、中位数/IQR 与 1000 次查询级 bootstrap 95% CI。</p>
+<p>5 折按 <code>(dataset, question_type)</code> 分层，固定 seed=20260101。每折仅在训练折（160 题）上选择 MIA 的 $(\alpha,H)$ 与 BM25 的 $(k_1,b)$，主条件 B=200、K=10，目标为训练折平均 nDCG@10（并列看 Recall，再取更接近默认/更简单者）；选定后固定用于该折全部预算与 K 条件，验证折（40 题）不参与选择。Random 使用 20 个种子；配对检验以查询为单位，采用双侧 Wilcoxon 符号秩检验（<code>zero_method=wilcox</code>、不做连续性校正），效应量报告 Cliff's δ（跨对定义）与配对 rank-biserial；多重比较在每个 <code>(dataset, metric)</code> 块内对基线做 Holm 校正（α=0.05）。p 值条件于银标准标签与当前基准，不作总体人群推断。</p>
+<h3 id="45">4.5 消融、成本与全池</h3>
+<ul>
+<li><strong>α×H 网格</strong>：5×5=25 组，全部 200 题，B∈{80,200,300,500,1000}、K=10；主报告 B=200，并报告极差、方差与最佳格。</li>
+<li><strong>单因素</strong>：Keyword only（α=1）、Recency only（α=0）、无时间衰减（H=1e9，$T\approx1$）；B=200、K=10。</li>
+<li><strong>关键词变体</strong>：overlap（式 1）、idf（IDF 加权覆盖率）、idf_len（IDF 加权余弦）；α=0.8、H=30、B=200、K=10。</li>
+<li><strong>全池</strong>：同 200 题、完整候选池（≥200，均值 1,303），固定默认参数，5 档预算、K=10；Random/Recency/Keyword/BM25/MIA-lite。</li>
+<li><strong>成本</strong>：同一机器、固定 batch、warm-up 后计时；报告 MIA 评分+装入、MIA 完整审计（含报告写出）、BM25、Keyword、Recency、Random、Dense（缓存语料在线查询编码；冷启动摊销）、Token 计数开销；报告 p50/p95、模型加载/编码耗时、模型参数/维度、设备与显存（若可用）。本机仅 CPU，因而 <code>peak_memory_mb=null</code>，不虚构 GPU 数据。</li>
+</ul>
+<h3 id="46">4.6 与开题报告的偏差</h3>
+<ol>
+<li><strong>人工双标与加权 κ 未实施</strong>：交付协议、队列与工具，主实验用银标准标签；不报告人工 κ。</li>
+<li><strong>可用性被试研究未实施</strong>：交付方案、任务界面与量表导出；不报告参与者数据。</li>
+<li><strong>稠密检索仅 CPU</strong>：未测 GPU 显存；报告 CPU 吞吐与模型规模。</li>
+<li><strong>MemGPT/SeCom 扩展基线未纳入主实验</strong>：列为后续工作；主实验聚焦开题报告明确要求的 6 类方法。</li>
+<li><strong>主集使用 BM25 硬负例</strong>：以全池压力测试对照并披露选择偏差。</li>
+<li><strong>LongMemEval 排除了 62 题</strong>（无/部分答案 turn 标记）与 <strong>PerLTQA 排除 2 个角色</strong>；均记录在 <code>benchmark_stats.json</code> 与数据文档，不把排除后的 200 题表述为原始全集。</li>
+</ol>
+<hr />
+<h2 id="5">5 结果</h2>
+<blockquote>
+<p>以下结果全部由 <code>results/</code> 中的产物生成；表格由 <code>scripts/make_tables.py</code> 计算，图由 <code>scripts/make_figures.py</code> 绘制。B=200、K=10 为主条件；± 为查询级标准差，方括号为 1000 次 bootstrap 95% CI。<strong>所有结论均条件于银标准标签与当前基准。</strong></p>
+</blockquote>
+<h3 id="51-rq1">5.1 RQ1：排序质量与数据子集差异</h3>
+<p><strong>表 4 主条件（B=200、K=10）下的总体结果（n=200）</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">nDCG@10</th>
+<th style="text-align: right;">Recall@10</th>
+<th style="text-align: right;">Precision@10</th>
+<th style="text-align: right;">预算利用率 U</th>
+<th style="text-align: right;">相关淘汰率 E_rel</th>
+<th style="text-align: right;">不相关入选 I_irr</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random</td>
+<td style="text-align: right;">0.226 ± 0.080 [0.214, 0.236]</td>
+<td style="text-align: right;">0.254 ± 0.153</td>
+<td style="text-align: right;">0.332 ± 0.164</td>
+<td style="text-align: right;">0.942 ± 0.030</td>
+<td style="text-align: right;">0.746 ± 0.153</td>
+<td style="text-align: right;">0.668 ± 0.164</td>
+</tr>
+<tr>
+<td>Recency</td>
+<td style="text-align: right;">0.169 ± 0.230 [0.140, 0.203]</td>
+<td style="text-align: right;">0.179 ± 0.213</td>
+<td style="text-align: right;">0.304 ± 0.349</td>
+<td style="text-align: right;">0.938 ± 0.060</td>
+<td style="text-align: right;">0.821 ± 0.213</td>
+<td style="text-align: right;">0.696 ± 0.349</td>
+</tr>
+<tr>
+<td>Keyword</td>
+<td style="text-align: right;">0.419 ± 0.251 [0.385, 0.454]</td>
+<td style="text-align: right;">0.331 ± 0.260</td>
+<td style="text-align: right;">0.471 ± 0.317</td>
+<td style="text-align: right;">0.925 ± 0.075</td>
+<td style="text-align: right;">0.669 ± 0.260</td>
+<td style="text-align: right;">0.529 ± 0.317</td>
+</tr>
+<tr>
+<td>BM25</td>
+<td style="text-align: right;">0.441 ± 0.291 [0.402, 0.483]</td>
+<td style="text-align: right;">0.319 ± 0.257</td>
+<td style="text-align: right;">0.442 ± 0.297</td>
+<td style="text-align: right;">0.919 ± 0.077</td>
+<td style="text-align: right;">0.681 ± 0.257</td>
+<td style="text-align: right;">0.558 ± 0.297</td>
+</tr>
+<tr>
+<td>MIA-lite</td>
+<td style="text-align: right;">0.437 ± 0.258 [0.401, 0.475]</td>
+<td style="text-align: right;">0.343 ± 0.253</td>
+<td style="text-align: right;">0.483 ± 0.307</td>
+<td style="text-align: right;">0.941 ± 0.051</td>
+<td style="text-align: right;">0.657 ± 0.253</td>
+<td style="text-align: right;">0.517 ± 0.307</td>
+</tr>
+<tr>
+<td>Contriever</td>
+<td style="text-align: right;">0.572 ± 0.222 [0.540, 0.601]</td>
+<td style="text-align: right;">0.483 ± 0.244</td>
+<td style="text-align: right;">0.646 ± 0.300</td>
+<td style="text-align: right;">0.944 ± 0.051</td>
+<td style="text-align: right;">0.517 ± 0.244</td>
+<td style="text-align: right;">0.354 ± 0.300</td>
+</tr>
+<tr>
+<td>BGE-M3</td>
+<td style="text-align: right;"><strong>0.635 ± 0.214</strong> [0.605, 0.663]</td>
+<td style="text-align: right;"><strong>0.503 ± 0.242</strong></td>
+<td style="text-align: right;"><strong>0.661 ± 0.290</strong></td>
+<td style="text-align: right;"><strong>0.940 ± 0.051</strong></td>
+<td style="text-align: right;"><strong>0.497 ± 0.242</strong></td>
+<td style="text-align: right;"><strong>0.339 ± 0.290</strong></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="图 3 nDCG@10 随 Token 预算变化" src="figures/fig_budget_ndcg.png" /></p>
+<p><em>图 3 nDCG@10 随 Token 预算变化（均值与 95% bootstrap CI；为可读性，仅对 MIA、BM25 与稠密模型绘制置信带）。</em></p>
+<p><strong>排序质量（nDCG@10）</strong>：稠密方法明显领先：BGE-M3 为 0.635、Contriever 为 0.572；BM25 为 0.441，MIA-lite 为 0.437，Keyword 为 0.419。相对 MIA，BGE-M3 的 nDCG 高 0.197（95% CI [0.162, 0.234]；Holm p&lt;0.001；Cliff's δ=−0.430；rank-biserial=−0.858），Contriever 高 0.134（CI [0.103, 0.167]；Holm p&lt;0.001；δ=−0.290；rb=−0.669），均为大效应量。也就是说，<strong>在主条件下，稠密语义检索的排序质量显著优于所有规则方法；MIA-lite 与 BM25 的差异为 −0.003（CI [−0.035, +0.027]；Holm p=0.497；δ=−0.002；rb=+0.071），无显著差异</strong>。MIA 相对 Keyword 高 0.018（CI [−0.007, +0.041]；Holm p=0.114，未达 0.05），相对 Random/Recency 的提升很大（+0.212/+0.268，Holm p&lt;0.001，|δ| 约 0.53–0.55，rb 0.69–0.82）。</p>
+<p><strong>召回与精度（Recall/Precision）</strong>：BGE-M3 的 Recall/Precision 最高（0.503/0.661），Contriever 次之（0.483/0.646）；MIA-lite 为 0.343/0.483，BM25 为 0.319/0.442，Keyword 为 0.331/0.471。相对 MIA，BGE-M3 的 Recall 高 0.160（Holm p&lt;0.001；δ=−0.388；rb=−0.840），Contriever 高 0.140（Holm p&lt;0.001；δ=−0.348；rb=−0.864）。在规则方法内部，MIA 的 Recall 高于 BM25/Keyword（0.343 vs 0.319/0.331；相对 BM25 原始 p=0.035、Holm p=0.0705；相对 Keyword Holm p=0.0705），Precision 也略高（0.483 vs 0.442/0.471），但效应量小（|δ| 0.038–0.073，rb 0.26）且经 Holm 校正不显著；相对 Random/Recency 的 Recall 提升显著（+0.089/+0.164，Holm p&lt;0.001），相对 Recency 为中等效应（δ=0.400）。</p>
+<p><strong>预算使用与错误构成</strong>：稠密方法的 E_rel 最低（BGE-M3 0.497、Contriever 0.517），MIA-lite 为 0.657，BM25 为 0.681，Recency 为 0.821；U 在稠密（0.940/0.944）、MIA（0.941）、Random（0.942）之间接近。MIA 在规则方法中 U 最高、E_rel/I_irr 最低，但相对稠密仍有明显差距；其优势主要来自“更高的召回/更满的预算”，而非更高的 nDCG 排序质量。原因见 §5.2 的淘汰构成与 §5.1 的全池对照。</p>
+<p><strong>表 5 分数据集 nDCG@10 / Recall@10（B=200、K=10）</strong></p>
+<table>
+<thead>
+<tr>
+<th>数据集</th>
+<th>方法</th>
+<th style="text-align: right;">nDCG@10</th>
+<th style="text-align: right;">Recall@10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LoCoMo（n=50）</td>
+<td>BM25</td>
+<td style="text-align: right;">0.453 ± 0.264</td>
+<td style="text-align: right;">0.262 ± 0.155</td>
+</tr>
+<tr>
+<td></td>
+<td>Keyword</td>
+<td style="text-align: right;">0.444 ± 0.262</td>
+<td style="text-align: right;">0.276 ± 0.178</td>
+</tr>
+<tr>
+<td></td>
+<td>MIA-lite</td>
+<td style="text-align: right;">0.442 ± 0.276</td>
+<td style="text-align: right;">0.270 ± 0.180</td>
+</tr>
+<tr>
+<td></td>
+<td>Contriever</td>
+<td style="text-align: right;">0.541 ± 0.232</td>
+<td style="text-align: right;">0.361 ± 0.183</td>
+</tr>
+<tr>
+<td></td>
+<td>BGE-M3</td>
+<td style="text-align: right;"><strong>0.604 ± 0.196</strong></td>
+<td style="text-align: right;"><strong>0.369 ± 0.168</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>Random</td>
+<td style="text-align: right;">0.168 ± 0.042</td>
+<td style="text-align: right;">0.191 ± 0.055</td>
+</tr>
+<tr>
+<td></td>
+<td>Recency</td>
+<td style="text-align: right;">0.113 ± 0.222</td>
+<td style="text-align: right;">0.148 ± 0.237</td>
+</tr>
+<tr>
+<td>LongMemEval-S（n=100）</td>
+<td>MIA-lite</td>
+<td style="text-align: right;">0.493 ± 0.247</td>
+<td style="text-align: right;">0.342 ± 0.187</td>
+</tr>
+<tr>
+<td></td>
+<td>Keyword</td>
+<td style="text-align: right;">0.450 ± 0.251</td>
+<td style="text-align: right;">0.303 ± 0.193</td>
+</tr>
+<tr>
+<td></td>
+<td>BM25</td>
+<td style="text-align: right;">0.440 ± 0.265</td>
+<td style="text-align: right;">0.290 ± 0.194</td>
+</tr>
+<tr>
+<td></td>
+<td>Contriever</td>
+<td style="text-align: right;">0.643 ± 0.180</td>
+<td style="text-align: right;">0.492 ± 0.175</td>
+</tr>
+<tr>
+<td></td>
+<td>BGE-M3</td>
+<td style="text-align: right;"><strong>0.692 ± 0.150</strong></td>
+<td style="text-align: right;"><strong>0.507 ± 0.171</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>Recency</td>
+<td style="text-align: right;">0.236 ± 0.249</td>
+<td style="text-align: right;">0.232 ± 0.214</td>
+</tr>
+<tr>
+<td></td>
+<td>Random</td>
+<td style="text-align: right;">0.216 ± 0.068</td>
+<td style="text-align: right;">0.208 ± 0.044</td>
+</tr>
+<tr>
+<td>PerLTQA v2（n=50）</td>
+<td>BM25</td>
+<td style="text-align: right;">0.431 ± 0.365</td>
+<td style="text-align: right;">0.436 ± 0.386</td>
+</tr>
+<tr>
+<td></td>
+<td>Keyword</td>
+<td style="text-align: right;">0.332 ± 0.223</td>
+<td style="text-align: right;">0.440 ± 0.388</td>
+</tr>
+<tr>
+<td></td>
+<td>MIA-lite</td>
+<td style="text-align: right;">0.322 ± 0.227</td>
+<td style="text-align: right;">0.419 ± 0.382</td>
+</tr>
+<tr>
+<td></td>
+<td>Contriever</td>
+<td style="text-align: right;">0.460 ± 0.236</td>
+<td style="text-align: right;">0.587 ± 0.346</td>
+</tr>
+<tr>
+<td></td>
+<td>BGE-M3</td>
+<td style="text-align: right;"><strong>0.551 ± 0.295</strong></td>
+<td style="text-align: right;"><strong>0.628 ± 0.342</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>Random</td>
+<td style="text-align: right;">0.303 ± 0.073</td>
+<td style="text-align: right;">0.412 ± 0.234</td>
+</tr>
+<tr>
+<td></td>
+<td>Recency</td>
+<td style="text-align: right;">0.093 ± 0.151</td>
+<td style="text-align: right;">0.104 ± 0.150</td>
+</tr>
+</tbody>
+</table>
+<p><strong>数据子集差异是 RQ1 最重要的发现。</strong> 稠密方法在三个数据集上均领先：BGE-M3 的 nDCG 为 LoCoMo 0.604、LongMemEval-S 0.692、PerLTQA 0.551；Contriever 为 0.541/0.643/0.460。规则方法内部差异明显：在 LongMemEval-S 上，MIA-lite 的 nDCG@10 为 0.493，高于 Keyword（0.450；Holm p=0.017）、BM25（0.440；Holm p=0.001）、Random（0.216）与 Recency（0.236），Cliff's δ 分别为 +0.103、+0.114、+0.657、+0.532；Recall 同样显著高于 Keyword/BM25（Holm p=0.006/0.005），但 BGE-M3/Contriever 仍高于 MIA。在 LoCoMo 上，MIA 与 Keyword/BM25 基本持平（0.442 vs 0.444/0.453，Holm p=1.000），显著低于 BGE-M3/Contriever（0.604/0.541）。在 PerLTQA 上，BM25 的 nDCG 高于 MIA（0.431 vs 0.322；差值 −0.109，Holm p=0.163，未达显著），BGE-M3/Contriever 更高（0.551/0.460）；Recall 上 Keyword/BM25（0.440/0.436）略高于 MIA（0.419），BGE-M3 最高（0.628）。</p>
+<p>这一异质性有可解释的机制：LongMemEval-S 含大量时间推理、多会话与知识更新题，MIA 的指数时间项与较短半衰期（训练折多选 H=7）提供了 BM25 不具备的时间线索；PerLTQA 的 profile/social 记忆没有 <code>created_at</code>（$T_i=0$），时间项退化为 0，且事件/对话文本较长，BM25 的 IDF 与长度归一化更适配；稠密模型则能利用语义改写与上下文相似性，在这三类数据上都更强。<strong>因此，MIA-lite 不是“普遍优于 BM25”的方法，更不是稠密检索的精度替代品；它是在特定数据条件（含有效时间、题面与证据共享关键词、候选间证据密度适中的情况下）可与 BM25 竞争、并提供更强审计信息的低成本方法。</strong></p>
+<p><strong>全池压力测试（≥200 候选/查询）改变了结论的强度。</strong> 表 6 给出固定默认参数（α=0.8、H=30、BM25 k1=1.5、b=0.75）在完整候选池（均值 1,303 条/查询，共 260,690 对）上的结果：</p>
+<p><strong>表 6 全池压力测试（B=200、K=10，n=200）</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">nDCG@10</th>
+<th style="text-align: right;">Recall@10</th>
+<th style="text-align: right;">Precision@10</th>
+<th style="text-align: right;">U</th>
+<th style="text-align: right;">E_rel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.042</td>
+<td style="text-align: right;">0.990</td>
+<td style="text-align: right;">0.988</td>
+</tr>
+<tr>
+<td>Recency</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.028</td>
+<td style="text-align: right;">0.989</td>
+<td style="text-align: right;">0.995</td>
+</tr>
+<tr>
+<td>Keyword</td>
+<td style="text-align: right;">0.317</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.462</td>
+<td style="text-align: right;">0.973</td>
+<td style="text-align: right;">0.911</td>
+</tr>
+<tr>
+<td>BM25</td>
+<td style="text-align: right;"><strong>0.385</strong></td>
+<td style="text-align: right;"><strong>0.136</strong></td>
+<td style="text-align: right;"><strong>0.503</strong></td>
+<td style="text-align: right;">0.974</td>
+<td style="text-align: right;">0.864</td>
+</tr>
+<tr>
+<td>MIA-lite</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.088</td>
+<td style="text-align: right;">0.408</td>
+<td style="text-align: right;">0.990</td>
+<td style="text-align: right;">0.912</td>
+</tr>
+</tbody>
+</table>
+<p>在全池中，BM25 的 nDCG 比 MIA 高 0.077、Recall 高 0.048、Precision 高 0.095；MIA 与 Keyword 接近（0.308 vs 0.317），Random/Recency 几乎失效。这说明主集 20 条候选（含 BM25 硬负例）相对有利于 MIA/Keyword 等词法方法；当候选池扩大到千级时，<strong>IDF 与长度归一化的缺失成为 MIA-lite 的主要短板</strong>。这与消融中 IDF/长度变体提升 nDCG 的结果一致（§5.5），也直接回应了开题报告“如果未归一化版本在与 BM25 的比较中系统性落后，这一差距本身也构成需要报告的结果”的预设。我们据此把 RQ1 的结论限定为：<strong>在 20 候选主集上 MIA 与 BM25 可比，在千级全池上 BM25 明确更好；MIA 的简单可解释性不能替代文本归一化。</strong></p>
+<p>全池实验未运行稠密方法：3,846 个唯一主集候选的 CPU 编码已需约 8 分钟，千级全池（260,690 对）的编码成本与内存占用会显著更高；因此全池结论只适用于词法方法与 MIA，不能据此推断稠密方法在全池上的相对位置。该限制在 §6.4 外部效度中再次说明。</p>
+<p><strong>RQ1 小结</strong>：稠密检索（BGE-M3 &gt; Contriever）在排序质量上显著优于所有规则方法（nDCG 0.635/0.572 vs 0.44 左右；Holm p&lt;0.001，大效应量）。在规则方法内部，MIA-lite 相对 Random、Recency 有显著且较大的优势；相对 Keyword/BM25 在主集上差异小且经 Holm 校正不显著；在 LongMemEval-S 上显著优于 Keyword/BM25，在 PerLTQA 与全池上不及 BM25。不存在“一个规则分数全面胜出”的证据；是否选择 MIA 取决于是否把低成本与条目级审计置于精度之前。</p>
+<h3 id="52-rq2dp">5.2 RQ2：预算、条数上限与贪心—DP 差距</h3>
+<p><strong>表 7 各预算下的 nDCG@10（K=10，均值±SD）</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">B=80</th>
+<th style="text-align: right;">B=200</th>
+<th style="text-align: right;">B=300</th>
+<th style="text-align: right;">B=500</th>
+<th style="text-align: right;">B=1000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random</td>
+<td style="text-align: right;">0.148 ± 0.105</td>
+<td style="text-align: right;">0.226 ± 0.080</td>
+<td style="text-align: right;">0.280 ± 0.086</td>
+<td style="text-align: right;">0.359 ± 0.107</td>
+<td style="text-align: right;">0.367 ± 0.110</td>
+</tr>
+<tr>
+<td>Recency</td>
+<td style="text-align: right;">0.082 ± 0.135</td>
+<td style="text-align: right;">0.169 ± 0.230</td>
+<td style="text-align: right;">0.244 ± 0.279</td>
+<td style="text-align: right;">0.343 ± 0.303</td>
+<td style="text-align: right;">0.350 ± 0.309</td>
+</tr>
+<tr>
+<td>Keyword</td>
+<td style="text-align: right;">0.288 ± 0.220</td>
+<td style="text-align: right;">0.419 ± 0.251</td>
+<td style="text-align: right;">0.466 ± 0.247</td>
+<td style="text-align: right;">0.533 ± 0.247</td>
+<td style="text-align: right;">0.535 ± 0.257</td>
+</tr>
+<tr>
+<td>BM25</td>
+<td style="text-align: right;">0.328 ± 0.267</td>
+<td style="text-align: right;">0.441 ± 0.291</td>
+<td style="text-align: right;">0.485 ± 0.275</td>
+<td style="text-align: right;">0.559 ± 0.250</td>
+<td style="text-align: right;">0.567 ± 0.250</td>
+</tr>
+<tr>
+<td>MIA-lite</td>
+<td style="text-align: right;">0.308 ± 0.230</td>
+<td style="text-align: right;">0.437 ± 0.258</td>
+<td style="text-align: right;">0.483 ± 0.245</td>
+<td style="text-align: right;">0.557 ± 0.249</td>
+<td style="text-align: right;">0.560 ± 0.259</td>
+</tr>
+<tr>
+<td>Contriever</td>
+<td style="text-align: right;">0.374 ± 0.212</td>
+<td style="text-align: right;">0.572 ± 0.222</td>
+<td style="text-align: right;">0.648 ± 0.229</td>
+<td style="text-align: right;">0.724 ± 0.242</td>
+<td style="text-align: right;">0.725 ± 0.251</td>
+</tr>
+<tr>
+<td>BGE-M3</td>
+<td style="text-align: right;"><strong>0.440 ± 0.218</strong></td>
+<td style="text-align: right;"><strong>0.635 ± 0.214</strong></td>
+<td style="text-align: right;"><strong>0.701 ± 0.221</strong></td>
+<td style="text-align: right;"><strong>0.779 ± 0.220</strong></td>
+<td style="text-align: right;"><strong>0.785 ± 0.221</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>表 8 预算利用率 U 与相关淘汰率 E_rel（K=10，均值）</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">B=80 U / E_rel</th>
+<th style="text-align: right;">B=200 U / E_rel</th>
+<th style="text-align: right;">B=500 U / E_rel</th>
+<th style="text-align: right;">B=1000 U / E_rel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random</td>
+<td style="text-align: right;">84.3% / 84.9%</td>
+<td style="text-align: right;">94.2% / 74.6%</td>
+<td style="text-align: right;">94.9% / 51.2%</td>
+<td style="text-align: right;">50.5% / 50.3%</td>
+</tr>
+<tr>
+<td>Recency</td>
+<td style="text-align: right;">84.7% / 92.9%</td>
+<td style="text-align: right;">93.8% / 82.1%</td>
+<td style="text-align: right;">93.6% / 53.1%</td>
+<td style="text-align: right;">50.4% / 52.0%</td>
+</tr>
+<tr>
+<td>Keyword</td>
+<td style="text-align: right;">78.5% / 81.6%</td>
+<td style="text-align: right;">92.5% / 66.9%</td>
+<td style="text-align: right;">90.6% / 47.0%</td>
+<td style="text-align: right;">48.4% / 47.5%</td>
+</tr>
+<tr>
+<td>BM25</td>
+<td style="text-align: right;">78.4% / 79.0%</td>
+<td style="text-align: right;">91.9% / 68.1%</td>
+<td style="text-align: right;">89.3% / 46.3%</td>
+<td style="text-align: right;">47.1% / 44.4%</td>
+</tr>
+<tr>
+<td>MIA-lite</td>
+<td style="text-align: right;">83.1% / 79.2%</td>
+<td style="text-align: right;">94.1% / 65.7%</td>
+<td style="text-align: right;">96.2% / 43.3%</td>
+<td style="text-align: right;">52.1% / 43.4%</td>
+</tr>
+<tr>
+<td>Contriever</td>
+<td style="text-align: right;">83.3% / 73.3%</td>
+<td style="text-align: right;">94.4% / 51.7%</td>
+<td style="text-align: right;">95.3% / 24.9%</td>
+<td style="text-align: right;">50.5% / 24.9%</td>
+</tr>
+<tr>
+<td>BGE-M3</td>
+<td style="text-align: right;">83.0% / 70.4%</td>
+<td style="text-align: right;">94.0% / 49.7%</td>
+<td style="text-align: right;">94.9% / 24.3%</td>
+<td style="text-align: right;">50.6% / 23.0%</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="图 4 预算敏感性：nDCG、Recall、U 与 E_rel" src="figures/fig_budget_multi.png" /></p>
+<p><em>图 4 预算敏感性：nDCG@10、Recall@10、预算利用率 U 与相关记忆淘汰率 E_rel 随预算变化（K=10）。</em></p>
+<p><strong>排序随预算单调改善，但边际收益递减。</strong> 所有方法的 nDCG 与 Recall 随 B 增大而提高；B=500 之后，K=10 成为主要约束。BGE-M3 从 B=80 的 0.440 升至 B=1000 的 0.785，Contriever 从 0.374 升至 0.725；二者在所有预算上都明显高于规则方法（BGE-M3 比 MIA 高 0.131–0.225）。MIA 的 nDCG 从 0.308 升至 0.560，BM25 从 0.328 升至 0.567；两条曲线接近，B=1000 时差距仅 0.007。Recall 方面，MIA 在 B≥200 时高于 BM25（0.343 vs 0.319；0.423 vs 0.394；0.567 vs 0.537；0.566 vs 0.556），但在 B=80 时略低（0.208 vs 0.210），说明<strong>在规则方法内部，预算极紧时 BM25 的高精确排序更有价值，预算稍宽时 MIA 的时间/关键词混合能覆盖更多相关记忆</strong>；但相对稠密方法，这一优势不足以改变整体排序。</p>
+<p><strong>利用率不是质量指标。</strong> Random 在 B=200 的 U 为 94.2%，几乎与 MIA（94.1%）及稠密方法（94.0%–94.4%）相同，但 nDCG 仅 0.226；在 B=1000 时，所有方法的 U 都降到约 47%–52%，因为 K=10 已选满、预算剩余不再被使用。U 必须与 E_rel、I_irr 和排序指标联合解读；单独追求 U 会奖励“把预算塞满”的随机/低质策略。稠密方法的 E_rel 显著更低：B=200 时 BGE-M3 为 49.7%、Contriever 为 51.7%，MIA 为 65.7%；B=1000 时 BGE-M3 为 23.0%、Contriever 为 24.9%，MIA 为 43.4%。这说明稠密方法不仅排序更靠前，也把更少的“相关记忆”留在预算之外。</p>
+<p><strong>K 敏感性需要谨慎解读。</strong> 在 B=200 下，各方法实际只选约 3.8–4.3 条（MIA 3.94 条），K=5/10/20 都不构成上限；表 9 中 K=5 的 nDCG 较高、K=20 较低，主要是 nDCG@K 的截断与 IDCG 分母不同，而不是装入选集变化。K 上限真正起作用是在 B=1000：MIA 平均选 9.99 条（10 条上限），BM25/Keyword 约 9.28 条；U 降至约 50% 即为 K 约束的直接证据。若要在统一 nDCG@10 下比较“K 上限”本身的效应，需要固定评价截断并仅改变装入上限；本阶段未这样做，列为后续实验。</p>
+<p><strong>表 9 条数上限 K 的敏感性（B=200，nDCG@K 与 Recall@K）</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">K=5</th>
+<th style="text-align: right;">K=10</th>
+<th style="text-align: right;">K=20</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random</td>
+<td style="text-align: right;">0.247 ± 0.116</td>
+<td style="text-align: right;">0.226 ± 0.080</td>
+<td style="text-align: right;">0.222 ± 0.074</td>
+</tr>
+<tr>
+<td>Recency</td>
+<td style="text-align: right;">0.192 ± 0.261</td>
+<td style="text-align: right;">0.169 ± 0.230</td>
+<td style="text-align: right;">0.166 ± 0.227</td>
+</tr>
+<tr>
+<td>Keyword</td>
+<td style="text-align: right;">0.452 ± 0.267</td>
+<td style="text-align: right;">0.419 ± 0.251</td>
+<td style="text-align: right;">0.416 ± 0.252</td>
+</tr>
+<tr>
+<td>BM25</td>
+<td style="text-align: right;">0.470 ± 0.298</td>
+<td style="text-align: right;">0.441 ± 0.291</td>
+<td style="text-align: right;">0.438 ± 0.292</td>
+</tr>
+<tr>
+<td>MIA-lite</td>
+<td style="text-align: right;">0.471 ± 0.273</td>
+<td style="text-align: right;">0.437 ± 0.258</td>
+<td style="text-align: right;">0.434 ± 0.259</td>
+</tr>
+<tr>
+<td>Contriever</td>
+<td style="text-align: right;">0.616 ± 0.236</td>
+<td style="text-align: right;">0.572 ± 0.222</td>
+<td style="text-align: right;">0.568 ± 0.224</td>
+</tr>
+<tr>
+<td>BGE-M3</td>
+<td style="text-align: right;"><strong>0.678 ± 0.224</strong></td>
+<td style="text-align: right;"><strong>0.635 ± 0.214</strong></td>
+<td style="text-align: right;"><strong>0.631 ± 0.218</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>淘汰原因构成揭示了 MIA 的“时间项副作用”。</strong> 在 B=200、K=10 的全部 4,000 条候选决策中（图 5）：MIA 的 <code>relevance_insufficient</code> 仅占 3.4%，而 BM25 为 30.7%、Keyword 为 30.7%、Recency 为 8.8%；MIA 的 <code>budget_exceeded</code> 占 77.0%，BM25/Keyword 约 50%。原因是 MIA 的时间项使绝大多数有效时间戳候选获得正分，即使关键词零重叠也会进入排序并消耗预算；BM25/Keyword 则会把“零词面匹配”直接判为相关性不足。<strong>这解释了 MIA 更高的 U 与 Recall，也解释了它在全池/PerLTQA 上精度下降的风险</strong>：更多候选被保留到预算竞争阶段，若排序信号不够强，就可能挤掉真正相关的记忆。审计报告把这一机制显式暴露出来，而不是把它隐藏在单一 nDCG 后面。</p>
+<p><img alt="图 5 候选决策构成" src="figures/fig_error_composition.png" /></p>
+<p><em>图 5 B=200、K=10 下各方法的候选决策构成（入选、相关性不足、单条超预算、条数上限、预算不足）。Random 缺少原因计数，未纳入。</em></p>
+<p><strong>贪心相对 DP 的评分目标损失。</strong> 表 10 给出 B=200、K=10 的参照结果；由于 K=10 未 binding，同约束与仅预算两版结果相同。</p>
+<p><strong>表 10 贪心与精确 0-1 DP 的对比（MIA 评分，B=200、K=10，n=200）</strong></p>
+<table>
+<thead>
+<tr>
+<th>参照</th>
+<th style="text-align: right;">贪心目标</th>
+<th style="text-align: right;">DP 目标</th>
+<th style="text-align: right;">均值差距</th>
+<th style="text-align: right;">中位差距</th>
+<th style="text-align: right;">P95 差距</th>
+<th style="text-align: right;">最大差距</th>
+<th style="text-align: right;">有差距比例</th>
+<th style="text-align: right;">Jaccard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B+K 同约束</td>
+<td style="text-align: right;">1.710</td>
+<td style="text-align: right;">1.828</td>
+<td style="text-align: right;">5.63%</td>
+<td style="text-align: right;">0.11%</td>
+<td style="text-align: right;">20.70%</td>
+<td style="text-align: right;">29.41%</td>
+<td style="text-align: right;">51.5%</td>
+<td style="text-align: right;">0.649</td>
+</tr>
+<tr>
+<td>仅预算 B</td>
+<td style="text-align: right;">1.710</td>
+<td style="text-align: right;">1.828</td>
+<td style="text-align: right;">5.63%</td>
+<td style="text-align: right;">0.11%</td>
+<td style="text-align: right;">20.70%</td>
+<td style="text-align: right;">29.41%</td>
+<td style="text-align: right;">51.5%</td>
+<td style="text-align: right;">0.649</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="图 6 贪心相对 DP 的评分目标差距" src="figures/fig_dp_gap.png" /></p>
+<p><em>图 6 贪心相对精确 DP 的评分目标相对差距分布（左：B+K 同约束；右：仅预算）。</em></p>
+<p>平均而言，贪心损失 5.63% 的评分目标、选用 3.94 条而 DP 选用 4.48 条；但中位差距仅 0.11%，P95 为 20.70%、最大 29.41%，51.5% 的查询存在非零损失，贪心与 DP 的入选集合 Jaccard 仅 0.649。也就是说，<strong>大多数查询贪心几乎无损，但一部分查询的损失相当大</strong>；对于把审计分数当作优化目标的场景，贪心并不总是足够。需要再次强调：DP 最优只是“给定 MIA 评分”的最优；它并不证明被 DP 选中的记忆在语义上更相关。若要减少这类损失，可在候选数适中的离线审计中直接使用 $O(nBK)$ DP，或使用带评分/Token 比的近似算法；在线系统则需权衡延迟。</p>
+<p><strong>RQ2 小结</strong>：预算在 B≤300 时是主要约束，B=1000 时 K=10 成为主要约束；MIA 用满预算、减少相关淘汰，但在 B=80 与全池上并不优于 BM25；贪心平均损失 5.63%，中位近零但尾部可达 29.41%；U 高不等于质量高。</p>
+<h3 id="53-rq3">5.3 RQ3：审计记录能回答什么、不能回答什么</h3>
+<p>MIA-lite 的审计记录把“相关记忆为什么没有进入提示词”拆成可检查的链条。以真实基准查询 <code>lme_0001</code>（“What was my last name before I changed it?”，答案 Johnson）的 B=200、K=10 审计为例（<code>reports/审计报告样例.html</code>）：</p>
+<ul>
+<li>候选共 20 条，入选 4 条，Token 200/200（U=100%），16 条因 <code>budget_exceeded</code> 落选；没有 <code>relevance_insufficient</code>、<code>single_item_over_budget</code> 或 <code>k_cap</code>。</li>
+<li>排序第 1 的 <code>lme_c5e8278d_s037_c02</code>（银标准 label=2）入选；排序第 2 的 <code>lme_c5e8278d_s041_c03</code>（label=0）也入选；排序第 3 的 <code>lme_c5e8278d_s037_c39</code>（label=1）入选。</li>
+<li>排序第 4 的 <code>lme_c5e8278d_s010_c03</code>（score=0.566，52 Token，label=0）因剩余预算 45 Token 装不下而被 <code>budget_exceeded</code>；贪心随后选中排序第 5、45 Token 的 <code>lme_c5e8278d_s041_c12</code>（score=0.394，label=0），把预算补满到 200。</li>
+<li>另一条银标准 label=2 的 <code>lme_c5e8278d_s037_c01</code> 排在第 11 位（score=0.191），同样因预算耗尽被淘汰；它与第 12/13 位同分（0.190573），按 <code>memory_id</code> 升序排在后面。</li>
+</ul>
+<p>这个例子说明审计能够区分三类问题：（i）<strong>检索缺失</strong>——证据根本不在候选池中；（ii）<strong>排序被压低</strong>——证据在池中但分数低；（iii）<strong>预算淘汰</strong>——证据分数尚可但 Token 装不下，或被更高分条目先占用。在该例中，证据并非完全缺失，但其中一条 label=2 候选在排序第 11 位被预算淘汰；开发者可以据此检查“是该提高证据关键词/时间权重，还是该用 DP/更细的 Token 预算分配，还是该改进候选切分”。同时，审计也暴露了<strong>排序噪声</strong>：label=0 的候选排在第 2、5 位并入选，而 label=1/2 的候选排在其后；这提示评分公式本身（关键词重叠 + 时间衰减）并不足以区分“有共享词但不支撑答案”的候选。<strong>审计让问题可见，但不会自动修复评分函数。</strong></p>
+<p><code>reports/审计报告样例_边缘情形.html</code> 用合成示例覆盖全部五类原因（B=150、K=6）：入选 6、相关性不足 1、单条超预算 1、条数上限 7、预算不足 1。它用于验证审计接口与界面，不是实验结果。真实基准则覆盖预算不足、条数上限、单条超预算、相关性不足与时间异常（如缺失/未来时间）。图 5 的决策构成与图 6 的 DP 差距是 RQ3 的定量证据：它们把“哪些决策被预算吃掉、哪些被 K 截断、贪心可能损失多少”拆开呈现。</p>
+<p><strong>RQ3 的边界</strong>：本阶段只有银标准标签，<strong>没有真实开发者使用审计报告完成任务的可用性数据</strong>；因此不能声称“审计显著提高了定位效率”。我们交付了可执行的任务化界面、任务定义、SUS/NASA-TLX 量表与导出（<code>/study</code>，<code>docs/05_可用性研究方案.md</code>），但未招募被试、不报告正确率/时间/SUS。上述案例是机制演示与假设生成，不是可用性因果证据；真实被试研究是论文阶段的必做项。</p>
+<h3 id="54-rq4">5.4 RQ4：稠密检索的精度优势与成本边界</h3>
+<p><strong>表 11 离线成本测评（CPU-only；200 题，每方法 3 轮 × 200 查询，warm-up 后计时）</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法/组件</th>
+<th style="text-align: right;">mean (ms/query)</th>
+<th style="text-align: right;">p50 (ms)</th>
+<th style="text-align: right;">p95 (ms)</th>
+<th style="text-align: right;">200 题总计 (s)</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MIA-lite 评分+装入</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">1.33</td>
+<td style="text-align: right;">0.20</td>
+<td>评分、Token 计数、贪心装入；不写报告</td>
+</tr>
+<tr>
+<td>MIA-lite 完整审计（内存）</td>
+<td style="text-align: right;">12.30</td>
+<td style="text-align: right;">12.05</td>
+<td style="text-align: right;">14.04</td>
+<td style="text-align: right;">2.46</td>
+<td><code>run_audit</code>，含 DP 比较，不含文件写出</td>
+</tr>
+<tr>
+<td>MIA-lite 完整审计（含报告）</td>
+<td style="text-align: right;">25.48</td>
+<td style="text-align: right;">24.97</td>
+<td style="text-align: right;">29.18</td>
+<td style="text-align: right;">5.10</td>
+<td>写 JSON/CSV/MD/manifest/HTML</td>
+</tr>
+<tr>
+<td>BM25</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">0.79</td>
+<td style="text-align: right;">1.14</td>
+<td style="text-align: right;">0.16</td>
+<td>k1=1.5、b=0.75</td>
+</tr>
+<tr>
+<td>Keyword</td>
+<td style="text-align: right;">0.67</td>
+<td style="text-align: right;">0.62</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.13</td>
+<td>overlap</td>
+</tr>
+<tr>
+<td>Recency</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.09</td>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">0.02</td>
+<td>H=30</td>
+</tr>
+<tr>
+<td>Random</td>
+<td style="text-align: right;">0.09</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">0.16</td>
+<td style="text-align: right;">0.02</td>
+<td>seed=0</td>
+</tr>
+<tr>
+<td>Contriever（在线，缓存语料）</td>
+<td style="text-align: right;">21.53</td>
+<td style="text-align: right;">20.69</td>
+<td style="text-align: right;">26.96</td>
+<td style="text-align: right;">4.31</td>
+<td>查询编码 + 余弦 + 装入；不含语料编码与模型加载</td>
+</tr>
+<tr>
+<td>BGE-M3（在线，缓存语料）</td>
+<td style="text-align: right;">69.99</td>
+<td style="text-align: right;">66.15</td>
+<td style="text-align: right;">91.18</td>
+<td style="text-align: right;">14.00</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>Contriever（冷启动摊销）</td>
+<td style="text-align: right;">2382.41</td>
+<td style="text-align: right;">2381.57</td>
+<td style="text-align: right;">2387.84</td>
+<td style="text-align: right;">476.5</td>
+<td>在线 + 472.2s 语料编码/200 题</td>
+</tr>
+<tr>
+<td>BGE-M3（冷启动摊销）</td>
+<td style="text-align: right;">2487.88</td>
+<td style="text-align: right;">2484.04</td>
+<td style="text-align: right;">2509.07</td>
+<td style="text-align: right;">497.6</td>
+<td>在线 + 483.6s 语料编码/200 题</td>
+</tr>
+<tr>
+<td>tiktoken 计数（4000 文本）</td>
+<td style="text-align: right;">0.257</td>
+<td style="text-align: right;">0.236</td>
+<td style="text-align: right;">0.387</td>
+<td style="text-align: right;">0.05</td>
+<td>cl100k_base；仅候选文本</td>
+</tr>
+<tr>
+<td>字符估算（4000 文本）</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.004</td>
+<td>明确标注的回退估算</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="图 7 成本—精度边界" src="figures/fig_cost_accuracy.png" /></p>
+<p><em>图 7 成本—精度边界（x 轴为缓存语料在线 p50 延迟，对数刻度；y 轴为 B=200、K=10 的 nDCG@10；CPU-only）。</em></p>
+<p><strong>稠密检索在精度上明显领先。</strong> BGE-M3 的 nDCG@10=0.635、Recall@10=0.503、Precision@10=0.661，Contriever 分别为 0.572、0.483、0.646；MIA-lite 为 0.437、0.343、0.483，BM25 为 0.441、0.319、0.442。相对 MIA，BGE-M3 的 nDCG 高 0.197（95% CI [0.162, 0.234]；Holm p&lt;0.001；Cliff's δ=−0.430；rank-biserial=−0.858），Contriever 高 0.134（CI [0.103, 0.167]；Holm p&lt;0.001；δ=−0.290；rb=−0.669）；Recall 上 BGE/Contriever 分别高 0.160/0.140（Holm p&lt;0.001）。在三个数据集、5 档预算上，稠密方法的排序优势均存在（BGE 的 nDCG 从 B=80 的 0.440 到 B=1000 的 0.785）。</p>
+<p><strong>但成本差距是数量级的。</strong> 在缓存语料在线场景，BGE-M3 每查询 69.99ms，是 MIA 评分+装入（0.98ms）的约 71 倍、BM25（0.82ms）的约 85 倍；Contriever 21.53ms，约为 MIA 的 22 倍。若把语料编码计入并按 200 题摊销，两者分别约 2.49s/2.38s 每查询，是 MIA 的约 2500 倍（主要来自 3,846 个唯一候选文本的 CPU 编码：Contriever 472.2s、BGE-M3 483.6s，约 8.1 texts/s）。模型规模：Contriever 110M 参数、768 维、mean pooling；BGE-M3 568M 参数、1024 维、CLS pooling；权重文件 438MB/2.27GB；加载 3.6s/4.8s。本机 <code>torch.cuda.is_available()=False</code>，<code>peak_memory_mb=null</code>；这些是 CPU float32 结果，<strong>不能外推到 GPU</strong>：GPU 会改变绝对延迟与显存占用，但模型规模与编码量的差异仍然存在。</p>
+<p><strong>成本—精度权衡的结论</strong>：如果目标是 nDCG/Recall/Precision 的最大化，且可以接受模型部署与编码成本，BGE-M3 是本实验的最佳选择，Contriever 是较便宜的语义折中；如果目标是低延迟、零模型、强审计与可解释性，MIA-lite/BM25 位于低成本端，但应接受约 0.13–0.20 的 nDCG 差距。MIA 的完整审计（25.5ms）仍远低于 BGE 在线查询（70ms），但比仅评分（0.98ms）高约 26 倍，原因是报告序列化与文件写出；对交互式调试可以只跑内存审计（12.3ms），批量实验只跑评分+装入。稠密方法在千级全池上的成本会更高（本阶段未跑全池稠密），因此“在线缓存语料 + 20 候选”是本报告成本结论的适用边界。</p>
+<p><strong>Token 计数口径的影响</strong>：4,000 条主集候选文本上，tiktoken 共 201,964 Token（均值 50.49），字符估算 228,740 Token（均值 57.19），字符估算高估约 13.3%（tiktoken/char=0.883）。分数据集比值：LoCoMo 0.988、LongMemEval 0.845、PerLTQA 0.857；英文长文本上字符估算偏差更大。字符估算约 0.020ms/20 texts（约 1.0M texts/s），tiktoken 约 0.257ms/20 texts（约 77.8k texts/s），相差约 12.8 倍。<strong>用字符估算替代 tiktoken 会改变预算边界与淘汰结果</strong>，因此它只应用于依赖不可用的联调，不能作为主实验口径；报告记录了 tokenizer 模式与回退原因，主实验全部使用 tiktoken。</p>
+<h3 id="55-h">5.5 消融：α×H、单因素与关键词变体</h3>
+<p><strong>表 12 α×H 网格的 nDCG@10（B=200、K=10，全部 200 题）</strong></p>
+<table>
+<thead>
+<tr>
+<th>α \ H</th>
+<th style="text-align: right;">7 天</th>
+<th style="text-align: right;">14 天</th>
+<th style="text-align: right;">30 天</th>
+<th style="text-align: right;">60 天</th>
+<th style="text-align: right;">90 天</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5</td>
+<td style="text-align: right;">0.364</td>
+<td style="text-align: right;">0.365</td>
+<td style="text-align: right;">0.373</td>
+<td style="text-align: right;">0.385</td>
+<td style="text-align: right;">0.388</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td style="text-align: right;">0.391</td>
+<td style="text-align: right;">0.388</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.400</td>
+<td style="text-align: right;">0.402</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td style="text-align: right;">0.417</td>
+<td style="text-align: right;">0.413</td>
+<td style="text-align: right;">0.410</td>
+<td style="text-align: right;">0.410</td>
+<td style="text-align: right;">0.412</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td style="text-align: right;">0.435</td>
+<td style="text-align: right;">0.432</td>
+<td style="text-align: right;">0.429</td>
+<td style="text-align: right;">0.430</td>
+<td style="text-align: right;">0.430</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td style="text-align: right;"><strong>0.439</strong></td>
+<td style="text-align: right;">0.437</td>
+<td style="text-align: right;">0.437</td>
+<td style="text-align: right;">0.438</td>
+<td style="text-align: right;">0.438</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="图 8 α×H 消融热力图" src="figures/fig_ablation_heatmap.png" /></p>
+<p><em>图 8 α×H 消融热力图（B=200、K=10 的 nDCG@10；星号为网格最佳 α=0.9、H=7）。</em></p>
+<p>网格上 nDCG 的极差为 0.0748、方差为 0.000582（SD=0.0241）；Recall 极差 0.0342、方差 9.7×10⁻⁵。<strong>α 是主导因素</strong>：α 从 0.5 增至 0.9，nDCG 从约 0.36–0.39 提升至约 0.44；H 的影响在 α≥0.7 后变小（H=7–90 的 nDCG 变化不超过 0.002–0.005）。最佳格为 α=0.9、H=7（nDCG=0.4391、Recall=0.3476），与 5 折 CV 多数折选择的参数一致（折 0–3 为 α=0.9、H=7；折 4 为 α=0.9、H=60），说明调参并非只由某一折驱动。默认 α=0.8、H=30 的 nDCG 为 0.4290，低于最佳格约 0.010；网格提示<strong>时间项权重不宜过大，且短半衰期在该基准上更合适</strong>，但这一结论受数据时间分布影响，不能外推到其他时间尺度。</p>
+<p><strong>表 13 单因素对照与关键词变体（B=200、K=10）</strong></p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th style="text-align: right;">α</th>
+<th style="text-align: right;">H（天）</th>
+<th style="text-align: right;">nDCG@10</th>
+<th style="text-align: right;">Recall@10</th>
+<th style="text-align: right;">Precision@10</th>
+<th style="text-align: right;">U</th>
+<th style="text-align: right;">E_rel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认（overlap）</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0.429</td>
+<td style="text-align: right;">0.340</td>
+<td style="text-align: right;">0.487</td>
+<td style="text-align: right;">0.941</td>
+<td style="text-align: right;">0.660</td>
+</tr>
+<tr>
+<td>Keyword only</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0.419</td>
+<td style="text-align: right;">0.331</td>
+<td style="text-align: right;">0.471</td>
+<td style="text-align: right;">0.925</td>
+<td style="text-align: right;">0.669</td>
+</tr>
+<tr>
+<td>Recency only</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0.185</td>
+<td style="text-align: right;">0.179</td>
+<td style="text-align: right;">0.302</td>
+<td style="text-align: right;">0.939</td>
+<td style="text-align: right;">0.821</td>
+</tr>
+<tr>
+<td>No time decay（H=1e9）</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">∞</td>
+<td style="text-align: right;">0.435</td>
+<td style="text-align: right;">0.337</td>
+<td style="text-align: right;">0.485</td>
+<td style="text-align: right;">0.942</td>
+<td style="text-align: right;">0.664</td>
+</tr>
+<tr>
+<td>关键词变体：IDF 加权</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0.438</td>
+<td style="text-align: right;">0.341</td>
+<td style="text-align: right;">0.464</td>
+<td style="text-align: right;">0.945</td>
+<td style="text-align: right;">0.659</td>
+</tr>
+<tr>
+<td>关键词变体：IDF+长度（余弦）</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;"><strong>0.447</strong></td>
+<td style="text-align: right;"><strong>0.352</strong></td>
+<td style="text-align: right;">0.441</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.648</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="图 9 单因素对照与关键词变体" src="figures/fig_ablation_controls.png" /></p>
+<p><em>图 9 单因素对照与关键词变体（B=200、K=10）。</em></p>
+<p>单因素对照显示：仅关键词（0.419）与仅时间（0.185）都不如复合评分；加入时间（默认 0.429、无衰减 0.435、最佳 0.439）比仅关键词提升约 0.010–0.020，说明时间项确实提供了关键词之外的排序信号，但贡献有限。关键词变体显示：IDF 加权（0.438）与 IDF+长度归一化（0.447）比 overlap（0.429）更好；IDF+长度在 nDCG 与 Recall 上甚至略高于同条件 BM25（0.441/0.319），但 Precision 降到 0.441、且这是<strong>固定参数、全数据上的探索性变体，未做交叉验证调参，也未在全池上验证</strong>，不能据此声称新的最优方法。它的价值是回答开题报告的关键问题：<strong>简单重叠的落后并非“关键词法不行”，而是缺少 IDF 与长度归一；如果要把 MIA-lite 做得更强，应优先加入这两项，而不是继续调 α/H。</strong> 我们未在本阶段把 IDF+长度版本替换主方法，以保持主实验与开题报告公式一致；该变体列为后续工作。</p>
+<h3 id="56">5.6 统计推断与多重比较</h3>
+<p><strong>表 14 主条件（B=200、K=10，总体 n=200）MIA 相对基线的配对检验</strong></p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>基线</th>
+<th style="text-align: right;">MIA 均值</th>
+<th style="text-align: right;">基线均值</th>
+<th style="text-align: right;">差值（95% CI）</th>
+<th style="text-align: right;">p_raw</th>
+<th style="text-align: right;">p_Holm</th>
+<th style="text-align: right;">Cliff's δ</th>
+<th style="text-align: right;">rank-biserial</th>
+<th>Holm&lt;0.05</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nDCG@10</td>
+<td>Random</td>
+<td style="text-align: right;">0.437</td>
+<td style="text-align: right;">0.226</td>
+<td style="text-align: right;">+0.212 [+0.169, +0.249]</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">+0.530</td>
+<td style="text-align: right;">+0.688</td>
+<td>是</td>
+</tr>
+<tr>
+<td>nDCG@10</td>
+<td>Recency</td>
+<td style="text-align: right;">0.437</td>
+<td style="text-align: right;">0.169</td>
+<td style="text-align: right;">+0.268 [+0.227, +0.308]</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">+0.548</td>
+<td style="text-align: right;">+0.823</td>
+<td>是</td>
+</tr>
+<tr>
+<td>nDCG@10</td>
+<td>Keyword</td>
+<td style="text-align: right;">0.437</td>
+<td style="text-align: right;">0.419</td>
+<td style="text-align: right;">+0.018 [−0.007, +0.041]</td>
+<td style="text-align: right;">0.0567</td>
+<td style="text-align: right;">0.1135</td>
+<td style="text-align: right;">+0.041</td>
+<td style="text-align: right;">+0.231</td>
+<td>否</td>
+</tr>
+<tr>
+<td>nDCG@10</td>
+<td>BM25</td>
+<td style="text-align: right;">0.437</td>
+<td style="text-align: right;">0.441</td>
+<td style="text-align: right;">−0.003 [−0.035, +0.027]</td>
+<td style="text-align: right;">0.4968</td>
+<td style="text-align: right;">0.4968</td>
+<td style="text-align: right;">−0.002</td>
+<td style="text-align: right;">+0.071</td>
+<td>否</td>
+</tr>
+<tr>
+<td>Recall@10</td>
+<td>Random</td>
+<td style="text-align: right;">0.343</td>
+<td style="text-align: right;">0.254</td>
+<td style="text-align: right;">+0.089 [+0.051, +0.122]</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">+0.257</td>
+<td style="text-align: right;">+0.473</td>
+<td>是</td>
+</tr>
+<tr>
+<td>Recall@10</td>
+<td>Recency</td>
+<td style="text-align: right;">0.343</td>
+<td style="text-align: right;">0.179</td>
+<td style="text-align: right;">+0.164 [+0.123, +0.208]</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">+0.400</td>
+<td style="text-align: right;">+0.636</td>
+<td>是</td>
+</tr>
+<tr>
+<td>Recall@10</td>
+<td>Keyword</td>
+<td style="text-align: right;">0.343</td>
+<td style="text-align: right;">0.331</td>
+<td style="text-align: right;">+0.012 [−0.011, +0.035]</td>
+<td style="text-align: right;">0.0596</td>
+<td style="text-align: right;">0.0705</td>
+<td style="text-align: right;">+0.038</td>
+<td style="text-align: right;">+0.255</td>
+<td>否</td>
+</tr>
+<tr>
+<td>Recall@10</td>
+<td>BM25</td>
+<td style="text-align: right;">0.343</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">+0.024 [−0.004, +0.054]</td>
+<td style="text-align: right;">0.0352</td>
+<td style="text-align: right;">0.0705</td>
+<td style="text-align: right;">+0.073</td>
+<td style="text-align: right;">+0.266</td>
+<td>否</td>
+</tr>
+<tr>
+<td>nDCG@10</td>
+<td>Contriever</td>
+<td style="text-align: right;">0.437</td>
+<td style="text-align: right;">0.572</td>
+<td style="text-align: right;">−0.134 [−0.167, −0.103]</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">−0.290</td>
+<td style="text-align: right;">−0.669</td>
+<td>是（MIA 更差）</td>
+</tr>
+<tr>
+<td>nDCG@10</td>
+<td>BGE-M3</td>
+<td style="text-align: right;">0.437</td>
+<td style="text-align: right;">0.635</td>
+<td style="text-align: right;">−0.197 [−0.234, −0.162]</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">−0.430</td>
+<td style="text-align: right;">−0.858</td>
+<td>是（MIA 更差）</td>
+</tr>
+<tr>
+<td>Recall@10</td>
+<td>Contriever</td>
+<td style="text-align: right;">0.343</td>
+<td style="text-align: right;">0.483</td>
+<td style="text-align: right;">−0.140 [−0.168, −0.111]</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">−0.348</td>
+<td style="text-align: right;">−0.864</td>
+<td>是（MIA 更差）</td>
+</tr>
+<tr>
+<td>Recall@10</td>
+<td>BGE-M3</td>
+<td style="text-align: right;">0.343</td>
+<td style="text-align: right;">0.503</td>
+<td style="text-align: right;">−0.160 [−0.194, −0.127]</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">&lt;0.0001</td>
+<td style="text-align: right;">−0.388</td>
+<td style="text-align: right;">−0.840</td>
+<td>是（MIA 更差）</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="图 10 MIA 相对基线的配对差与 95% CI" src="figures/fig_stats_effect.png" /></p>
+<p><em>图 10 MIA-lite 相对各基线的 nDCG@10 / Recall@10 均值配对差与 95% bootstrap CI（B=200、K=10；</em> 表示 Holm 校正 p&lt;0.05）。*</p>
+<p>在 4 个数据视图（总体 + 3 个数据集）× 6 个指标 × 6 个基线的 144 项比较中，Holm 校正后有 88 项显著（p_holm&lt;0.05），其中 71 项点估计方向为 MIA 更好、73 项更差（含不显著项）。显著项集中在 MIA 对 Random/Recency 的优势、LongMemEval-S 上对 Keyword/BM25 的优势，以及稠密方法对 MIA 的大效应优势；对 BM25/Keyword 的总体 nDCG/Recall 差异不显著，且 PerLTQA 上点估计方向不利于 MIA。<strong>没有证据支持“MIA-lite 全面优于 BM25”，更没有证据支持它优于稠密检索；有证据支持“在含时间线索的 LongMemEval-S 上 MIA 优于词法基线，但在 PerLTQA、全池与稠密对照上并非最佳”。</strong></p>
+<p>统计口径说明：Cliff's δ 使用标准跨对定义 $P(X&gt;Y)-P(X&lt;Y)$，不是配对效应量；配对推断应同时看 rank-biserial 与配对差 CI。表中部分指标（如 nDCG 对 Keyword）CI 跨 0 而 rank-biserial 为正，说明分布差异集中在少数查询而非全局位移，不应只挑显著项报告。所有 p 值均为条件于当前银标准标签与基准的探索性推断，不构成对真实系统或人群的确定性结论。</p>
+<h2 id="6">6 讨论</h2>
+<h3 id="61">6.1 主要发现的解释</h3>
+<p>本报告最稳健的结论不是“MIA-lite 优于 BM25”，而是四个更具体的事实：</p>
+<ol>
+<li><strong>精度轴由稠密检索主导，规则方法的价值在低成本与可审计。</strong> BGE-M3（nDCG 0.635）与 Contriever（0.572）显著高于 MIA-lite（0.437）与 BM25（0.441），Holm p&lt;0.001、效应量大；但 BGE-M3 的缓存语料在线查询约 70ms、冷启动摊销约 2.49s，是 MIA 评分+装入（0.98ms）的 71 倍/2500 倍。若把 nDCG 作为唯一目标，应选择稠密方法；若把低延迟、零模型与逐条审计作为约束，MIA/BM25 仍有现实位置。<strong>“更可解释”不等于“更准确”，本报告不主张用 MIA 替代稠密检索。</strong></li>
+<li><strong>简单的时间项能补足关键词法的盲区，但不能替代文本归一化。</strong> 在 LongMemEval-S 上，MIA 的 nDCG/Recall 均显著高于 Keyword/BM25（Holm p&lt;0.05），且 α×H 消融显示时间项相对 Keyword only 有约 0.010–0.020 的 nDCG 提升，最佳 α=0.9、H=7 与 5 折 CV 选择一致。但在 PerLTQA 与千级全池上，BM25 的 IDF/长度归一化带来明显优势；IDF/长度变体在 B=200 上把 MIA 的 nDCG 从 0.429 提升到 0.447。也就是说，<strong>“词面重叠 + 时间”是有效的轻量信号，但缺少 IDF 与长度惩罚会系统性损失排序质量</strong>，这正是开题报告要求用 BM25 对照并做 IDF/长度消融的原因。</li>
+<li><strong>预算利用率高不等于筛选质量高。</strong> Random 在 B=200 的 U 为 94.2%，几乎等于 MIA 的 94.1% 与稠密方法的 94.0%–94.4%，但 nDCG 只有 0.226；在 B=1000 时所有方法的 U 都降到约 50%，因为 K=10 已封顶。审计必须同时报告 U、E_rel、I_irr 与排序指标，否则“把预算用满”会被误读为“选得好”。在规则方法内部，MIA 的 U 略高、E_rel 略低，但这部分来自它让更多候选进入预算竞争（<code>relevance_insufficient</code> 从 BM25 的 30.7% 降到 3.4%），并不自动等于更好的相关性判断；相对稠密方法，MIA 的 E_rel 在 B=200 仍高约 14–16 个百分点。</li>
+<li><strong>贪心的平均损失小、尾部损失大。</strong> 中位 DP 差距只有 0.11%，但均值 5.63%、P95 20.70%、最大 29.41%，51.5% 的查询有非零损失，Jaccard 0.649。对离线审计/小候选集，直接跑 $O(nBK)$ DP 是可行且更稳的；对在线大候选池，贪心仍有延迟优势，但应监控尾部查询并考虑评分/Token 比或近似 DP。DP 的“最优”只相对于给定评分，不能反过来当作相关性金标准。</li>
+</ol>
+<h3 id="62">6.2 审计工具的价值与边界</h3>
+<p>MIA-lite 的价值在于把“筛选结果”拆成“评分—排序—预算—淘汰”的可核对链条。<code>lme_0001</code> 的例子显示：一条银标准 label=2 的候选排在第 11 位、因预算耗尽被淘汰；一条 label=0 的候选排在第 2 位并入选；另一条高 Ranking 候选因剩余预算装不下被跳过，随后由更低分但更短的候选补满预算。没有逐条审计，这些现象会被最终 nDCG 或“选了哪些记忆”掩盖。审计还可以直接回答：</p>
+<ul>
+<li>相关记忆是否根本不在候选池（检索缺失）？</li>
+<li>它在评分中排第几、K_i/T_i 各占多少（评分问题）？</li>
+<li>它是被 K 截断还是被预算拒绝（装入问题）？</li>
+<li>它是否因缺少 <code>created_at</code> 而 T_i=0（数据质量问题）？</li>
+</ul>
+<p>但审计<strong>不能</strong>回答：这条记忆是否真的能提升最终回答；评分是否“正确”；在线系统是否会因注入它而改变行为；用户是否愿意为审计信息付出操作成本。这些需要人工标注、下游问答评测与真实可用性研究。当前实现把这些边界写在报告与界面中，而不是用“审计分数高”替代端到端证据。</p>
+<h3 id="63">6.3 与现有工具链的关系</h3>
+<p>与 MemGPT/Generative Agents/MemoryBank 等记忆系统相比，MIA-lite 不管理记忆，只审计给定候选集合上的筛选决策，因此可以与任何记忆系统组合：把系统输出的候选导出为 <code>memory.json</code>，即可离线检查。与 LangSmith/Langfuse/Arize Phoenix 等在线可观测平台相比，MIA-lite 不记录在线调用链、提示词与模型输出，而是补充“条目级筛选审计”这一层；它不需要在线服务与模型调用，适合算法迭代、数据排查、评测复核。与 Ragas 等端到端评测相比，MIA-lite 不计算忠实度/答案相关性，而是提供排序质量、预算与淘汰原因的过程指标；二者可以串联：用 MIA-lite 定位“哪些证据没有进入上下文”，再用 Ragas/人工评估判断“进入上下文的证据是否被正确使用”。与 LLMLingua 系列相比，MIA-lite 的处理单位是完整候选记忆，不压缩提示词内部 Token；未来可以把“压缩后 Token 数”作为新的候选成本接入同一预算/审计框架。</p>
+<h3 id="64">6.4 效度威胁</h3>
+<p><strong>构念效度。</strong> 主实验标签是证据可追溯的银标准标签，不是人工相关性判断。<code>rel=1</code> 的“同会话/同事件上下文”定义较宽，可能高估 Recall/E_rel 的“相关”范围；nDCG 的 0/1/2 等级也由规则决定。人工标注手册明确要求 0/1/2、边界情形与仲裁，但本阶段未执行；因此所有指标都应视为“在该标签政策下的系统行为”，而不是“人类相关性”的最终度量。后续需用真实双标、加权 κ≥0.70 与仲裁后重跑全部实验，并报告标签变化对结论的影响。</p>
+<p><strong>内部效度。</strong> 5 折按 <code>(dataset, question_type)</code> 分层而非按对话/角色分组；同一对话或角色的查询可能跨折，训练/验证间存在轻度信息共享。参数选择严格在训练折内进行，调参网格（α/H、BM25 k1/b）有限；Random 使用 20 种子并报告跨种子方差；统一装入与 tokenizer 降低实现混杂。主集 20 条使用 BM25 top-5 硬负例，可能相对有利于词法方法；全池对照显示 BM25 更强，说明该偏差真实存在，已在解释中修正。未做对话分组的稳健性重跑，是后续工作。</p>
+<p><strong>外部效度。</strong> 三个数据集均为英文、离线、静态基准；候选由固定规则切分（64 Token 窗口、2 轮/多句打包），与真实系统的候选粒度、时间戳质量、噪声与更新机制不同。LongMemEval/PerLTQA 的查询-证据词面重合较高；真实用户问题可能更口语化、更少实体重合。PerLTQA 的 profile/social 无创建时间，MIA 的时间项在这些子集退化为 0；结论不能直接外推到有完整时间戳的中文个人记忆或在线系统。可用性与真实开发者行为未测；SUS/NASA-TLX 只有方案与工具，没有数据。</p>
+<p><strong>统计结论效度。</strong> 144 项主比较经 Holm 校正后 88 项显著，显著项包括 MIA 对 Random/Recency 的优势、LongMemEval-S 上对 Keyword/BM25 的优势，以及稠密方法对 MIA 的大效应优势；对 BM25/Keyword 的总体差异不显著且效应量小。部分指标的 Cliff's δ 与 rank-biserial 方向不一致（跨对 vs 配对），说明应同时看 CI 与效应量，不应用单一 p 值下结论。Bootstrap 为查询级重采样，未对数据集分层加权；总体结果是 100/50/50 的混合，受 LongMemEval 权重影响。所有 p 值条件于当前基准，不作总体推断。</p>
+<p><strong>实现与测量效度。</strong> Token 计数使用 tiktoken cl100k_base（版本 0.14.0），仅统计候选文本；若换 tokenizer（如模型自带 SentencePiece/BPE），Token 成本与预算边界会变化。DP 与贪心使用整数 Token 与浮点分数，DP 用 1e-12 容差；浮点并列与 <code>memory_id</code> 排序会让不同实现的选择略有差异（本报告所有代码共享同一实现）。稠密检索在 CPU、float32、batch=32、无指令前缀条件下运行；BGE-M3/Contriever 的 GPU 结果、指令前缀与 pooling 变体可能改变绝对数值。成本计时受后台负载、缓存与 Windows 调度影响；报告 p50/p95 与测量条件，但不把绝对值外推到其他硬件。本机 CUDA 不可用（torch CPU），因此 <code>peak_memory_mb=null</code>，未虚构显存。</p>
+<p><strong>伦理与数据边界。</strong> 三个数据集为公开研究数据；LoCoMo 与 PerLTQA 为 CC BY-NC 4.0（非商业、署名），LongMemEval 为 MIT；派生基准沿用上游条款，见 <code>docs/07_数据许可与伦理.md</code>。工具不收集真实用户对话、不调用在线模型、不生成回答；<code>dialog.json/memory.json</code> 可能含敏感内容，使用者应自行脱敏并遵守数据许可。审计结果可能暴露记忆中的个人信息，分享报告前需检查文本。</p>
+<h3 id="65">6.5 适用条件与实践建议</h3>
+<p>基于当前证据，方法选择应按目标分层：</p>
+<ul>
+<li><strong>追求最高排序精度且可接受模型部署</strong>：优先 BGE-M3；资源受限时 Contriever。两者在三个数据集、全部预算上均显著优于规则方法，但需承担模型加载、语料编码与每查询约 20–70ms（缓存语料）/约 2.4–2.5s（冷启动摊销）的成本；在 GPU 上成本结构会变化，需另行测量。</li>
+<li><strong>极低延迟、零模型、强审计</strong>：MIA-lite 或 BM25。若目标是最小化实现复杂度且不需要时间信号，BM25 是更强的排序基线；若需要时间/近期性且可接受轻量实现，MIA 的 αK+βT 提供可解释的折中。MIA 适合离线调试、数据排查、逐条解释“为什么入选/淘汰”、以及作为 BM25/稠密方法的统一审计外壳。</li>
+<li><strong>候选池扩大或追求 nDCG/Precision</strong>：先加入 IDF 与长度归一化（或直接 BM25/稠密），再把时间项作为可选增强；若希望减少贪心尾部损失，离线场景直接使用 DP。</li>
+</ul>
+<p>预算建议：B=200 附近是 20 候选场景的常见折中；B=80 时 BM25 的精确排序在规则方法中更占优；B=1000 时 K 上限主导，继续加预算的边际收益有限。若真实应用对延迟极敏感，可用 MIA 评分+装入（约 1ms）并把完整审计报告异步生成；若只做批量实验，无需写报告，直接使用 <code>score → select</code> 路径。</p>
+<h2 id="7">7 结论与后续工作</h2>
+<h3 id="71">7.1 结论</h3>
+<ol>
+<li><strong>RQ1</strong>：稠密检索（BGE-M3 0.635、Contriever 0.572）在精度上显著优于所有规则方法（MIA 0.437、BM25 0.441；Holm p&lt;0.001，大效应量）。在规则方法内部，MIA-lite 与 BM25 的 nDCG 接近（0.437 vs 0.441，差异不显著），Recall/Precision 均值略高但 Holm 校正后不显著；对 Random/Recency 显著更优；在 LongMemEval-S 上显著优于 Keyword/BM25，在 PerLTQA 与千级全池上不及 BM25。简单重叠不是 BM25 的替代品；IDF/长度归一化是必要补强。</li>
+<li><strong>RQ2</strong>：预算在 B≤300 时主要约束，B=1000 时 K=10 主导；MIA 的 U/E_rel 较好但部分源于时间项让更多候选进入预算竞争；U 不是质量指标。贪心平均损失 5.63% 的评分目标，中位仅 0.11% 但尾部可达 29.41%，Jaccard 0.649。</li>
+<li><strong>RQ3</strong>：逐条审计可以把“检索缺失/排序压低/预算淘汰/数据异常”区分开，并在真实查询中暴露 label=2 证据被预算淘汰、label=0 候选高排入选等机制；但当前没有可用性被试数据，不能声称审计提升开发者效率，也不能用审计分数替代人工相关性判断。</li>
+<li><strong>RQ4</strong>：稠密检索以数量级成本换取显著精度：BGE-M3/Contriever 的缓存语料在线延迟为 70.0/21.5ms，约为 MIA 评分+装入（0.98ms）的 71/22 倍；冷启动摊销约 2.49/2.38s。MIA/BM25 在毫秒级完成，适合离线迭代；稠密模型的价值在于语义泛化，但需要更高的计算预算与更复杂的部署。本机仅 CPU，未测 GPU 显存与 GPU 延迟；不能把 CPU 结果外推到 GPU，也不能据此断言“稠密方法总是更贵”，但在无 GPU、需快速迭代或需要逐条审计的场景，规则方法具有明确的成本优势。</li>
+</ol>
+<h3 id="72">7.2 后续工作</h3>
+<ol>
+<li><strong>真实人工标注</strong>：按 <code>docs/03_标注手册.md</code> 完成 200 题双人独立 0/1/2 标注、第三人仲裁、加权 κ≥0.70；用人工标签重跑主实验、统计与消融，报告与银标准标签的一致性及结论变化。这是从“程序性证据”走向“可发表结论”的前置条件。</li>
+<li><strong>可用性研究</strong>：招募 10–15 名具备 Python/检索经验的参与者，执行 <code>/study</code> 的 T1–T3，采集完成时间、正确率、SUS、NASA-TLX 与访谈；按 <code>docs/05_可用性研究方案.md</code> 做描述性/主题分析，不伪造数据。</li>
+<li><strong>方法增强</strong>：把 IDF+长度归一化（或 BM25 作为关键词分量）纳入 MIA 的可选模式，保持同一审计/装入框架；比较 DP/近似算法；探索按 Token 效率的装入策略；扩展至在线日志与压缩后 Token 成本。</li>
+<li><strong>稳健性</strong>：按对话/角色分组重跑 CV，检验跨折信息共享；对主集选择偏差做更系统的分层；对稠密模型做 GPU/指令前缀/pooling 敏感性；补充中文数据与跨语言验证。</li>
+<li><strong>扩展基线</strong>：在资源允许时纳入 MemGPT 式分层上下文与 SeCom 式分段压缩，仅复用其检索/分段组件，在同一候选集合上比较；保持“离线评测”的边界。</li>
+<li><strong>系统化</strong>：将审计报告接入记忆系统开发流程（导出候选、运行审计、对比基线），并提供可选的在线调用链关联；在真实项目中评估维护成本与可用性。</li>
+</ol>
+<hr />
+<h2 id="8">8 过程记录、质量保证与复现</h2>
+<h3 id="81">8.1 工程过程</h3>
+<p>2026-12-29 当日完成：阅读开题报告并抽取 OMML 公式（<code>K_i=|Q∩M_i|/|Q|</code>、<code>T_i=2^{-d_i/H}</code>、<code>S_i=αK_i+βT_i</code> 及六个指标）→ 下载 LoCoMo / LongMemEval-S / PerLTQA v2 并记录哈希与许可 → 搭建 venv/依赖（CPU PyTorch、tiktoken、jieba、matplotlib、pytest、pandoc、Playwright、PySide6、PyInstaller）→ 实现核心引擎、CLI、审计报告与测试 → 并行构建数据基准、稠密基线与可视化工作台 → 运行主实验、消融、全池、成本与统计 → 生成图、表、审计样例、过程报告与界面数据。详细决策、时间线与偏差见 <code>docs/08_过程日志.md</code>。</p>
+<p>关键工程决策：（i）淘汰原因在开题报告四类基础上增加 <code>k_cap</code>，并明确优先级；（ii）DP 同时实现 B-only 与 B+K，解释“最优”仅针对评分；（iii）主集去掉了 LongMemEval 中 62 道答案 turn 标记不完整、以及会导致“全 rel=2”的题，避免退化；（iv）PerLTQA 说话人解析修复后，仍保留 7 条 raw 缺陷文本（<code>unknown:</code>）并登记；（v）本机 CUDA 不可用，稠密检索以 CPU float32 完成，不虚构显存；（vi）人工标注与可用性研究不伪造，交付可执行方案与工具。</p>
+<h3 id="82">8.2 测试与质量</h3>
+<ul>
+<li><code>pytest -q</code>：<strong>113 passed, 0 failed, 0 skipped</strong>（含桌面应用 8 项；约 1–2 分钟；<code>results/report/junit.xml</code>、<code>results/report/test_summary.json</code>）。</li>
+<li>覆盖率：全包+桌面应用 <strong>79.4%</strong>；核心模块 81%–100%（<code>scoring</code> 100%、<code>selection</code> 97%、<code>report</code> 97%、<code>schema</code> 97%、<code>audit</code> 95%、<code>text</code> 94%、<code>bm25</code> 92%、<code>methods</code> 92%、<code>metrics</code> 91%、<code>stats</code> 91%、<code>experiment</code> 88%、<code>validate</code> 88%、<code>dense</code> 88%、桌面应用由 8 项 offscreen 测试与 exe 实测验证）；<code>benchmark.py</code> 28%（大型数据构建器由端到端构建与 19 项数据管线测试验证，单元测试覆盖关键规则而非全部构建分支）、<code>loaders.py</code> 62%。覆盖率结构如实记录，不把“高覆盖”等同于“无缺陷”。</li>
+<li>关键测试覆盖：公式/边界/错误输入、贪心与 DP 穷举对齐（80 组随机小实例、B-only 与 B+K）、指标手算、Wilcoxon/Cliff/rank-biserial/Holm、bootstrap 确定性、CLI、三数据集规则与主集配方、盲标队列不含标签/证据、加权 κ 已知值、稠密池化/归一化/覆盖、成本分位数/聚合、桌面应用 8 项（视图切换、审计参数/方法/查询、自定义 JSON、对照/消融/数据/报告表、跨页跳转）。</li>
+<li><code>ruff check</code>：全仓 77 条非阻断风格告警，集中在脚本的防御性宽异常捕获（BLE001/S110）、少量未使用变量与类型检查；核心包 29 条；无语法/运行时失败。结果见 <code>results/report/lint.txt</code>。这些不构成功能正确性证据，但应在后续重构中清理。</li>
+<li>确定性：固定 seed（数据 20261229、实验 20260101、Random 0–19）；同一输入/配置的 <code>audit_id</code> 稳定；数据构建 55–90s 可重建；测试包含重复运行与同分排序检查。</li>
+</ul>
+<h3 id="83">8.3 复现路径</h3>
+<pre><code class="language-powershell">cd E:\毕业论文\程序
+.\.venv\Scripts\python.exe scripts\run_all.py --skip-download  # 数据→稠密→主实验→消融→全池→成本→统计→图→报告→桌面数据→测试
+.\.venv\Scripts\python.exe scripts\check_repro.py                    # 哈希/计数/产物一致性校验
+.\release\MIA-lite.exe                                                     # 直接运行桌面程序（无 HTTP）
+</code></pre>
+<ul>
+<li>数据：<code>data/processed/benchmark_primary.jsonl</code> SHA-256 <code>7d94d9f21a65e79b06518cb576da03569a432911a25983fcf52812cfcb209c61</code>；全池 <code>6f5f58807d9b7949b3e0aefa1083b64626ff6df1cc01e652d335a8b19d819bc5</code>。主集 200 题×20=4,000；全池 260,690 对；候选池 232–2,308；标签 0/1/2 = 2,728/533/739。</li>
+<li>模型：Contriever revision <code>2bd46a25019aeea091fd42d1f0fd4801675cf699</code>；BGE-M3 <code>5617a9f61b028005a4858fdac845db406aefb181</code>；分数文件 SHA-256 见 <code>results/dense/dense_summary.json</code>。</li>
+<li>环境：Python 3.12.14、torch 2.16.0+cpu、transformers 5.27.1、tiktoken 0.14.0、pandas 3.1.2、scipy 1.18.1、matplotlib 3.11.2、PySide6 6.12.1、PyInstaller 6.22.3；CPU i7-12650H（16 逻辑核）、15.74GB RAM、无 CUDA。完整 <code>requirements.txt</code> 与 <code>results/cost/environment.json</code>。</li>
+<li>主实验 5 折调参：折 0–3 选 α=0.9、H=7，折 4 选 α=0.9、H=60；BM25 k1=1.5/2.0、b=0.9。验证折不参与选择；完整训练网格在 <code>results/main/tuning/</code>。</li>
+<li>统计：<code>results/stats/wilcoxon_primary.csv</code>（144 项比较）、<code>wilcoxon_budget.csv</code>、<code>wilcoxon_k.csv</code>、<code>bootstrap_ci_primary.csv</code>；1000 次 bootstrap，seed=20260101；Holm 在每个 <code>(dataset, metric)</code> 块内跨基线校正。</li>
+<li>成本：<code>results/cost/cost_runs.csv</code>（7,800 行 = 13 组件×200 题×3 轮）、<code>cost_summary.csv</code>、<code>token_count_comparison.json</code>、<code>environment.json</code>；计时含 warm-up，报告 mean/p50/p95；未计模型下载时间。</li>
+</ul>
+<h3 id="84">8.4 与开题报告的偏差登记</h3>
+<table>
+<thead>
+<tr>
+<th>开题计划</th>
+<th>实际处理</th>
+<th>影响/说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>双人独立人工标注 200 题、加权 κ≥0.70</td>
+<td>银标准标签；交付手册、盲标队列、录入模板、κ/仲裁工具；不报告人工 κ</td>
+<td>论文阶段必做；当前结论条件于证据标签</td>
+</tr>
+<tr>
+<td>10–15 人可用性测试、SUS/NASA-TLX</td>
+<td>交付方案、任务化界面、量表导出；未招募被试、不报告结果</td>
+<td>论文阶段必做；不伪造参与者</td>
+</tr>
+<tr>
+<td>记录稠密 GPU 显存</td>
+<td>CPU-only；<code>peak_memory_mb=null</code>；报告 CPU 吞吐与模型规模</td>
+<td>需在 GPU 环境另测；不虚构显存</td>
+</tr>
+<tr>
+<td>MemGPT/SeCom 扩展基线</td>
+<td>未纳入主实验；列为后续</td>
+<td>主实验聚焦开题要求的 6 类方法</td>
+</tr>
+<tr>
+<td>LoCoMo 5 题/对话</td>
+<td>排除 category 5 adversarial 与无证据题；10×5=50</td>
+<td>对抗题无可靠支撑证据；需在论文中说明排除</td>
+</tr>
+<tr>
+<td>LongMemEval-S 500 题抽 100</td>
+<td>排除 62 题（21 无 turn 标记 + 41 部分答案会话无标记）；从 438 合格题按 6 类抽 100</td>
+<td>避免整段答案会话全标 2 的退化；样本非原始全集</td>
+</tr>
+<tr>
+<td>PerLTQA 50 题</td>
+<td>覆盖 30/32 角色；排除无记忆记录与候选池不足 200 的角色；7 条 raw <code>unknown:</code> 保留</td>
+<td>记录在 stats；不臆造说话人</td>
+</tr>
+<tr>
+<td>主集 20 候选</td>
+<td>全部 rel=2 + ≤3 rel=1 + BM25 top-5 硬负例 + 随机补足</td>
+<td>实测 739/533/989/1,739；可能利于词法方法，已用全池对照</td>
+</tr>
+<tr>
+<td>论文正文七章</td>
+<td>未撰写</td>
+<td>用户明确要求先完成程序性内容</td>
+</tr>
+</tbody>
+</table>
+<h3 id="85">8.5 交付物清单</h3>
+<ul>
+<li><strong>核心程序</strong>：<code>src/mia_lite/</code>（config/schema/validate/text/timeutil/token_count/scoring/selection/bm25/audit/report/metrics/stats/methods/experiment/analysis/dense/data/workbench）；CLI：<code>python -m mia_lite audit|validate|demo|version</code>。</li>
+<li><strong>测试</strong>：<code>tests/</code>（113 项）；<code>results/report/junit.xml</code>、<code>test_summary.json</code>、<code>coverage.json</code>、<code>lint.txt</code>。</li>
+<li><strong>数据</strong>：<code>data/raw/</code> 原始文件；<code>data/processed/benchmark_primary.jsonl</code>、<code>benchmark_full.jsonl</code>、<code>benchmark_stats.json</code>、<code>composition.csv/.md</code>；<code>data/labels/annotation_queue.jsonl</code>、<code>annotation_template.csv</code>、<code>silver_labels.csv</code>；<code>data/manifests/datasets.json</code>、<code>build_manifest.json</code>、<code>build_notes.md</code>、<code>license_evidence/</code>。</li>
+<li><strong>结果</strong>：<code>results/main/</code>（per_query、summary、budget、k、fold_params、tuning、DP）、<code>results/ablation/</code>、<code>results/fullpool/</code>、<code>results/dense/</code>、<code>results/cost/</code>、<code>results/stats/</code>、<code>results/figures/</code>、<code>results/tables/</code>、<code>results/report_digest.json</code>。</li>
+<li><strong>审计样例</strong>：<code>reports/审计报告样例.html/.pdf/.md</code>（真实 <code>lme_0001</code>，B=200/K=10）、<code>reports/审计报告样例_边缘情形.html/.pdf</code>（合成，B=150/K=6，覆盖五类原因）、<code>reports/审计报告样例/</code>（数据/JSON/CSV/manifest）。</li>
+<li><strong>桌面应用</strong>：<code>app/</code>（PySide6 原生界面：<code>main.py</code>/<code>backend.py</code>/<code>theme.py</code>/<code>charts.py</code>/<code>views/*</code>）、<code>release/MIA-lite.exe</code>（97.3MB 单文件）与 <code>release/MIA-lite-1.1.0-win64.zip</code>、<code>results/dashboard.json</code>、<code>reports/screenshots/</code>（6 张 exe 实测截图）。</li>
+<li><strong>报告</strong>：<code>reports/过程报告.md/.html/.pdf/.docx</code>；<code>reports/实验数据汇总.xlsx</code>；<code>reports/项目清单.md</code>、<code>reports/标注手册.md</code>、<code>reports/质量与复现清单.md</code>。</li>
+<li><strong>文档</strong>：<code>docs/00_项目清单.md</code>、<code>01_范围与需求.md</code>、<code>02_系统设计与契约.md</code>、<code>03_标注手册.md</code>、<code>04_实验方案.md</code>、<code>05_可用性研究方案.md</code>、<code>06_质量与复现清单.md</code>、<code>07_数据许可与伦理.md</code>、<code>08_过程日志.md</code>、<code>09_成本测评说明.md</code>、<code>10_桌面应用设计.md</code>。</li>
+</ul>
+<h3 id="86">8.6 研究诚信声明</h3>
+<ol>
+<li>本报告所有数值来自 <code>results/</code> 下的脚本产物；未手工修改结果。图与表由脚本生成；过程报告由结果摘要与人工叙述组成，偏差已登记。</li>
+<li>未伪造人工标注、人工 κ、可用性参与者、SUS/TLX 结果、GPU 显存或在线系统日志。主实验标签为证据可追溯银标准标签；可用性研究未实施；本机仅 CPU。</li>
+<li>报告了负结果与失败条件：MIA 在全池/PerLTQA 上不及 BM25，在精度上显著不及稠密方法；K 敏感性存在度量耦合；主集选择可能利于词法方法。未只报告显著或有利的结果。</li>
+<li>公开数据许可与排除规则已记录；原始数据中的 <code>unknown:</code> 说话人缺陷保留而不臆造；PerLTQA 角色排除已记录。</li>
+<li>本报告不是论文正文，也不能替代论文阶段的真实人工标注、可用性研究与同行评审。</li>
+</ol>
+<hr />
+<h2 id="_2">参考文献</h2>
+<p>[1] PACKER C, WOODERS S, LIN K, et al. MemGPT: Towards LLMs as Operating Systems[EB/OL]. arXiv:2310.08560, 2023.</p>
+<p>[2] PARK J S, O'BRIEN J, CAI C J, et al. Generative Agents: Interactive Simulacra of Human Behavior[C]//Proceedings of the 36th Annual ACM Symposium on User Interface Software and Technology (UIST). 2023.</p>
+<p>[3] ZHONG W, GUO L, GAO Q, et al. MemoryBank: Enhancing Large Language Models with Long-Term Memory[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2024.</p>
+<p>[4] MAHARANA A, LEE D H, TUFAIL S, et al. Evaluating Very Long-Term Conversational Memory of LLM Agents[C]//Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL). 2024.</p>
+<p>[5] WU D, WANG H, YU W, et al. LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory[C]//International Conference on Learning Representations (ICLR). 2025.</p>
+<p>[6] XU W, LIANG Z, MEI K, et al. A-Mem: Agentic Memory for LLM Agents[C]//Advances in Neural Information Processing Systems (NeurIPS). 2025.</p>
+<p>[7] PAN Z, WU Q, JIANG H, et al. SeCom: On Memory Construction and Retrieval for Personalized Conversational Agents[C]//International Conference on Learning Representations (ICLR). 2025.</p>
+<p>[8] JIANG H, WU Q, LIN C Y, et al. LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models[C]//Proceedings of EMNLP. 2023.</p>
+<p>[9] JIANG H, WU Q, LUO X, et al. LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression[C]//Proceedings of ACL. 2024.</p>
+<p>[10] PAN Z, WU Q, JIANG H, et al. LLMLingua-2: Data Distillation for Efficient and Faithful Task-Agnostic Prompt Compression[C]//Findings of ACL. 2024.</p>
+<p>[11] ZHOU F, et al. TimlMemBench: A Diagnostic Benchmark for Governed Use of Long-Term Memory in Dialogue Agents[C]//Findings of EMNLP. 2026.</p>
+<p>[12] MENG K, BAU D, ANDONIAN A, et al. Locating and Editing Factual Associations in GPT[C]//Advances in Neural Information Processing Systems (NeurIPS). 2022.</p>
+<p>[13] GAO T, YEN H, YU J, et al. Enabling Large Language Models to Generate Text with Citations[C]//Proceedings of EMNLP. 2023.</p>
+<p>[14] CHENG S, ZHAO L, MENG S, et al. Understanding PII Leakage in Large Language Models: A Systematic Survey[C]//Proceedings of IJCAI. 2025.</p>
+<p>[15] XU D, et al. From Single to Multi-Granularity: Toward Long-Term Memory Association and Selection of Conversational Agents[C]//International Conference on Learning Representations (ICLR). 2026.</p>
+<p>[16] ES S, JAMES J, ESPINOSA-ANKE L, et al. RAGAs: Automated Evaluation of Retrieval Augmented Generation[C]//Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics: System Demonstrations. 2024.</p>
+<p>[17] XU X, et al. Long Time No See! Open-Domain Conversation with Long-Term Persona Memory[C]//Findings of ACL. 2022.</p>
+<p>[18] DU Y, et al. PerLTQA: A Personal Long-Term Memory Dataset for Memory Classification, Retrieval, and Fusion in Question Answering[C]//Proceedings of SIGHAN-10. ACL. 2024.</p>
+<p>[19] WU B, et al. Interpersonal Memory Matters: A New Task for Proactive Dialogue Utilizing Conversational History[C]//Proceedings of CoNLL. ACL. 2025.</p>
+<p>[20] ROBERTSON S, ZARAGOZA H. The Probabilistic Relevance Framework: BM25 and Beyond[J]. Foundations and Trends in Information Retrieval, 2009, 3(4): 333–389.</p>
+<p>[21] IZACARD G, CARON M, HOSSEINI L, et al. Unsupervised Dense Information Retrieval with Contrastive Learning[J]. Transactions on Machine Learning Research, 2022.</p>
+<p>[22] CHEN J, XIAO S, ZHANG P, et al. BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation[EB/OL]. arXiv:2402.03216, 2024.</p>
+<p>[23] COHEN J. Weighted Kappa: Nominal Scale Agreement with Provision for Scaled Disagreement or Partial Credit[J]. Psychological Bulletin, 1968, 70(4): 213–220.</p>
+<p>[24] HOLM S. A Simple Sequentially Rejective Multiple Test Procedure[J]. Scandinavian Journal of Statistics, 1979, 6(2): 65–70.</p>
+<p>[25] CLIFF N. Dominance Statistics: Ordinal Analyses to Answer Ordinal Questions[J]. Psychological Bulletin, 1993, 114(3): 494–509.</p>
+<p>[26] EFRON B, TIBSHIRANI R J. An Introduction to the Bootstrap[M]. New York: Chapman &amp; Hall, 1993.</p>
+<p>[27] WILCOXON F. Individual Comparisons by Ranking Methods[J]. Biometrics Bulletin, 1945, 1(6): 80–83.</p>
+<hr />
+</body>
+</html>

@@ -1,0 +1,1003 @@
+RUF059 Unpacked variable `paths` is never used
+   --> scripts\build_audit_sample.py:113:13
+    |
+111 |         }
+112 |     )
+113 |     result, paths = audit_files(dialog_path, memory_path, config=cfg, out_dir=out)
+    |             ^^^^^
+114 |     print(f"audited {query['query_id']} ({query['dataset']}) -> {out}")
+115 |     print("selected/rejected:", result.overview["n_selected"], result.overview["n_rejected"])
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+112 |     )
+    -     result, paths = audit_files(dialog_path, memory_path, config=cfg, out_dir=out)
+113 +     result, _paths = audit_files(dialog_path, memory_path, config=cfg, out_dir=out)
+114 |     print(f"audited {query['query_id']} ({query['dataset']}) -> {out}")
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+S112 `try`-`except`-`continue` detected, consider logging the exception
+   --> scripts\build_report.py:137:13
+    |
+135 |                   st.paragraph_format.line_spacing = 1.35
+136 |                   st.paragraph_format.space_after = Pt(4)
+137 | /             except Exception:
+138 | |                 continue
+    | |________________________^
+139 |           for style_name, size in [("Title", 22), ("Heading 1", 16), ("Heading 2", 13), ("Heading 3", 11.5)]:
+140 |               try:
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\build_report.py:137:20
+    |
+135 |                 st.paragraph_format.line_spacing = 1.35
+136 |                 st.paragraph_format.space_after = Pt(4)
+137 |             except Exception:
+    |                    ^^^^^^^^^
+138 |                 continue
+139 |         for style_name, size in [("Title", 22), ("Heading 1", 16), ("Heading 2", 13), ("Heading 3", 11.5)]:
+    |
+
+S112 `try`-`except`-`continue` detected, consider logging the exception
+   --> scripts\build_report.py:148:13
+    |
+146 |                   if st.element.rPr is not None:
+147 |                       st.element.rPr.rFonts.set(qn("w:eastAsia"), "黑体")
+148 | /             except Exception:
+149 | |                 continue
+    | |________________________^
+150 |           doc.save(str(path))
+151 |           return True
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\build_report.py:148:20
+    |
+146 |                 if st.element.rPr is not None:
+147 |                     st.element.rPr.rFonts.set(qn("w:eastAsia"), "黑体")
+148 |             except Exception:
+    |                    ^^^^^^^^^
+149 |                 continue
+150 |         doc.save(str(path))
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\build_report.py:152:12
+    |
+150 |         doc.save(str(path))
+151 |         return True
+152 |     except Exception as exc:
+    |            ^^^^^^^^^
+153 |         print("reference docx failed:", exc)
+154 |         return False
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\build_report.py:171:12
+    |
+169 |         )
+170 |         return docx_path.exists() and docx_path.stat().st_size > 5000
+171 |     except Exception as exc:
+    |            ^^^^^^^^^
+172 |         print("docx conversion failed:", exc)
+173 |         return False
+    |
+
+F841 Local variable `reports` is assigned to but never used
+   --> scripts\build_report.py:180:5
+    |
+178 |     from openpyxl.utils import get_column_letter
+179 |
+180 |     reports = ROOT / "reports"
+    |     ^^^^^^^
+181 |     results = ROOT / "results"
+182 |     sheets: dict[str, pd.DataFrame] = {}
+    |
+help: Remove assignment to unused variable `reports`
+    |
+179 |
+    -     reports = ROOT / "reports"
+180 +     ROOT / "reports"
+181 |     results = ROOT / "results"
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `mappings` is assigned to but never used
+   --> scripts\build_report.py:183:5
+    |
+181 |     results = ROOT / "results"
+182 |     sheets: dict[str, pd.DataFrame] = {}
+183 |     mappings = {
+    |     ^^^^^^^^
+184 |         "T02_Main_B200": results / "tables" / "t02_main_b200.md",
+185 |     }
+    |
+help: Remove assignment to unused variable `mappings`
+    |
+182 |     sheets: dict[str, pd.DataFrame] = {}
+    -     mappings = {
+183 +     {
+184 |         "T02_Main_B200": results / "tables" / "t02_main_b200.md",
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW0127 Self-assignment of variable `df`
+   --> scripts\build_report.py:207:17
+    |
+205 |             df = pd.read_csv(path)
+206 |             if name == "Main_PerQuery" and len(df) > 5000:
+207 |                 df = df  # keep full for auditability
+    |                 ^^
+208 |             sheets[name] = df
+209 |     # Benchmark summary sheet
+    |
+
+PERF102 When using only the keys of a dict use the `keys()` method
+   --> scripts\build_report.py:214:21
+    |
+212 |         s = json.loads(stats_path.read_text(encoding="utf-8"))
+213 |         rows = []
+214 |         for d, v in s.get("sampling", {}).items():
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+215 |             primary = s.get("primary", {}).get("label_distribution_by_dataset", {}).get(d, {})
+216 |             pools = s.get("candidate_pool", {}).get("per_dataset", {}).get(d, {})
+    |
+help: Replace `.items()` with `.keys()`
+    |
+213 |         rows = []
+    -         for d, v in s.get("sampling", {}).items():
+214 +         for d in s.get("sampling", {}).keys():
+215 |             primary = s.get("primary", {}).get("label_distribution_by_dataset", {}).get(d, {})
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+   --> scripts\build_report.py:255:9
+    |
+253 |                       rows.append(row)
+254 |                   sheets["Leaderboard"] = pd.DataFrame(rows)
+255 | /         except Exception:
+256 | |             pass
+    | |________________^
+257 |
+258 |       out_path.parent.mkdir(parents=True, exist_ok=True)
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\build_report.py:255:16
+    |
+253 |                     rows.append(row)
+254 |                 sheets["Leaderboard"] = pd.DataFrame(rows)
+255 |         except Exception:
+    |                ^^^^^^^^^
+256 |             pass
+    |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+   --> scripts\build_report.py:277:21
+    |
+275 |                           sample = df[col].astype(str).head(100)
+276 |                           width = min(52, max(width, int(sample.str.len().quantile(0.9)) + 2))
+277 | /                     except Exception:
+278 | |                         pass
+    | |____________________________^
+279 |                   ws.column_dimensions[get_column_letter(idx)].width = width
+280 |               ws.row_dimensions[1].height = 28
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\build_report.py:277:28
+    |
+275 |                         sample = df[col].astype(str).head(100)
+276 |                         width = min(52, max(width, int(sample.str.len().quantile(0.9)) + 2))
+277 |                     except Exception:
+    |                            ^^^^^^^^^
+278 |                         pass
+279 |                 ws.column_dimensions[get_column_letter(idx)].width = width
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\build_report.py:321:16
+    |
+319 |                 json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+320 |             )
+321 |         except Exception as exc:
+    |                ^^^^^^^^^
+322 |             print("junit parse failed:", exc)
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> scripts\download_data.py:84:16
+   |
+82 |         try:
+83 |             download(meta["url"], dest)
+84 |         except Exception as exc:
+   |                ^^^^^^^^^
+85 |             print(f"[ERR] download failed: {name}: {exc}", file=sys.stderr)
+86 |             failures += 1
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> scripts\export_ui_data.py:40:12
+   |
+38 |     try:
+39 |         return json.loads(path.read_text(encoding="utf-8"))
+40 |     except Exception:
+   |            ^^^^^^^^^
+41 |         return default
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> scripts\export_ui_data.py:49:12
+   |
+47 |     try:
+48 |         return pd.read_csv(path)
+49 |     except Exception:
+   |            ^^^^^^^^^
+50 |         return None
+   |
+
+F841 Local variable `budget_df` is assigned to but never used
+   --> scripts\export_ui_data.py:489:5
+    |
+487 |                     full_queries.append(json.loads(line))
+488 |     main = _read_csv(results / "main" / "main_summary.csv")
+489 |     budget_df = _read_csv(results / "main" / "budget_summary.csv")
+    |     ^^^^^^^^^
+490 |     k_df = _read_csv(results / "main" / "k_sensitivity.csv")
+491 |     dp = _read_json(results / "main" / "dp_summary.json", {}) or {}
+    |
+help: Remove assignment to unused variable `budget_df`
+    |
+488 |     main = _read_csv(results / "main" / "main_summary.csv")
+    -     budget_df = _read_csv(results / "main" / "budget_summary.csv")
+489 +     _read_csv(results / "main" / "budget_summary.csv")
+490 |     k_df = _read_csv(results / "main" / "k_sensitivity.csv")
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `dense` is assigned to but never used
+   --> scripts\export_ui_data.py:578:5
+    |
+577 |     env = cost.get("environment", {})
+578 |     dense = cost.get("dense", {})
+    |     ^^^^^
+579 |     cuda_available = bool(env.get("cuda_available", False))
+580 |     device = env.get("device") or ("CUDA" if cuda_available else "CPU")
+    |
+help: Remove assignment to unused variable `dense`
+    |
+577 |     env = cost.get("environment", {})
+    -     dense = cost.get("dense", {})
+578 +     cost.get("dense", {})
+579 |     cuda_available = bool(env.get("cuda_available", False))
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+BLE001 Do not catch blind exception: `Exception`
+  --> scripts\make_figures.py:62:12
+   |
+60 |     try:
+61 |         return json.loads(path.read_text(encoding="utf-8"))
+62 |     except Exception:
+   |            ^^^^^^^^^
+63 |         return default
+   |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+   --> scripts\make_figures.py:294:9
+    |
+292 |               ax.scatter([bj], [bi], marker="*", s=170, color="#c08457", edgecolor="white", linewidth=0.9, zorder=5)
+293 |               ax.text(bj, bi - 0.34, "best", ha="center", va="bottom", fontsize=8, color="#c08457", fontweight="bold")
+294 | /         except Exception:
+295 | |             pass
+    | |________________^
+296 |       cbar = fig.colorbar(im, ax=ax, fraction=0.043, pad=0.03)
+297 |       cbar.set_label("nDCG@10")
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\make_figures.py:294:16
+    |
+292 |             ax.scatter([bj], [bi], marker="*", s=170, color="#c08457", edgecolor="white", linewidth=0.9, zorder=5)
+293 |             ax.text(bj, bi - 0.34, "best", ha="center", va="bottom", fontsize=8, color="#c08457", fontweight="bold")
+294 |         except Exception:
+    |                ^^^^^^^^^
+295 |             pass
+296 |     cbar = fig.colorbar(im, ax=ax, fraction=0.043, pad=0.03)
+    |
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> scripts\make_figures.py:403:22
+    |
+401 |         ax.text(0.97, 0.92, f"mean={vals.mean():.2f}%\nfrac>0={(vals > 1e-9).mean()*100:.1f}%\nJaccard={g['jaccard'].mean():.3f}",
+402 |                 transform=ax.transAxes, ha="right", va="top", fontsize=8,
+403 |                 bbox=dict(boxstyle="round,pad=0.35", fc="#f7f5ef", ec="#dbe4dd"))
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+404 |     fig.suptitle("Greedy vs. exact 0-1 DP on the audit score objective", fontsize=11.5, fontweight="bold", y=1.02)
+405 |     fig.tight_layout()
+    |
+help: Rewrite as a literal
+    |
+402 |                 transform=ax.transAxes, ha="right", va="top", fontsize=8,
+    -                 bbox=dict(boxstyle="round,pad=0.35", fc="#f7f5ef", ec="#dbe4dd"))
+403 +                 bbox={"boxstyle": "round,pad=0.35", "fc": "#f7f5ef", "ec": "#dbe4dd"})
+404 |     fig.suptitle("Greedy vs. exact 0-1 DP on the audit score objective", fontsize=11.5, fontweight="bold", y=1.02)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+BLE001 Do not catch blind exception: `Exception`
+  --> scripts\make_tables.py:30:12
+   |
+28 |     try:
+29 |         return json.loads(path.read_text(encoding="utf-8"))
+30 |     except Exception:
+   |            ^^^^^^^^^
+31 |         return default
+   |
+
+F841 Local variable `out` is assigned to but never used
+  --> scripts\make_tables.py:89:5
+   |
+87 |     tables_dir = results / "tables"
+88 |     tables_dir.mkdir(parents=True, exist_ok=True)
+89 |     out: dict[str, Any] = {}
+   |     ^^^
+90 |
+91 |     queries = []
+   |
+help: Remove assignment to unused variable `out`
+   |
+88 |     tables_dir.mkdir(parents=True, exist_ok=True)
+   -     out: dict[str, Any] = {}
+89 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `stats_json` is assigned to but never used
+   --> scripts\make_tables.py:99:5
+    |
+ 97 |         with open(processed / "benchmark_full.jsonl", encoding="utf-8") as fh:
+ 98 |             full_queries = [json.loads(line) for line in fh if line.strip()]
+ 99 |     stats_json = _read_json(processed / "benchmark_stats.json", {}) or {}
+    |     ^^^^^^^^^^
+100 |
+101 |     # T01 dataset composition
+    |
+help: Remove assignment to unused variable `stats_json`
+    |
+98  |             full_queries = [json.loads(line) for line in fh if line.strip()]
+    -     stats_json = _read_json(processed / "benchmark_stats.json", {}) or {}
+99  +     _read_json(processed / "benchmark_stats.json", {}) or {}
+100 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `budget_df` is assigned to but never used
+   --> scripts\make_tables.py:131:5
+    |
+129 |     main = _read_csv(results / "main" / "main_summary.csv")
+130 |     per_query = _read_csv(results / "main" / "per_query.csv")
+131 |     budget_df = _read_csv(results / "main" / "budget_summary.csv")
+    |     ^^^^^^^^^
+132 |     k_df = _read_csv(results / "main" / "k_sensitivity.csv")
+133 |     dp = _read_json(results / "main" / "dp_summary.json", {}) or {}
+    |
+help: Remove assignment to unused variable `budget_df`
+    |
+130 |     per_query = _read_csv(results / "main" / "per_query.csv")
+    -     budget_df = _read_csv(results / "main" / "budget_summary.csv")
+131 +     _read_csv(results / "main" / "budget_summary.csv")
+132 |     k_df = _read_csv(results / "main" / "k_sensitivity.csv")
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `k_df` is assigned to but never used
+   --> scripts\make_tables.py:132:5
+    |
+130 |     per_query = _read_csv(results / "main" / "per_query.csv")
+131 |     budget_df = _read_csv(results / "main" / "budget_summary.csv")
+132 |     k_df = _read_csv(results / "main" / "k_sensitivity.csv")
+    |     ^^^^
+133 |     dp = _read_json(results / "main" / "dp_summary.json", {}) or {}
+134 |     abl = _read_csv(results / "ablation" / "grid_summary.csv")
+    |
+help: Remove assignment to unused variable `k_df`
+    |
+131 |     budget_df = _read_csv(results / "main" / "budget_summary.csv")
+    -     k_df = _read_csv(results / "main" / "k_sensitivity.csv")
+132 +     _read_csv(results / "main" / "k_sensitivity.csv")
+133 |     dp = _read_json(results / "main" / "dp_summary.json", {}) or {}
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+BLE001 Do not catch blind exception: `Exception`
+  --> scripts\pdf_utils.py:66:12
+   |
+64 |             print(f"PDF conversion produced no/short file: {pdf_path}")
+65 |         return ok
+66 |     except Exception as exc:
+   |            ^^^^^^^^^
+67 |         print(f"PDF conversion failed for {html_path}: {type(exc).__name__}: {exc}")
+68 |         return False
+   |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> scripts\run_all.py:33:12
+   |
+31 |     env.setdefault("PYTHONIOENCODING", "utf-8")
+32 |     t0 = time.perf_counter()
+33 |     proc = subprocess.run(
+   |            ^^^^^^^^^^^^^^
+34 |         cmd, cwd=str(cwd), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+35 |         text=True, encoding="utf-8", errors="replace",
+   |
+help: Add explicit `check=False`
+   |
+33 |     proc = subprocess.run(
+   -         cmd, cwd=str(cwd), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+34 +         cmd, check=False, cwd=str(cwd), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+35 |         text=True, encoding="utf-8", errors="replace",
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\run_cost.py:255:12
+    |
+253 |         ) as key:
+254 |             return str(winreg.QueryValueEx(key, "ProcessorNameString")[0]).strip()
+255 |     except Exception:
+    |            ^^^^^^^^^
+256 |         return platform.processor() or None
+    |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+   --> scripts\run_cost.py:283:5
+    |
+281 |                   "memory_load_pct": int(status.dwMemoryLoad),
+282 |               }
+283 | /     except Exception:
+284 | |         pass
+    | |____________^
+285 |       return {"total_gb": None, "available_gb": None, "memory_load_pct": None}
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\run_cost.py:283:12
+    |
+281 |                 "memory_load_pct": int(status.dwMemoryLoad),
+282 |             }
+283 |     except Exception:
+    |            ^^^^^^^^^
+284 |         pass
+285 |     return {"total_gb": None, "available_gb": None, "memory_load_pct": None}
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\run_cost.py:293:12
+    |
+292 |         return version(name)
+293 |     except Exception:
+    |            ^^^^^^^^^
+294 |         return None
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\run_cost.py:314:20
+    |
+312 |             try:
+313 |                 cuda_devices.append(str(torch.cuda.get_device_name(i)))
+314 |             except Exception:
+    |                    ^^^^^^^^^
+315 |                 cuda_devices.append(f"cuda:{i}")
+316 |     return {
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\run_cost.py:649:12
+    |
+647 |         query_emb = np.asarray(data["query_embeddings"], dtype=np.float32)
+648 |         candidate_emb = np.asarray(data["candidate_embeddings"], dtype=np.float32)
+649 |     except Exception as exc:
+    |            ^^^^^^^^^
+650 |         print(f"[{model}] could not read embedding cache {path}: {exc}", flush=True)
+651 |         return None
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\run_cost.py:673:12
+    |
+671 |     try:
+672 |         data = json.loads(path.read_text(encoding="utf-8"))
+673 |     except Exception:
+    |            ^^^^^^^^^
+674 |         return None
+675 |     if not isinstance(data, dict) or data.get("benchmark_sha256") != benchmark_sha:
+    |
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+   --> scripts\run_cost.py:700:9
+    |
+698 |       if not recompute_corpus:
+699 |           cache = load_embedding_cache(dense_dir, model)
+700 | /         if cache is not None:
+701 | |             if set(cache["query_texts"]) != set(bench_query_texts) or set(
+702 | |                 cache["candidate_texts"]
+703 | |             ) != set(bench_cand_texts):
+    | |_______________________________________^
+704 |                   print(
+705 |                       f"[{model}] embedding cache does not match current benchmark; ignoring it",
+    |
+help: Combine `if` statements using `and`
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\run_dense.py:263:16
+    |
+261 |         try:
+262 |             existing_payload = dense.load_scores_file(scores_path)
+263 |         except Exception as exc:  # corrupt/unreadable -> recompute
+    |                ^^^^^^^^^
+264 |             print(f"[{model}] existing scores file unreadable ({exc}); recomputing", flush=True)
+265 |             existing_payload = None
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\run_dense.py:444:16
+    |
+442 |                     flush=True,
+443 |                 )
+444 |         except Exception as exc:
+    |                ^^^^^^^^^
+445 |             print(f"could not read existing summary ({exc}); starting fresh", flush=True)
+    |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+  --> scripts\start_web.py:29:9
+   |
+27 |           try:
+28 |               webbrowser.open(url)
+29 | /         except Exception:
+30 | |             pass
+   | |________________^
+31 |       uvicorn.run(
+32 |           "mia_lite.web.app:app",
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> scripts\start_web.py:29:16
+   |
+27 |         try:
+28 |             webbrowser.open(url)
+29 |         except Exception:
+   |                ^^^^^^^^^
+30 |             pass
+31 |     uvicorn.run(
+   |
+
+F841 Local variable `greedy` is assigned to but never used
+   --> src\mia_lite\audit.py:138:5
+    |
+136 |         counter,
+137 |     )
+138 |     greedy = select_greedy(
+    |     ^^^^^^
+139 |         scored,
+140 |         config.selection.budget,
+    |
+help: Remove assignment to unused variable `greedy`
+    |
+137 |     )
+    -     greedy = select_greedy(
+138 +     select_greedy(
+139 |         scored,
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+  --> src\mia_lite\cli.py:21:5
+   |
+19 |           sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+20 |           sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+21 | /     except Exception:  # pragma: no cover - non-reconfigurable streams
+22 | |         pass
+   | |____________^
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src\mia_lite\cli.py:21:12
+   |
+19 |         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+20 |         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+21 |     except Exception:  # pragma: no cover - non-reconfigurable streams
+   |            ^^^^^^^^^
+22 |         pass
+   |
+
+TRY004 Prefer `TypeError` exception for invalid type
+   --> src\mia_lite\data\annotation.py:180:9
+    |
+178 |         return None
+179 |     if isinstance(value, bool):
+180 |         raise ValueError(f"invalid label value: {value!r}")
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+181 |     if isinstance(value, int):
+182 |         if value not in labels:
+    |
+
+B023 Function definition does not bind loop variable `conv`
+   --> src\mia_lite\data\benchmark.py:351:76
+    |
+349 |         if conv_index not in pool_cache:
+350 |             pool, used_target, attempts = _chunk_pool(
+351 |                 targets, config.min_pool_size, lambda t: build_locomo_pool(conv, counter, t)
+    |                                                                            ^^^^
+352 |             )
+353 |             pool_cache[conv_index] = {
+    |
+
+B023 Function definition does not bind loop variable `record`
+   --> src\mia_lite\data\benchmark.py:664:69
+    |
+662 |         query_id = f"lme_{index:04d}"
+663 |         pool, used_target, attempts = _chunk_pool(
+664 |             targets, config.min_pool_size, lambda t: build_lme_pool(record, counter, t)
+    |                                                                     ^^^^^^
+665 |         )
+666 |         pool_sizes[query_id] = len(pool)
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\mia_lite\data\benchmark.py:748:16
+    |
+746 |         try:
+747 |             parsed = json.loads(text.replace("'", '"'))
+748 |         except Exception:
+    |                ^^^^^^^^^
+749 |             try:
+750 |                 import ast
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\mia_lite\data\benchmark.py:753:20
+    |
+752 |                 parsed = ast.literal_eval(text)
+753 |             except Exception:
+    |                    ^^^^^^^^^
+754 |                 parsed = None
+755 |         if isinstance(parsed, (list, tuple)):
+    |
+
+F402 Import `field` from line 23 shadowed by loop variable
+   --> src\mia_lite\data\benchmark.py:830:23
+    |
+829 |     profile = record.get("profile") or {}
+830 |     for field_index, (field, value) in enumerate(profile.items()):
+    |                       ^^^^^
+831 |         text = f"{field}: {value}"
+832 |         memory_id = f"perltqa_{slug}_pf_{slugify(field)}"
+    |
+
+B023 Function definition does not bind loop variable `character`
+    --> src\mia_lite\data\benchmark.py:1105:43
+     |
+1103 |             targets,
+1104 |             config.min_pool_size,
+1105 |             lambda t: build_perltqa_units(character, record, counter, t),
+     |                                           ^^^^^^^^^
+1106 |         )
+1107 |         pool_size = len(pool)
+     |
+
+B023 Function definition does not bind loop variable `record`
+    --> src\mia_lite\data\benchmark.py:1105:54
+     |
+1103 |             targets,
+1104 |             config.min_pool_size,
+1105 |             lambda t: build_perltqa_units(character, record, counter, t),
+     |                                                      ^^^^^^
+1106 |         )
+1107 |         pool_size = len(pool)
+     |
+
+PLC0206 Extracting value from dictionary without calling `.items()`
+    --> src\mia_lite\data\benchmark.py:2426:13
+     |
+2424 | …     conv_rows = sampling["locomo"]["per_conversation"]
+2425 | …     conv_map = {c["sample_id"]: c for c in conv_rows}
+2426 | …     for sample_id in conv_map:
+     |           ^^^^^^^^^^^^^^^^^^^^^
+2427 | …         c = conv_map[sample_id]
+     |               -------------------
+2428 | …         lines.append(
+2429 | …             f"| {sample_id} | {eligible.get(sample_id, 0)} | {len(selected_idx.get(sample_id, []))} | {c['pool_size']} | {c['time_…
+     |
+help: Use `for sample_id, value in conv_map.items()` instead
+
+RUF046 Value being cast to `int` is already an integer
+   --> src\mia_lite\data\labeling.py:185:15
+    |
+183 |     positions: list[int] = []
+184 |     for i in range(k):
+185 |         pos = int(round(i * (n - 1) / (k - 1)))
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+186 |         pos = min(max(pos, 0), n - 1)
+187 |         while pos in positions:
+    |
+help: Remove unnecessary `int` call
+    |
+184 |     for i in range(k):
+    -         pos = int(round(i * (n - 1) / (k - 1)))
+185 +         pos = round(i * (n - 1) / (k - 1))
+186 |         pos = min(max(pos, 0), n - 1)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+TRY004 Prefer `TypeError` exception for invalid type
+   --> src\mia_lite\dense.py:511:13
+    |
+509 |     for i, q in enumerate(queries):
+510 |         if not isinstance(q, dict):
+511 |             raise ValueError(f"query #{i} is not a JSON object")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+512 |         for field_name in _QUERY_FIELDS:
+513 |             if not isinstance(q.get(field_name), str) or not q[field_name].strip():
+    |
+
+TRY004 Prefer `TypeError` exception for invalid type
+   --> src\mia_lite\dense.py:525:17
+    |
+523 |         for j, c in enumerate(cands):
+524 |             if not isinstance(c, dict):
+525 |                 raise ValueError(f"query {qid!r} candidate #{j} is not an object")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+526 |             mid = c.get("memory_id")
+527 |             if not isinstance(mid, str) or not mid:
+    |
+
+S112 `try`-`except`-`continue` detected, consider logging the exception
+   --> src\mia_lite\experiment.py:265:9
+    |
+263 |               data = json.loads(p.read_text(encoding="utf-8"))
+264 |               out[method] = data.get("scores", {})
+265 | /         except Exception:  # pragma: no cover - corrupt optional artefact
+266 | |             continue
+    | |____________________^
+267 |       return out
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\mia_lite\experiment.py:265:16
+    |
+263 |             data = json.loads(p.read_text(encoding="utf-8"))
+264 |             out[method] = data.get("scores", {})
+265 |         except Exception:  # pragma: no cover - corrupt optional artefact
+    |                ^^^^^^^^^
+266 |             continue
+267 |     return out
+    |
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> src\mia_lite\report.py:135:23
+    |
+133 |               f"dialog={result.input_meta.dialog_sha256 or '-'}; memory={result.input_meta.memory_sha256 or '-'}"
+134 |           )],
+135 |           ["Token 计数器", f"{result.tokenizer.get('mode')} ({result.tokenizer.get('encoding')}); "
+    |  __________________________^
+136 | |                       f"tiktoken {result.tokenizer.get('library_version') or '-'}"],
+    | |__________________________________________________________________________________^
+137 |           ["评分参数", f"α={ov['alpha']}, β={ov['beta']}, H={ov['half_life_days']} 天, keyword_mode={ov['keyword_mode']}"],
+138 |           ["预算 / 条数上限", f"B={ov['budget']}, K={ov['top_k']}"],
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+134 |         )],
+    -         ["Token 计数器", f"{result.tokenizer.get('mode')} ({result.tokenizer.get('encoding')}); "
+    -                       f"tiktoken {result.tokenizer.get('library_version') or '-'}"],
+135 +         ["Token 计数器", (f"{result.tokenizer.get('mode')} ({result.tokenizer.get('encoding')}); "
+136 +                       f"tiktoken {result.tokenizer.get('library_version') or '-'}")],
+137 |         ["评分参数", f"α={ov['alpha']}, β={ov['beta']}, H={ov['half_life_days']} 天, keyword_mode={ov['keyword_mode']}"],
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\mia_lite\report.py:354:12
+    |
+352 |             extensions=["tables", "fenced_code", "sane_lists", "nl2br"],
+353 |         )
+354 |     except Exception:  # pragma: no cover - markdown is a declared dependency
+    |            ^^^^^^^^^
+355 |         body = "<pre>" + html_lib.escape(md) + "</pre>"
+356 |     # Convert tags for reasons (markdown escapes raw html by default? python-markdown passes raw HTML).
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src\mia_lite\schema.py:34:16
+   |
+32 |         try:
+33 |             return value.item()
+34 |         except Exception:  # pragma: no cover - defensive
+   |                ^^^^^^^^^
+35 |             return str(value)
+36 |     return value
+   |
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+   --> src\mia_lite\selection.py:283:13
+    |
+281 |                   best_v = v
+282 |                   best_k, best_w = k, w
+283 | /             elif abs(v - best_v) <= _EPS and v >= 0:
+284 | |                 if w < best_w or (w == best_w and k < best_k):
+    | |______________________________________________________________^
+285 |                       best_k, best_w = k, w
+286 |       if best_v < 0:
+    |
+help: Combine `if` statements using `and`
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+  --> src\mia_lite\text.py:42:5
+   |
+40 |           jieba.setLogLevel(logging.WARNING)
+41 |           jieba.initialize()
+42 | /     except Exception:  # pragma: no cover - optional dependency fallback
+43 | |         pass
+   | |____________^
+44 |       _jieba_ready = True
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src\mia_lite\text.py:42:12
+   |
+40 |         jieba.setLogLevel(logging.WARNING)
+41 |         jieba.initialize()
+42 |     except Exception:  # pragma: no cover - optional dependency fallback
+   |            ^^^^^^^^^
+43 |         pass
+44 |     _jieba_ready = True
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\mia_lite\text.py:120:20
+    |
+118 |             try:
+119 |                 parts = __import__("jieba").lcut(cjk)
+120 |             except Exception:  # pragma: no cover - defensive
+    |                    ^^^^^^^^^
+121 |                 parts = list(cjk)
+122 |             for part in parts:
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src\mia_lite\token_count.py:70:20
+   |
+69 |                 self._enc = tiktoken.get_encoding(encoding)
+70 |             except Exception as exc:  # network/cache/import failures
+   |                    ^^^^^^^^^
+71 |                 self.fallback = True
+72 |                 self.fallback_reason = f"{type(exc).__name__}: {exc}"
+   |
+
+TRY203 Remove exception handler; error is immediately re-raised
+   --> src\mia_lite\validate.py:464:5
+    |
+462 |               memory_path, default_tz=default_tz, conversation_id=dialog.conversation_id
+463 |           )
+464 | /     except InputValidationError:
+465 | |         raise
+    | |_____________^
+466 |       issues = dialog_issues + memory_issues
+467 |       warnings = [i for i in issues if i.level == "warning"]
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\mia_lite\web\app.py:121:12
+    |
+119 |     except ValueError as exc:
+120 |         return JSONResponse(status_code=400, content={"detail": str(exc)})
+121 |     except Exception as exc:  # pragma: no cover - defensive API boundary
+    |            ^^^^^^^^^
+122 |         return JSONResponse(
+123 |             status_code=500,
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src\mia_lite\web\service.py:40:12
+   |
+38 |     try:
+39 |         return json.loads(path.read_text(encoding="utf-8"))
+40 |     except Exception:
+   |            ^^^^^^^^^
+41 |         return default
+   |
+
+F841 Local variable `greedy` is assigned to but never used
+   --> src\mia_lite\web\service.py:172:5
+    |
+170 |         dense_scores=dense_scores,
+171 |     )
+172 |     greedy = select_greedy(
+    |     ^^^^^^
+173 |         scored, cfg.selection.budget, cfg.selection.top_k, min_score=cfg.scoring.min_score
+174 |     )
+    |
+help: Remove assignment to unused variable `greedy`
+    |
+171 |     )
+    -     greedy = select_greedy(
+172 +     select_greedy(
+173 |         scored, cfg.selection.budget, cfg.selection.top_k, min_score=cfg.scoring.min_score
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM401 Use `summary.get("label", True)` instead of an `if` block
+   --> tests\test_data_pipeline.py:377:12
+    |
+375 |     assert "Zhang Xiaoming (brother): younger brother" == social["text"]
+376 |     summary = next(u for u in units if u["metadata"]["unit_type"] == "event_summary")
+377 |     assert summary["label"] if "label" in summary else True  # unlabeled until assigned
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+378 |     event_units = [
+379 |         u
+    |
+help: Replace with `summary.get("label", True)`
+
+PERF102 When using only the values of a dict use the `values()` method
+   --> tests\test_data_pipeline.py:886:28
+    |
+884 |     assert validation["n_violations"] == 0
+885 |     assert validation["min_observed"] >= 200
+886 |     for dataset, values in stats["candidate_pool"]["per_dataset"].items():
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+887 |         assert values["min"] >= 200
+888 |     selected_pools = stats["candidate_pool"]["perltqa_pool_sizes_selected_characters"]
+    |
+help: Replace `.items()` with `.values()`
+    |
+885 |     assert validation["min_observed"] >= 200
+    -     for dataset, values in stats["candidate_pool"]["per_dataset"].items():
+886 +     for values in stats["candidate_pool"]["per_dataset"].values():
+887 |         assert values["min"] >= 200
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 Unpacked variable `ctx` is never used
+  --> tests\test_scoring.py:62:23
+   |
+60 |         mem("m3", "Caroline attended the LGBTQ support group", None),
+61 |     ]
+62 |     scored, warnings, ctx = score_mia(
+   |                       ^^^
+63 |         memories,
+64 |         "When did Caroline go to the LGBTQ support group?",
+   |
+help: Prefix it with an underscore or any other dummy variable pattern
+   |
+61 |     ]
+   -     scored, warnings, ctx = score_mia(
+62 +     scored, warnings, _ctx = score_mia(
+63 |         memories,
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 Unpacked variable `issues` is never used
+   --> tests\test_validation.py:136:11
+    |
+135 | def test_memory_root_array_and_conversation_mismatch():
+136 |     mems, issues = parse_memory(
+    |           ^^^^^^
+137 |         [{"memory_id": "a", "text": "x", "created_at": "2023-01-01"}],
+138 |         conversation_id="c1",
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+135 | def test_memory_root_array_and_conversation_mismatch():
+    -     mems, issues = parse_memory(
+136 +     mems, _issues = parse_memory(
+137 |         [{"memory_id": "a", "text": "x", "created_at": "2023-01-01"}],
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+Found 269 errors (192 fixed, 77 remaining).
+18 unsafe fixes available with `--fix --unsafe-fixes`.

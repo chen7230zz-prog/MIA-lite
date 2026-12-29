@@ -1,0 +1,14 @@
+method,mean_ms,p50_ms,p95_ms,total_ms,per_query_ms,n_queries,notes,n_calls,repeats,throughput_per_s,throughput_unit
+mia_score_select,0.9811,0.9219,1.3274,196.224,0.9811,200,score_mia (token counting + keyword + recency + composite) + select_greedy; Memory objects prebuilt outside timing,600,3,1019.243,queries/s
+mia_full_audit,25.4774,24.973,29.1831,5095.4726,25.4774,200,run_audit(include_dp=True) + write_audit_outputs (JSON/CSV/MD/manifest/HTML); report writing is part of ms; all 200 queries measured,600,3,39.251,queries/s
+mia_audit_inmemory,12.2951,12.0459,14.042,2459.029,12.2951,200,"run_audit(include_dp=True) only: scoring + selection + greedy/DP comparison, no report serialisation or file I/O",600,3,81.333,queries/s
+bm25,0.8241,0.7855,1.1412,164.8252,0.8241,200,"score_bm25 (k1=1.5, b=0.75) + select_greedy; candidate token counts cached",600,3,1213.407,queries/s
+keyword,0.6666,0.6185,0.9767,133.311,0.6666,200,"score_keyword (overlap, alpha/beta-independent) + select_greedy; token counts cached",600,3,1500.252,queries/s
+recency,0.1037,0.094,0.1787,20.7459,0.1037,200,score_recency (H=30d) + select_greedy; token counts cached,600,3,9640.444,queries/s
+random,0.0879,0.0766,0.1591,17.5715,0.0879,200,score_random (seed=0) + select_greedy; token counts cached,600,3,11382.046,queries/s
+dense_contriever_online,21.5312,20.6908,26.9648,4306.235,21.5312,200,query encode (batch=1) + cosine vs cached corpus embeddings + score_dense + select_greedy; corpus encode and model load excluded (reported separately),600,3,46.444,queries/s
+dense_bge_m3_online,69.993,66.1512,91.1811,13998.5933,69.993,200,query encode (batch=1) + cosine vs cached corpus embeddings + score_dense + select_greedy; corpus encode and model load excluded (reported separately),600,3,14.287,queries/s
+dense_contriever_cold_amortized,2382.4112,2381.5708,2387.8448,476482.235,2382.4112,200,online row + corpus_encode_seconds/n_queries (cold-start corpus encoding amortised over all queries),600,3,0.42,queries/s
+dense_bge_m3_cold_amortized,2487.883,2484.0412,2509.0711,497576.5933,2487.883,200,online row + corpus_encode_seconds/n_queries (cold-start corpus encoding amortised over all queries),600,3,0.402,queries/s
+token_count_tiktoken,0.2567,0.2355,0.3873,51.3332,0.2567,200,TokenCounter(tiktoken cl100k_base).count_many on 20 candidate texts/query; 4000 texts total; throughput unit is texts/s,600,3,77922.331,texts/s
+token_count_char,0.0201,0.0189,0.0214,4.0256,0.0201,200,"TokenCounter(char estimate: CJK=1, non-CJK=ceil(n/4)).count_many on 20 candidate texts/query; 4000 texts total; throughput unit is texts/s",600,3,993632.472,texts/s

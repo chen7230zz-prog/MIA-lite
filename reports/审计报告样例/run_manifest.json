@@ -1,0 +1,60 @@
+{
+  "schema_version": "mia-lite.audit.v1",
+  "audit_id": "mia-116dbd2f7bd9",
+  "generated_at": "2026-12-29T09:39:58+00:00",
+  "config": {
+    "scoring": {
+      "alpha": 0.8,
+      "beta": 0.2,
+      "half_life_days": 30.0,
+      "keyword_mode": "overlap",
+      "min_score": 0.0
+    },
+    "selection": {
+      "budget": 200,
+      "top_k": 10
+    },
+    "tokenizer": {
+      "mode": "tiktoken",
+      "encoding": "cl100k_base"
+    },
+    "time": {
+      "timezone": "UTC"
+    }
+  },
+  "input": {
+    "dialog_path": "E:\\毕业论文\\程序\\reports\\审计报告样例\\data\\dialog.json",
+    "memory_path": "E:\\毕业论文\\程序\\reports\\审计报告样例\\data\\memory.json",
+    "dialog_sha256": "17f1b92190a936e92c7d85c1f818d6587a1cee5fc756f354ec62e84bb4f82159",
+    "memory_sha256": "a5255ceaef43fb3d5a4e3583a1946c6c78b89670b0efd2e38173d9e68fe3da1c",
+    "memory_count": 20
+  },
+  "tokenizer": {
+    "mode": "tiktoken",
+    "requested_mode": "tiktoken",
+    "encoding": "cl100k_base",
+    "library_version": "0.14.0",
+    "fallback": false,
+    "fallback_reason": null,
+    "estimator": null
+  },
+  "environment": {
+    "mia_lite": "1.0.0",
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "cpu_count": 16,
+    "packages": {
+      "tiktoken": "0.14.0",
+      "numpy": "2.6.0",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "artefacts": {
+    "audit_result.json": "complete machine-readable audit",
+    "candidates.csv": "one row per candidate with scores and reasons",
+    "audit_report.md": "human-readable audit report",
+    "run_manifest.json": "subset of provenance needed to reproduce the run"
+  }
+}

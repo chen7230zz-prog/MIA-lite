@@ -1,0 +1,672 @@
+{
+  "audit_id": "mia-be1b0ccc556a",
+  "generated_at": "2026-12-29T09:13:16+00:00",
+  "config": {
+    "scoring": {
+      "alpha": 0.8,
+      "beta": 0.2,
+      "half_life_days": 30.0,
+      "keyword_mode": "overlap",
+      "min_score": 0.0
+    },
+    "selection": {
+      "budget": 150,
+      "top_k": 6
+    },
+    "tokenizer": {
+      "mode": "tiktoken",
+      "encoding": "cl100k_base"
+    },
+    "time": {
+      "timezone": "UTC"
+    }
+  },
+  "input_meta": {
+    "dialog_path": "data/samples/demo_dialog.json",
+    "memory_path": "data/samples/demo_memory.json",
+    "dialog_sha256": "d12828fdb86ea444079641a525ce69369d1f89df579303f82b10c1957313c2b0",
+    "memory_sha256": "cccf9bad1c6c0a07f47231b16b6c895a4781705ec48ec53a93a2f370a6da5b2b",
+    "memory_count": 16
+  },
+  "dialog": {
+    "conversation_id": "demo-conv-001",
+    "query_id": "demo-q-001",
+    "question": "When did Caroline go to the LGBTQ support group, and what did she do there?",
+    "time_reference": "2024-01-05T00:00:00+00:00",
+    "n_turns": 3,
+    "first_turn_time": "2023-05-08T13:56:00+00:00",
+    "last_turn_time": "2023-05-08T13:58:00+00:00",
+    "query_keywords": [
+      "caroline",
+      "go",
+      "lgbtq",
+      "support",
+      "group"
+    ]
+  },
+  "tokenizer": {
+    "mode": "tiktoken",
+    "requested_mode": "tiktoken",
+    "encoding": "cl100k_base",
+    "library_version": "0.14.0",
+    "fallback": false,
+    "fallback_reason": null,
+    "estimator": null
+  },
+  "environment": {
+    "mia_lite": "1.0.0",
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "cpu_count": 16,
+    "packages": {
+      "tiktoken": "0.14.0",
+      "numpy": "2.6.0",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "candidates": [
+    {
+      "memory_id": "demo-m006",
+      "text": "Caroline shared her story at the LGBTQ support group and met people from the community on 7 May 2023.",
+      "token_count": 24,
+      "score": 0.640753186169,
+      "secondary": 0.8,
+      "components": {
+        "keyword": 0.8,
+        "time": 0.003765930843,
+        "matched_keywords": [
+          "caroline",
+          "group",
+          "lgbtq",
+          "support"
+        ],
+        "age_days": 241.583333,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-05-08T10:00:00+00:00",
+      "source_ids": [
+        "D1:3"
+      ],
+      "metadata": {},
+      "rank": 1,
+      "selected": true,
+      "reason": "selected",
+      "reason_detail": "fits remaining budget; cumulative=24/150",
+      "cumulative_tokens": 24,
+      "selection_order": 1
+    },
+    {
+      "memory_id": "demo-m005",
+      "text": "The LGBTQ support group that Caroline attended met on 7 May 2023; she described it as a welcoming space.",
+      "token_count": 24,
+      "score": 0.640752461422,
+      "secondary": 0.8,
+      "components": {
+        "keyword": 0.8,
+        "time": 0.00376230711,
+        "matched_keywords": [
+          "caroline",
+          "group",
+          "lgbtq",
+          "support"
+        ],
+        "age_days": 241.625,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-05-08T09:00:00+00:00",
+      "source_ids": [
+        "D1:3"
+      ],
+      "metadata": {},
+      "rank": 2,
+      "selected": true,
+      "reason": "selected",
+      "reason_detail": "fits remaining budget; cumulative=48/150",
+      "cumulative_tokens": 48,
+      "selection_order": 2
+    },
+    {
+      "memory_id": "demo-m011",
+      "text": "Caroline attended an LGBTQ support group on 7 May 2023, shared her story, and met community members. She described the group as a place where people listened carefully, exchanged advice about family and work, and offered practical help. She also talked about the activities she joined there, including a group discussion, a short talk by a guest speaker, and a coffee session where attendees introduced themselves. The memory is long enough to exceed a small audit budget on its own, which illustrates the single-item-over-budget rejection path. It contains the same query keywords as the shorter relevant memories so that the score is positive and the reason is driven by Token cost rather than by a zero score. The group met in the community centre on 7 May 2023 and Caroline stayed for the whole afternoon.",
+      "token_count": 159,
+      "score": 0.640744535088,
+      "secondary": 0.8,
+      "components": {
+        "keyword": 0.8,
+        "time": 0.003722675438,
+        "matched_keywords": [
+          "caroline",
+          "group",
+          "lgbtq",
+          "support"
+        ],
+        "age_days": 242.083333,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-05-07T22:00:00+00:00",
+      "source_ids": [
+        "D1:3"
+      ],
+      "metadata": {},
+      "rank": 3,
+      "selected": false,
+      "reason": "single_item_over_budget",
+      "reason_detail": "tokens=159 > budget=150",
+      "cumulative_tokens": 0,
+      "selection_order": null
+    },
+    {
+      "memory_id": "demo-m004",
+      "text": "Caroline joined an LGBTQ support group in May 2023. She spoke about her experiences and met other attendees.",
+      "token_count": 23,
+      "score": 0.640743818665,
+      "secondary": 0.8,
+      "components": {
+        "keyword": 0.8,
+        "time": 0.003719093327,
+        "matched_keywords": [
+          "caroline",
+          "group",
+          "lgbtq",
+          "support"
+        ],
+        "age_days": 242.125,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-05-07T21:00:00+00:00",
+      "source_ids": [
+        "D1:3"
+      ],
+      "metadata": {},
+      "rank": 4,
+      "selected": true,
+      "reason": "selected",
+      "reason_detail": "fits remaining budget; cumulative=71/150",
+      "cumulative_tokens": 71,
+      "selection_order": 3
+    },
+    {
+      "memory_id": "demo-m003",
+      "text": "Caroline went to an LGBTQ support group on 7 May 2023 and shared her story there.",
+      "token_count": 21,
+      "score": 0.640743102932,
+      "secondary": 0.8,
+      "components": {
+        "keyword": 0.8,
+        "time": 0.003715514662,
+        "matched_keywords": [
+          "caroline",
+          "group",
+          "lgbtq",
+          "support"
+        ],
+        "age_days": 242.166667,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-05-07T20:00:00+00:00",
+      "source_ids": [
+        "D1:3"
+      ],
+      "metadata": {},
+      "rank": 5,
+      "selected": true,
+      "reason": "selected",
+      "reason_detail": "fits remaining budget; cumulative=92/150",
+      "cumulative_tokens": 92,
+      "selection_order": 4
+    },
+    {
+      "memory_id": "demo-m002",
+      "text": "At the LGBTQ support group meeting, Caroline talked about her journey and listened to other people's experiences. The group met on 7 May 2023.",
+      "token_count": 31,
+      "score": 0.640742745324,
+      "secondary": 0.8,
+      "components": {
+        "keyword": 0.8,
+        "time": 0.003713726621,
+        "matched_keywords": [
+          "caroline",
+          "group",
+          "lgbtq",
+          "support"
+        ],
+        "age_days": 242.1875,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-05-07T19:30:00+00:00",
+      "source_ids": [
+        "D1:3"
+      ],
+      "metadata": {},
+      "rank": 6,
+      "selected": true,
+      "reason": "selected",
+      "reason_detail": "fits remaining budget; cumulative=123/150",
+      "cumulative_tokens": 123,
+      "selection_order": 5
+    },
+    {
+      "memory_id": "demo-m001",
+      "text": "Caroline attended an LGBTQ support group on 7 May 2023. She shared her personal story with the group and met other members of the community.",
+      "token_count": 31,
+      "score": 0.640741673532,
+      "secondary": 0.8,
+      "components": {
+        "keyword": 0.8,
+        "time": 0.00370836766,
+        "matched_keywords": [
+          "caroline",
+          "group",
+          "lgbtq",
+          "support"
+        ],
+        "age_days": 242.25,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-05-07T18:00:00+00:00",
+      "source_ids": [
+        "D1:3"
+      ],
+      "metadata": {},
+      "rank": 7,
+      "selected": false,
+      "reason": "budget_exceeded",
+      "reason_detail": "tokens=31 > remaining=27 (used=123/150)",
+      "cumulative_tokens": 0,
+      "selection_order": null
+    },
+    {
+      "memory_id": "demo-m012",
+      "text": "Caroline planned to attend an LGBTQ support group in the future and share her story there.",
+      "token_count": 18,
+      "score": 0.64,
+      "secondary": 0.8,
+      "components": {
+        "keyword": 0.8,
+        "time": 0.0,
+        "matched_keywords": [
+          "caroline",
+          "group",
+          "lgbtq",
+          "support"
+        ],
+        "age_days": -27.5,
+        "time_anomaly": "future_created_at",
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2024-02-01T12:00:00+00:00",
+      "source_ids": [
+        "D1:3"
+      ],
+      "metadata": {},
+      "rank": 8,
+      "selected": true,
+      "reason": "selected",
+      "reason_detail": "fits remaining budget; cumulative=141/150",
+      "cumulative_tokens": 141,
+      "selection_order": 6
+    },
+    {
+      "memory_id": "demo-m009",
+      "text": "Caroline adopted a kitten from a local shelter and named it Pepper.",
+      "token_count": 14,
+      "score": 0.299796993418,
+      "secondary": 0.2,
+      "components": {
+        "keyword": 0.2,
+        "time": 0.69898496709,
+        "matched_keywords": [
+          "caroline"
+        ],
+        "age_days": 15.5,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-12-20T12:00:00+00:00",
+      "source_ids": [
+        "D8:2"
+      ],
+      "metadata": {},
+      "rank": 9,
+      "selected": false,
+      "reason": "k_cap",
+      "reason_detail": "top_k=6 already reached",
+      "cumulative_tokens": 0,
+      "selection_order": null
+    },
+    {
+      "memory_id": "demo-m014",
+      "text": "Caroline enjoys reading mystery novels and drinking green tea in the evening.",
+      "token_count": 14,
+      "score": 0.250125046261,
+      "secondary": 0.2,
+      "components": {
+        "keyword": 0.2,
+        "time": 0.450625231305,
+        "matched_keywords": [
+          "caroline"
+        ],
+        "age_days": 34.5,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-12-01T12:00:00+00:00",
+      "source_ids": [
+        "D6:2"
+      ],
+      "metadata": {},
+      "rank": 10,
+      "selected": false,
+      "reason": "k_cap",
+      "reason_detail": "top_k=6 already reached",
+      "cumulative_tokens": 0,
+      "selection_order": null
+    },
+    {
+      "memory_id": "demo-m010",
+      "text": "Caroline went hiking with friends and saw a waterfall near the coast.",
+      "token_count": 14,
+      "score": 0.216775221454,
+      "secondary": 0.2,
+      "components": {
+        "keyword": 0.2,
+        "time": 0.283876107268,
+        "matched_keywords": [
+          "caroline"
+        ],
+        "age_days": 54.5,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-11-11T12:00:00+00:00",
+      "source_ids": [
+        "D7:1"
+      ],
+      "metadata": {},
+      "rank": 11,
+      "selected": false,
+      "reason": "k_cap",
+      "reason_detail": "top_k=6 already reached",
+      "cumulative_tokens": 0,
+      "selection_order": null
+    },
+    {
+      "memory_id": "demo-m016",
+      "text": "Caroline and Melanie planned a trip to the mountains for the summer.",
+      "token_count": 14,
+      "score": 0.162816407696,
+      "secondary": 0.2,
+      "components": {
+        "keyword": 0.2,
+        "time": 0.014082038478,
+        "matched_keywords": [
+          "caroline"
+        ],
+        "age_days": 184.5,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-07-04T12:00:00+00:00",
+      "source_ids": [
+        "D4:1"
+      ],
+      "metadata": {},
+      "rank": 12,
+      "selected": false,
+      "reason": "k_cap",
+      "reason_detail": "top_k=6 already reached",
+      "cumulative_tokens": 0,
+      "selection_order": null
+    },
+    {
+      "memory_id": "demo-m008",
+      "text": "Melanie's daughter celebrated her birthday with a concert in the park.",
+      "token_count": 14,
+      "score": 0.007241839434,
+      "secondary": 0.0,
+      "components": {
+        "keyword": 0.0,
+        "time": 0.036209197171,
+        "matched_keywords": [],
+        "age_days": 143.625,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-08-14T09:00:00+00:00",
+      "source_ids": [
+        "D2:4"
+      ],
+      "metadata": {},
+      "rank": 13,
+      "selected": false,
+      "reason": "k_cap",
+      "reason_detail": "top_k=6 already reached",
+      "cumulative_tokens": 0,
+      "selection_order": null
+    },
+    {
+      "memory_id": "demo-m015",
+      "text": "Melanie's son got a new bicycle for his birthday.",
+      "token_count": 12,
+      "score": 0.001617601444,
+      "secondary": 0.0,
+      "components": {
+        "keyword": 0.0,
+        "time": 0.008088007218,
+        "matched_keywords": [],
+        "age_days": 208.5,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-06-10T12:00:00+00:00",
+      "source_ids": [
+        "D3:1"
+      ],
+      "metadata": {},
+      "rank": 14,
+      "selected": false,
+      "reason": "k_cap",
+      "reason_detail": "top_k=6 already reached",
+      "cumulative_tokens": 0,
+      "selection_order": null
+    },
+    {
+      "memory_id": "demo-m007",
+      "text": "Melanie painted a sunrise over the lake during her weekend art class.",
+      "token_count": 14,
+      "score": 0.000655686643,
+      "secondary": 0.0,
+      "components": {
+        "keyword": 0.0,
+        "time": 0.003278433217,
+        "matched_keywords": [],
+        "age_days": 247.583333,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2023-05-02T10:00:00+00:00",
+      "source_ids": [
+        "D1:2"
+      ],
+      "metadata": {},
+      "rank": 15,
+      "selected": false,
+      "reason": "k_cap",
+      "reason_detail": "top_k=6 already reached",
+      "cumulative_tokens": 0,
+      "selection_order": null
+    },
+    {
+      "memory_id": "demo-m013",
+      "text": "The weather forecast for next Tuesday predicts light rain in the morning.",
+      "token_count": 13,
+      "score": 0.0,
+      "secondary": 0.0,
+      "components": {
+        "keyword": 0.0,
+        "time": 0.0,
+        "matched_keywords": [],
+        "age_days": null,
+        "time_anomaly": "missing_created_at",
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": null,
+      "source_ids": [
+        "D9:1"
+      ],
+      "metadata": {},
+      "rank": 16,
+      "selected": false,
+      "reason": "relevance_insufficient",
+      "reason_detail": "score=0.000000 <= min_score=0.000000",
+      "cumulative_tokens": 0,
+      "selection_order": null
+    }
+  ],
+  "overview": {
+    "n_candidates": 16,
+    "n_selected": 6,
+    "n_rejected": 10,
+    "budget": 150,
+    "top_k": 6,
+    "tokens_used": 141,
+    "tokens_remaining": 9,
+    "budget_utilization": 0.94,
+    "budget_binding": true,
+    "k_binding": true,
+    "selected_score_sum": 3.843735314512,
+    "selected_tokens_mean": 23.5,
+    "n_time_anomalies": 2,
+    "n_zero_score": 1,
+    "reason_counts": {
+      "selected": 6,
+      "relevance_insufficient": 1,
+      "single_item_over_budget": 1,
+      "k_cap": 7,
+      "budget_exceeded": 1
+    },
+    "question": "When did Caroline go to the LGBTQ support group, and what did she do there?",
+    "query_keywords": [
+      "caroline",
+      "go",
+      "lgbtq",
+      "support",
+      "group"
+    ],
+    "query_keyword_count": 5,
+    "alpha": 0.8,
+    "beta": 0.2,
+    "half_life_days": 30.0,
+    "keyword_mode": "overlap",
+    "min_score": 0.0,
+    "token_min": 12,
+    "token_max": 159,
+    "token_mean": 27.5,
+    "warning_counts": {
+      "missing_created_at": 2,
+      "future_created_at": 1
+    },
+    "dp_same_constraints_gap_rel": 0.0,
+    "dp_budget_only_gap_rel": 0.0
+  },
+  "warnings": [
+    "missing_created_at x2",
+    "future_created_at x1"
+  ],
+  "dp_reference": {
+    "note": "DP objective maximises the sum of the given audit scores under the budget (and, for the primary reference, the K cap). It is not a ground-truth relevance optimum.",
+    "same_constraints": {
+      "budget": 150,
+      "top_k": 6,
+      "enforce_k": true,
+      "greedy_ids": [
+        "demo-m006",
+        "demo-m005",
+        "demo-m004",
+        "demo-m003",
+        "demo-m002",
+        "demo-m012"
+      ],
+      "dp_ids": [
+        "demo-m006",
+        "demo-m005",
+        "demo-m004",
+        "demo-m003",
+        "demo-m002",
+        "demo-m012"
+      ],
+      "greedy_score": 3.843735314512,
+      "dp_score": 3.843735314512,
+      "greedy_tokens": 141,
+      "dp_tokens": 141,
+      "greedy_n": 6,
+      "dp_n": 6,
+      "gap_abs": 0.0,
+      "gap_rel": 0.0,
+      "jaccard": 1.0,
+      "greedy_feasible": true,
+      "dp_feasible": true,
+      "optimal": 3.843735314512
+    },
+    "budget_only": {
+      "budget": 150,
+      "top_k": 6,
+      "enforce_k": false,
+      "greedy_ids": [
+        "demo-m006",
+        "demo-m005",
+        "demo-m004",
+        "demo-m003",
+        "demo-m002",
+        "demo-m012"
+      ],
+      "dp_ids": [
+        "demo-m006",
+        "demo-m005",
+        "demo-m004",
+        "demo-m003",
+        "demo-m002",
+        "demo-m012"
+      ],
+      "greedy_score": 3.843735314512,
+      "dp_score": 3.843735314512,
+      "greedy_tokens": 141,
+      "dp_tokens": 141,
+      "greedy_n": 6,
+      "dp_n": 6,
+      "gap_abs": 0.0,
+      "gap_rel": 0.0,
+      "jaccard": 1.0,
+      "greedy_feasible": true,
+      "dp_feasible": true,
+      "optimal": 3.843735314512
+    }
+  },
+  "runtime_ms": 288.211,
+  "schema_version": "mia-lite.audit.v1"
+}

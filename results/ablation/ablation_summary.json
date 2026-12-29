@@ -1,0 +1,172 @@
+{
+  "n_queries": 200,
+  "budgets": [
+    80,
+    200,
+    300,
+    500,
+    1000
+  ],
+  "top_k": 10,
+  "grid_n": 125,
+  "diagnostics_at_200": {
+    "ndcg": {
+      "min": 0.36424742299999996,
+      "max": 0.43905648955000004,
+      "range": 0.07480906655000008,
+      "variance": 0.0005824876627232296,
+      "std": 0.024134781182418654
+    },
+    "recall": {
+      "min": 0.31331146644999996,
+      "max": 0.3475504773,
+      "range": 0.03423901085000003,
+      "variance": 9.704694011440571e-05,
+      "std": 0.009851240536826096
+    },
+    "precision": {
+      "min": 0.42541666655,
+      "max": 0.48658333325,
+      "range": 0.06116666670000004,
+      "variance": 0.0002848487960949954,
+      "std": 0.01687746414882862
+    },
+    "utilization": {
+      "min": 0.938125,
+      "max": 0.943475,
+      "range": 0.005349999999999966,
+      "variance": 1.6379541666666592e-06,
+      "std": 0.0012798258345050936
+    },
+    "e_rel": {
+      "min": 0.6524495227,
+      "max": 0.6866885335500001,
+      "range": 0.03423901085000014,
+      "variance": 9.70469401144059e-05,
+      "std": 0.009851240536826105
+    },
+    "i_irr": {
+      "min": 0.51341666675,
+      "max": 0.5745833334500001,
+      "range": 0.06116666670000015,
+      "variance": 0.00028484879609499546,
+      "std": 0.01687746414882862
+    }
+  },
+  "best_at_200": {
+    "alpha": 0.9,
+    "half_life_days": 7.0,
+    "ndcg": 0.43905648955000004,
+    "recall": 0.3475504773
+  },
+  "controls": [
+    {
+      "control": "default (alpha=0.8, H=30)",
+      "alpha": 0.8,
+      "half_life_days": 30.0,
+      "budget": 200,
+      "top_k": 10,
+      "precision": 0.48658333325,
+      "recall": 0.34041698569999995,
+      "ndcg": 0.42900527099999997,
+      "utilization": 0.941225,
+      "e_rel": 0.6595830142999999,
+      "i_irr": 0.51341666675,
+      "selected_count": 3.995,
+      "tokens_used": 188.245
+    },
+    {
+      "control": "keyword only (alpha=1.0)",
+      "alpha": 1.0,
+      "half_life_days": 30.0,
+      "budget": 200,
+      "top_k": 10,
+      "precision": 0.47108333325,
+      "recall": 0.33095343549999995,
+      "ndcg": 0.41901448934999996,
+      "utilization": 0.92535,
+      "e_rel": 0.6690465645,
+      "i_irr": 0.5289166667499999,
+      "selected_count": 3.835,
+      "tokens_used": 185.07
+    },
+    {
+      "control": "recency only (alpha=0.0)",
+      "alpha": 0.0,
+      "half_life_days": 30.0,
+      "budget": 200,
+      "top_k": 10,
+      "precision": 0.30241666664999994,
+      "recall": 0.17918117979999998,
+      "ndcg": 0.1847117886,
+      "utilization": 0.93885,
+      "e_rel": 0.8208188202,
+      "i_irr": 0.69758333335,
+      "selected_count": 3.95,
+      "tokens_used": 187.77
+    },
+    {
+      "control": "no time decay (H=1e9)",
+      "alpha": 0.8,
+      "half_life_days": 1000000000.0,
+      "budget": 200,
+      "top_k": 10,
+      "precision": 0.4849166666,
+      "recall": 0.33646027570000003,
+      "ndcg": 0.43498335695,
+      "utilization": 0.94245,
+      "e_rel": 0.6635397243,
+      "i_irr": 0.5150833334,
+      "selected_count": 4.0,
+      "tokens_used": 188.49
+    }
+  ],
+  "keyword_variants": [
+    {
+      "keyword_mode": "overlap",
+      "alpha": 0.8,
+      "half_life_days": 30.0,
+      "budget": 200,
+      "top_k": 10,
+      "precision": 0.48658333325,
+      "recall": 0.34041698569999995,
+      "ndcg": 0.42900527099999997,
+      "utilization": 0.941225,
+      "e_rel": 0.6595830142999999,
+      "i_irr": 0.51341666675,
+      "selected_count": 3.995,
+      "tokens_used": 188.245
+    },
+    {
+      "keyword_mode": "idf",
+      "alpha": 0.8,
+      "half_life_days": 30.0,
+      "budget": 200,
+      "top_k": 10,
+      "precision": 0.4635119049,
+      "recall": 0.34084061770000007,
+      "ndcg": 0.4376075681,
+      "utilization": 0.9445499999999999,
+      "e_rel": 0.6591593822999999,
+      "i_irr": 0.5364880951000001,
+      "selected_count": 4.04,
+      "tokens_used": 188.91
+    },
+    {
+      "keyword_mode": "idf_len",
+      "alpha": 0.8,
+      "half_life_days": 30.0,
+      "budget": 200,
+      "top_k": 10,
+      "precision": 0.44083333334999997,
+      "recall": 0.35157907380000003,
+      "ndcg": 0.4468800686500001,
+      "utilization": 0.93695,
+      "e_rel": 0.6484209262000001,
+      "i_irr": 0.55916666665,
+      "selected_count": 4.14,
+      "tokens_used": 187.39
+    }
+  ],
+  "elapsed_seconds": 89.6
+}

@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIA-lite 记忆筛选审计报告 · mia-116dbd2f7bd9</title>
+<style>
+:root { --ink:#16221c; --muted:#5c6b63; --line:#dbe4dd; --bg:#f5f8f5; --card:#ffffff;
+        --green:#166b4e; --green2:#e7f4ee; --amber:#9a5b00; --amber2:#fff3d9;
+        --red:#9b2c2c; --red2:#fdecec; --blue:#1d4e89; --blue2:#eaf1fb; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+       font-family:"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;
+       line-height:1.65; font-size:14px; }
+.wrap { max-width:1180px; margin:0 auto; padding:36px 28px 64px; }
+header.hero { background:linear-gradient(135deg,#0f3d2e 0%,#166b4e 55%,#2e8b6a 100%);
+              color:#fff; border-radius:18px; padding:32px 36px; margin-bottom:22px; }
+header.hero .kicker { text-transform:uppercase; letter-spacing:.16em; font-size:11px; opacity:.78; }
+header.hero h1 { margin:8px 0 6px; font-size:29px; line-height:1.25; }
+header.hero p { margin:0; opacity:.9; max-width:850px; }
+.meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+.pill { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22);
+        border-radius:999px; padding:4px 11px; font-size:12px; }
+.cards { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin:18px 0 22px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:15px 16px; }
+.card .v { font-size:24px; font-weight:700; letter-spacing:-.02em; }
+.card .l { color:var(--muted); font-size:11px; margin-top:2px; text-transform:uppercase; letter-spacing:.08em; }
+.card.good { background:var(--green2); border-color:#c7e5d7; }
+.card.warn { background:var(--amber2); border-color:#f0dca8; }
+section { background:var(--card); border:1px solid var(--line); border-radius:16px;
+          padding:24px 26px; margin:16px 0; }
+h2 { font-size:18px; margin:0 0 12px; border-left:4px solid var(--green);
+     padding-left:11px; }
+h3 { font-size:14px; margin:20px 0 8px; color:#244438; }
+p { margin:8px 0; }
+code { background:#eef3ef; border-radius:5px; padding:2px 5px; font-size:12px;
+       font-family:Consolas,"SFMono-Regular",monospace; }
+pre { background:#0f1d18; color:#d9efe5; border-radius:11px; padding:14px 16px;
+      overflow:auto; font-size:12px; line-height:1.55; }
+table { width:100%; border-collapse:collapse; font-size:12px; margin:10px 0 4px; }
+th { text-align:left; background:#eef5f0; color:#234435; font-weight:600;
+     padding:8px 9px; border-bottom:1px solid #cfdfd5; white-space:nowrap; }
+td { padding:7px 9px; border-bottom:1px solid #edf2ee; vertical-align:top; }
+tr:last-child td { border-bottom:none; }
+.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tag { display:inline-block; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:600; }
+.tag.sel { background:var(--green2); color:var(--green); }
+.tag.rel { background:#eef0ee; color:#526057; }
+.tag.bud { background:var(--amber2); color:var(--amber); }
+.tag.over { background:var(--red2); color:var(--red); }
+.tag.k { background:var(--blue2); color:var(--blue); }
+.muted { color:var(--muted); }
+.small { font-size:11px; }
+.block { background:#f8faf8; border:1px solid #e4ebe6; border-radius:11px; padding:13px 15px; margin:10px 0; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.formula { font-family:Cambria,"Times New Roman",serif; font-size:15px; }
+ul,ol { padding-left:22px; margin:8px 0; }
+footer { text-align:center; color:var(--muted); font-size:11px; margin-top:26px; }
+@media (max-width:820px) { .cards { grid-template-columns:repeat(2,1fr); } .grid2 { grid-template-columns:1fr; } .wrap { padding:18px 12px 40px; } }
+@media print { body { background:#fff; } .wrap { max-width:none; padding:0; } section { break-inside:avoid; border-color:#ddd; } header.hero { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">Memory Injection Audit Lite · Offline Audit Report</div>
+  <h1>对话记忆筛选审计报告</h1>
+  <p>逐条记录候选记忆的评分构成、Token 成本、排序位置、入选状态与淘汰原因，使“记忆为什么被选中或淘汰”可复核。</p>
+  <div class="meta">
+    <span class="pill">审计编号 mia-116dbd2f7bd9</span>
+    <span class="pill">B = 200 tokens</span>
+    <span class="pill">K = 10</span>
+    <span class="pill">α = 0.8 · H = 30.0d</span>
+    <span class="pill">离线 · 无模型调用</span>
+  </div>
+</header>
+<div class="cards"><div class="card "><div class="v">20</div><div class="l">候选记忆</div></div><div class="card good"><div class="v">4</div><div class="l">入选</div></div><div class="card good"><div class="v">200 / 200</div><div class="l">Token 使用</div></div><div class="card good"><div class="v">100.0%</div><div class="l">预算利用率</div></div><div class="card "><div class="v">0</div><div class="l">时间异常</div></div></div>
+<h1>MIA-lite 记忆筛选审计报告</h1>
+<blockquote>
+<p>审计编号：<code>mia-116dbd2f7bd9</code> ｜ 生成时间：2026-12-29T09:39:58+00:00 ｜ 模式：离线、无模型调用 ｜ 排序方法：MIA-lite</p>
+</blockquote>
+<p>本报告对 <strong>20</strong> 条候选记忆执行了“关键词重叠 + 时间衰减”复合评分，在 Token 预算 <strong>200</strong> 与条数上限 <strong>10</strong> 下选入 <strong>4</strong> 条，使用 <strong>200</strong> Token（利用率 <strong>100.0%</strong>）。每条候选的评分构成、Token 占用、排序位置和淘汰原因均可在下文与 <code>audit_result.json</code> 中逐条核对。</p>
+<h2>1 运行信息</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">项目</th>
+<th style="text-align: left;">内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">审计编号</td>
+<td style="text-align: left;"><code>mia-116dbd2f7bd9</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">生成时间 (UTC)</td>
+<td style="text-align: left;">2026-12-29T09:39:58+00:00</td>
+</tr>
+<tr>
+<td style="text-align: left;">对话编号</td>
+<td style="text-align: left;">lme_c5e8278d</td>
+</tr>
+<tr>
+<td style="text-align: left;">查询编号</td>
+<td style="text-align: left;">lme_0001</td>
+</tr>
+<tr>
+<td style="text-align: left;">当前问题</td>
+<td style="text-align: left;">What was my last name before I changed it?</td>
+</tr>
+<tr>
+<td style="text-align: left;">时间基准 (UTC)</td>
+<td style="text-align: left;">2023-05-30T22:36:00+00:00</td>
+</tr>
+<tr>
+<td style="text-align: left;">对话轮数</td>
+<td style="text-align: left;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">候选记忆数</td>
+<td style="text-align: left;">20</td>
+</tr>
+<tr>
+<td style="text-align: left;">输入文件</td>
+<td style="text-align: left;">E:\毕业论文\程序\reports\审计报告样例\data\dialog.json / E:\毕业论文\程序\reports\审计报告样例\data\memory.json</td>
+</tr>
+<tr>
+<td style="text-align: left;">输入 SHA-256</td>
+<td style="text-align: left;">dialog=17f1b92190a936e92c7d85c1f818d6587a1cee5fc756f354ec62e84bb4f82159; memory=a5255ceaef43fb3d5a4e3583a1946c6c78b89670b0efd2e38173d9e68fe3da1c</td>
+</tr>
+<tr>
+<td style="text-align: left;">Token 计数器</td>
+<td style="text-align: left;">tiktoken (cl100k_base); tiktoken 0.14.0</td>
+</tr>
+<tr>
+<td style="text-align: left;">评分参数</td>
+<td style="text-align: left;">α=0.8, β=0.2, H=30.0 天, keyword_mode=overlap</td>
+</tr>
+<tr>
+<td style="text-align: left;">预算 / 条数上限</td>
+<td style="text-align: left;">B=200, K=10</td>
+</tr>
+<tr>
+<td style="text-align: left;">运行耗时</td>
+<td style="text-align: left;">838.39 ms</td>
+</tr>
+<tr>
+<td style="text-align: left;">运行环境</td>
+<td style="text-align: left;">Python 3.12.14; Windows-11-10.0.22631-SP0</td>
+</tr>
+</tbody>
+</table>
+<h2>2 筛选概览</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">指标</th>
+<th style="text-align: right;">数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">候选记忆</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr>
+<td style="text-align: left;">入选 / 淘汰</td>
+<td style="text-align: right;">4 / 16</td>
+</tr>
+<tr>
+<td style="text-align: left;">Token 使用 / 剩余</td>
+<td style="text-align: right;">200 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;">预算利用率 U</td>
+<td style="text-align: right;">100.00%</td>
+</tr>
+<tr>
+<td style="text-align: left;">入选平均 Token</td>
+<td style="text-align: right;">50.00</td>
+</tr>
+<tr>
+<td style="text-align: left;">得分和（入选）</td>
+<td style="text-align: right;">2.369591</td>
+</tr>
+<tr>
+<td style="text-align: left;">时间异常条目</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">零分条目</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>淘汰原因分布</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">原因代码</th>
+<th style="text-align: left;">中文说明</th>
+<th style="text-align: right;">条目数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">selected</td>
+<td style="text-align: left;">入选</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;">relevance_insufficient</td>
+<td style="text-align: left;">相关性不足</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">single_item_over_budget</td>
+<td style="text-align: left;">单条超预算</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">k_cap</td>
+<td style="text-align: left;">条数上限</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">budget_exceeded</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: right;">16</td>
+</tr>
+</tbody>
+</table>
+<h2>3 入选记忆</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">排名</th>
+<th style="text-align: left;">记忆编号</th>
+<th style="text-align: left;">文本（节选）</th>
+<th style="text-align: right;">K_i</th>
+<th style="text-align: right;">T_i</th>
+<th style="text-align: right;">S_i</th>
+<th style="text-align: right;">Token</th>
+<th style="text-align: right;">累计 Token</th>
+<th style="text-align: left;">来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s037_c02</code></td>
+<td style="text-align: left;">user: By the way, I just recently changed my last name, and I'm still getting used to it - it's funny, my old…</td>
+<td style="text-align: right;">0.7500</td>
+<td style="text-align: right;">0.9529</td>
+<td style="text-align: right;">0.7906</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: left;">answer_f6168136</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s041_c03</code></td>
+<td style="text-align: left;">assistant: What a thoughtful gesture to add a personal touch to the kitchen appliance gift! assistant: Here a…</td>
+<td style="text-align: right;">0.5000</td>
+<td style="text-align: right;">0.9711</td>
+<td style="text-align: right;">0.5942</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">111</td>
+<td style="text-align: left;">aaf71ce2_2</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s037_c39</code></td>
+<td style="text-align: left;">assistant: <strong>First and Last Name:</strong> Update your first and last name in your LinkedIn profile by clicking on t…</td>
+<td style="text-align: right;">0.5000</td>
+<td style="text-align: right;">0.9529</td>
+<td style="text-align: right;">0.5906</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">155</td>
+<td style="text-align: left;">answer_f6168136</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s041_c12</code></td>
+<td style="text-align: left;">assistant: That sounds like an amazing bachelorette party! assistant: A beach weekend getaway with a mix of r…</td>
+<td style="text-align: right;">0.2500</td>
+<td style="text-align: right;">0.9711</td>
+<td style="text-align: right;">0.3942</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: left;">aaf71ce2_2</td>
+</tr>
+</tbody>
+</table>
+<h2>4 淘汰记忆</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">排序位置</th>
+<th style="text-align: left;">记忆编号</th>
+<th style="text-align: left;">文本（节选）</th>
+<th style="text-align: right;">综合得分</th>
+<th style="text-align: right;">Token</th>
+<th style="text-align: left;">淘汰原因</th>
+<th style="text-align: left;">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s010_c03</code></td>
+<td style="text-align: left;">assistant: Here are some tips to help you transition to selling online: 1. assi…</td>
+<td style="text-align: right;">0.5662</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=52 &gt; remaining=45 (used=155/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s010_c25</code></td>
+<td style="text-align: left;">assistant: <strong>Product showcases</strong>: Share individual product photos or create a p…</td>
+<td style="text-align: right;">0.3662</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=62 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s009_c02</code></td>
+<td style="text-align: left;">user: By the way, I took my grandma to her favorite park for a walk last Sunday…</td>
+<td style="text-align: right;">0.3653</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=43 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s043_c23</code></td>
+<td style="text-align: left;">assistant: When tracking your fitness goals, consider the following: * **Set sp…</td>
+<td style="text-align: right;">0.1964</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=62 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s042_c15</code></td>
+<td style="text-align: left;">assistant: As an AI language model, I don't have access to the latest informati…</td>
+<td style="text-align: right;">0.1953</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=58 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s040_c43</code></td>
+<td style="text-align: left;">assistant: Here are some tips to ensure successful propagation and happy, healt…</td>
+<td style="text-align: right;">0.1928</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=58 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s037_c01</code></td>
+<td style="text-align: left;">user: I need to update my address with my health insurance provider. user: Can…</td>
+<td style="text-align: right;">0.1906</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=32 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s037_c03</code></td>
+<td style="text-align: left;">assistant: I'd be happy to help you update your address with your health insura…</td>
+<td style="text-align: right;">0.1906</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=64 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s037_c74</code></td>
+<td style="text-align: left;">assistant: If you have any more questions or concerns, feel free to ask!</td>
+<td style="text-align: right;">0.1906</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=16 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s030_c08</code></td>
+<td style="text-align: left;">assistant: Reishi Mushroom: Reishi has been shown to support the immune system…</td>
+<td style="text-align: right;">0.1871</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=45 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s025_c38</code></td>
+<td style="text-align: left;">assistant: The Berry flavor of Vega Sport Performance Protein is a fruity and s…</td>
+<td style="text-align: right;">0.1764</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=54 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s025_c62</code></td>
+<td style="text-align: left;">assistant: <strong>Keep it flexible</strong>: Don't be too hard on yourself if you miss a me…</td>
+<td style="text-align: right;">0.1764</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=48 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">17</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s019_c09</code></td>
+<td style="text-align: left;">assistant: or notes * Desk accessories (paperweights, fun toys, etc.) **Step 4:…</td>
+<td style="text-align: right;">0.1720</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=52 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">18</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s011_c31</code></td>
+<td style="text-align: left;">assistant: <strong>Waterproof jacket or coat</strong>: A waterproof and breathable jacket wi…</td>
+<td style="text-align: right;">0.1662</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=53 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">19</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s006_c58</code></td>
+<td style="text-align: left;">assistant: 10:30 pm: Begin winding down for the night (e.g., take a warm bath,…</td>
+<td style="text-align: right;">0.1616</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=62 &gt; remaining=0 (used=200/200)</td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: left;"><code>lme_c5e8278d_s006_c68</code></td>
+<td style="text-align: left;">assistant: Let's adjust your bedtime routine to start a bit earlier, aiming to…</td>
+<td style="text-align: right;">0.1616</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: left;">预算不足</td>
+<td style="text-align: left;">tokens=29 &gt; remaining=0 (used=200/200)</td>
+</tr>
+</tbody>
+</table>
+<h2>5 评分与筛选规则</h2>
+<p>查询关键词集合为 $Q$，第 $i$ 条记忆的关键词集合为 $M_i$，$|\cdot|$ 表示集合基数：</p>
+<ul>
+<li>关键词分数：$K_i = |Q \cap M_i| / |Q|$；当 $Q$ 为空时 $K_i=0$ 并在报告中标记。</li>
+<li>时间分数：$T_i = 2^{-d_i/H}$，$d_i$ 为时间基准与记忆创建时间之差（天）；缺失、非法或晚于时间基准时 $T_i=0$ 并标记时间异常。</li>
+<li>综合分数：$S_i = \alpha K_i + \beta T_i$，$\alpha+\beta=1$。</li>
+<li>平局规则：$S_i$ 相同按 $K_i$ 降序，再按 <code>memory_id</code> 升序，保证同一输入输出唯一。</li>
+<li>装入规则：零分条目先记为“相关性不足”；单条 Token 超过总预算记为“单条超预算”；其余按分数降序贪心装入，受剩余预算与条数上限共同约束；到达 $K$ 上限记为“条数上限”，装不下记为“预算不足”。</li>
+</ul>
+<p><strong>参数说明</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">参数</th>
+<th style="text-align: left;">取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">α (关键词权重)</td>
+<td style="text-align: left;">0.8</td>
+</tr>
+<tr>
+<td style="text-align: left;">β = 1 - α (时间权重)</td>
+<td style="text-align: left;">0.2</td>
+</tr>
+<tr>
+<td style="text-align: left;">H (半衰期，天)</td>
+<td style="text-align: left;">30.0</td>
+</tr>
+<tr>
+<td style="text-align: left;">关键词模式</td>
+<td style="text-align: left;">overlap</td>
+</tr>
+<tr>
+<td style="text-align: left;">预算 B (Token)</td>
+<td style="text-align: left;">200</td>
+</tr>
+<tr>
+<td style="text-align: left;">条数上限 K</td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr>
+<td style="text-align: left;">最小分数阈值</td>
+<td style="text-align: left;">0.0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Token 计数口径</td>
+<td style="text-align: left;">tiktoken / cl100k_base；仅统计候选记忆文本</td>
+</tr>
+<tr>
+<td style="text-align: left;">时间基准</td>
+<td style="text-align: left;">2023-05-30T22:36:00+00:00</td>
+</tr>
+</tbody>
+</table>
+<h3>动态规划参照（仅针对给定评分目标）</h3>
+<p>把预算装入视为 0-1 背包：在 Token 总和不超预算（以及条数上限）的约束下最大化入选条目的评分和。下表的“最优”是<strong>相对于本报告评分函数</strong>的最优，不代表真实相关性最优。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">参照口径</th>
+<th style="text-align: right;">贪心得分</th>
+<th style="text-align: right;">DP 得分</th>
+<th style="text-align: right;">相对差距</th>
+<th style="text-align: right;">Token 使用（贪心 / DP）</th>
+<th style="text-align: right;">Jaccard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">同约束 (B 与 K)</td>
+<td style="text-align: right;">2.369591</td>
+<td style="text-align: right;">2.369591</td>
+<td style="text-align: right;">0.000%</td>
+<td style="text-align: right;">200 / 200</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">仅预算 (B)</td>
+<td style="text-align: right;">2.369591 / 200 tok</td>
+<td style="text-align: right;">2.369591 / 200 tok</td>
+<td style="text-align: right;">0.000%</td>
+<td style="text-align: right;">200 / 200</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+</tbody>
+</table>
+<p>同约束下贪心与 DP 的入选集合 Jaccard 为 1.000；贪心相对评分目标的损失为 0.000%。差距为 0 说明在给定评分下贪心恰好达到目标最优，并不说明评分本身有效。</p>
+<h2>6 数据质量与时间异常</h2>
+<p>校验与时间异常汇总：无。</p>
+<p>未发现时间异常。</p>
+<h2>7 复现方式</h2>
+<pre><code class="language-bash">python -m mia_lite audit --dialog E:\毕业论文\程序\reports\审计报告样例\data\dialog.json --memory E:\毕业论文\程序\reports\审计报告样例\data\memory.json --out reports/audit_demo --budget 200 --top-k 10 --alpha 0.8 --half-life 30.0 --keyword-mode overlap --tokenizer tiktoken
+</code></pre>
+<p>同一输入、配置与 Token 计数器会产生相同的候选排序、入选集合与淘汰原因；<code>audit_result.json</code>、<code>candidates.csv</code> 与 <code>run_manifest.json</code> 保存了逐条结果、配置与环境快照。</p>
+<h2>8 解释边界</h2>
+<ul>
+<li>本工具仅做给定候选集合上的离线筛选审计，不调用在线大模型，不替代真实系统的在线注入日志。</li>
+<li>评分只使用关键词集合重叠与指数时间衰减；不包含语义相似度、事实更新或敏感信息判断。</li>
+<li>DP 的“最优”只针对本报告的评分目标；预算利用率高不等于注入内容更有用。</li>
+<li>报告中的 Token 数只统计候选记忆文本，不含系统提示词、当前问题与模板。</li>
+<li>若记忆缺少 <code>created_at</code> 或时间晚于时间基准，$T_i=0$；此时排序主要由关键词分数决定，不能据此推断记忆本身失效。</li>
+</ul>
+<p><em>MIA-lite 1.0.0 · 审计编号 mia-116dbd2f7bd9</em></p>
+<footer>Generated by MIA-lite 1.0.0 · 2026-12-29T09:39:58+00:00</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "tests": 113,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": 113,
+  "time_seconds": 115.45,
+  "generated_at": "2026-12-29T14:53:34+00:00",
+  "source": "results/report/junit.xml"
+}

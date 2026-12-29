@@ -1,0 +1,129 @@
+{
+  "timestamp": "2026-12-29T09:57:55+00:00",
+  "os": "Windows-11-10.0.22631-SP0",
+  "system": "Windows",
+  "release": "11",
+  "machine": "AMD64",
+  "cpu_name": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "cpu_logical_cores": 16,
+  "ram": {
+    "total_gb": 15.74,
+    "available_gb": 7.33,
+    "memory_load_pct": 53
+  },
+  "python": "3.12.14",
+  "python_executable": "E:\\毕业论文\\程序\\.venv\\Scripts\\python.exe",
+  "torch": "2.16.0+cpu",
+  "torch_cuda_build": null,
+  "cuda_available": false,
+  "cuda_device_count": 0,
+  "cuda_devices": [],
+  "torch_num_threads_requested": 12,
+  "torch_num_threads_effective": 12,
+  "transformers": "5.27.1",
+  "numpy": "2.6.0",
+  "tiktoken": "0.14.0",
+  "pandas": "3.1.2",
+  "device_requested": "auto",
+  "benchmark": "data\\processed\\benchmark_primary.jsonl",
+  "benchmark_sha256": "7d94d9f21a65e79b06518cb576da03569a432911a25983fcf52812cfcb209c61",
+  "n_queries": 200,
+  "n_pairs": 4000,
+  "config": {
+    "scoring": {
+      "alpha": 0.8,
+      "beta": 0.2,
+      "half_life_days": 30.0,
+      "keyword_mode": "overlap",
+      "min_score": 0.0
+    },
+    "selection": {
+      "budget": 200,
+      "top_k": 10
+    },
+    "tokenizer": {
+      "mode": "tiktoken",
+      "encoding": "cl100k_base"
+    },
+    "time": {
+      "timezone": "UTC"
+    }
+  },
+  "timing_clock": "time.perf_counter (monotonic, ns resolution)",
+  "model_download_time_included": false,
+  "peak_memory_mb": null,
+  "peak_memory_note": "CPU-only environment: torch.cuda.is_available() is False and no CUDA device memory exists; VRAM is not reported. System RAM was not sampled as a peak metric; model weight file sizes are recorded instead.",
+  "dense_dir": "results\\dense",
+  "dense_summary_used": true,
+  "repeats": 3,
+  "limit": null,
+  "batch_size": 32,
+  "max_length": 512,
+  "model_load_seconds": {
+    "contriever": 2.359,
+    "bge_m3": 1.746
+  },
+  "dense": {
+    "contriever": {
+      "load_seconds": 2.359,
+      "corpus_encode_seconds": 472.176,
+      "corpus_source": "dense_summary.json corpus_encode_seconds from run_dense (same benchmark/machine/config)",
+      "cache_path": "results\\dense\\cache\\contriever_embeddings.npz",
+      "device": "cpu",
+      "dim": 768,
+      "n_unique_candidates": 3846,
+      "weight_bytes": 438007537,
+      "batch_size": 32,
+      "max_length": 512,
+      "threads": 12
+    },
+    "bge_m3": {
+      "load_seconds": 1.746,
+      "corpus_encode_seconds": 483.578,
+      "corpus_source": "dense_summary.json corpus_encode_seconds from run_dense (same benchmark/machine/config)",
+      "cache_path": "results\\dense\\cache\\bge_m3_embeddings.npz",
+      "device": "cpu",
+      "dim": 1024,
+      "n_unique_candidates": 3846,
+      "weight_bytes": 2271145830,
+      "batch_size": 32,
+      "max_length": 512,
+      "threads": 12
+    }
+  },
+  "token_count": {
+    "n_texts": 4000,
+    "tiktoken_total": 201964,
+    "char_total": 228740,
+    "ratio_tiktoken_over_char": 0.882941,
+    "tiktoken_mean_per_text": 50.491,
+    "char_mean_per_text": 57.185,
+    "tiktoken_min": 2,
+    "tiktoken_max": 64,
+    "char_min": 2,
+    "char_max": 102,
+    "tiktoken_mode": "tiktoken",
+    "tiktoken_fallback": false,
+    "tiktoken_fallback_reason": null,
+    "tiktoken_library_version": "0.14.0",
+    "tiktoken_encoding": "cl100k_base",
+    "char_estimator": "cjk_chars + ceil(non_cjk_chars / 4), minimum 1",
+    "per_dataset": {
+      "locomo": {
+        "tiktoken_tokens": 55127,
+        "char_tokens": 55795,
+        "ratio_tiktoken_over_char": 0.988
+      },
+      "longmemeval": {
+        "tiktoken_tokens": 100208,
+        "char_tokens": 118554,
+        "ratio_tiktoken_over_char": 0.8453
+      },
+      "perltqa": {
+        "tiktoken_tokens": 46629,
+        "char_tokens": 54391,
+        "ratio_tiktoken_over_char": 0.8573
+      }
+    }
+  }
+}

@@ -1,0 +1,509 @@
+{
+  "conversation_id": "lme_c5e8278d",
+  "memories": [
+    {
+      "memory_id": "lme_c5e8278d_s006_c58",
+      "text": "assistant: 10:30 pm: Begin winding down for the night (e.g., take a warm bath, practice gentle stretches) * 10:30 pm - 11:00 pm: Prepare for bed (brush teeth, change into PJs, etc.) * 11:00 pm: Sleep",
+      "created_at": "2023-05-21T17:17:00+00:00",
+      "source_ids": [
+        "2ae4f277_1"
+      ],
+      "metadata": {
+        "session_id": "2ae4f277_1",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 5,
+        "turn_start": 9,
+        "turn_end": 9,
+        "turn_ids": [
+          "2ae4f277_1#t09"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 57,
+        "num_chunks_in_session": 81
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s006_c68",
+      "text": "assistant: Let's adjust your bedtime routine to start a bit earlier, aiming to be in bed by 11:00 pm on most nights.",
+      "created_at": "2023-05-21T17:17:00+00:00",
+      "source_ids": [
+        "2ae4f277_1"
+      ],
+      "metadata": {
+        "session_id": "2ae4f277_1",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 5,
+        "turn_start": 11,
+        "turn_end": 11,
+        "turn_ids": [
+          "2ae4f277_1#t11"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 67,
+        "num_chunks_in_session": 81
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s009_c02",
+      "text": "user: By the way, I took my grandma to her favorite park for a walk last Sunday, and it was lovely to see her enjoying the scenery.\nassistant: That sounds like a lovely time with your grandma!",
+      "created_at": "2023-05-22T16:58:00+00:00",
+      "source_ids": [
+        "193c23bd_2"
+      ],
+      "metadata": {
+        "session_id": "193c23bd_2",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 8,
+        "turn_start": 0,
+        "turn_end": 1,
+        "turn_ids": [
+          "193c23bd_2#t00",
+          "193c23bd_2#t01"
+        ],
+        "speakers": [
+          "user",
+          "assistant"
+        ],
+        "chunk_index": 1,
+        "num_chunks_in_session": 59
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s010_c03",
+      "text": "assistant: Here are some tips to help you transition to selling online: 1.\nassistant: **Define your brand and products**: Before you start selling online, make sure you have a clear brand identity, including a logo, brand name, and product line.",
+      "created_at": "2023-05-22T22:20:00+00:00",
+      "source_ids": [
+        "e4881cbd_4"
+      ],
+      "metadata": {
+        "session_id": "e4881cbd_4",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 9,
+        "turn_start": 1,
+        "turn_end": 1,
+        "turn_ids": [
+          "e4881cbd_4#t01"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 2,
+        "num_chunks_in_session": 92
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s010_c25",
+      "text": "assistant: **Product showcases**: Share individual product photos or create a product series, highlighting different aspects of your products.\nassistant: 4.\nassistant: **Before-and-after content**: Share before-and-after photos or videos of your products, such as a soap bar before and after use.\nassistant: 5.",
+      "created_at": "2023-05-22T22:20:00+00:00",
+      "source_ids": [
+        "e4881cbd_4"
+      ],
+      "metadata": {
+        "session_id": "e4881cbd_4",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 9,
+        "turn_start": 3,
+        "turn_end": 3,
+        "turn_ids": [
+          "e4881cbd_4#t03"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 24,
+        "num_chunks_in_session": 92
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s011_c31",
+      "text": "assistant: **Waterproof jacket or coat**: A waterproof and breathable jacket with a hood is essential for Vancouver's rainy winters.\nassistant: Look for one with a waterproof and breathable membrane like Gore-Tex, eVent, or similar technology.\nassistant: 2.",
+      "created_at": "2023-05-22T22:30:00+00:00",
+      "source_ids": [
+        "42e69993_2"
+      ],
+      "metadata": {
+        "session_id": "42e69993_2",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 10,
+        "turn_start": 5,
+        "turn_end": 5,
+        "turn_ids": [
+          "42e69993_2#t05"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 30,
+        "num_chunks_in_session": 83
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s019_c09",
+      "text": "assistant: or notes * Desk accessories (paperweights, fun toys, etc.) **Step 4: Assign a Home** Assign a designated spot for each group or category.\nassistant: This will help maintain organization and make it easier to find what you need.",
+      "created_at": "2023-05-24T09:45:00+00:00",
+      "source_ids": [
+        "3fa35683_7"
+      ],
+      "metadata": {
+        "session_id": "3fa35683_7",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 18,
+        "turn_start": 1,
+        "turn_end": 1,
+        "turn_ids": [
+          "3fa35683_7#t01"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 8,
+        "num_chunks_in_session": 78
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s025_c38",
+      "text": "assistant: The Berry flavor of Vega Sport Performance Protein is a fruity and slightly sweet blend that will complement the natural sweetness of the frozen berries.\nassistant: The protein powder's smooth and creamy texture will also help to create a velvety consistency when blended with almond milk.",
+      "created_at": "2023-05-25T12:13:00+00:00",
+      "source_ids": [
+        "861ed841_1"
+      ],
+      "metadata": {
+        "session_id": "861ed841_1",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 24,
+        "turn_start": 7,
+        "turn_end": 7,
+        "turn_ids": [
+          "861ed841_1#t07"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 37,
+        "num_chunks_in_session": 67
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s025_c62",
+      "text": "assistant: **Keep it flexible**: Don't be too hard on yourself if you miss a meal or need to adjust your plan.\nassistant: Life happens, and it's essential to be flexible with your meal prep.\nassistant: 9.",
+      "created_at": "2023-05-25T12:13:00+00:00",
+      "source_ids": [
+        "861ed841_1"
+      ],
+      "metadata": {
+        "session_id": "861ed841_1",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 24,
+        "turn_start": 11,
+        "turn_end": 11,
+        "turn_ids": [
+          "861ed841_1#t11"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 61,
+        "num_chunks_in_session": 67
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s030_c08",
+      "text": "assistant: Reishi Mushroom: Reishi has been shown to support the immune system and improve stress management.\nassistant: It is also known for its anti-inflammatory properties and may help with anxiety and depression.\nassistant: 2.",
+      "created_at": "2023-05-28T01:30:00+00:00",
+      "source_ids": [
+        "ultrachat_22146"
+      ],
+      "metadata": {
+        "session_id": "ultrachat_22146",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 29,
+        "turn_start": 3,
+        "turn_end": 3,
+        "turn_ids": [
+          "ultrachat_22146#t03"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 7,
+        "num_chunks_in_session": 37
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s037_c01",
+      "text": "user: I need to update my address with my health insurance provider.\nuser: Can you walk me through the process or give me a phone number to call?",
+      "created_at": "2023-05-28T20:27:00+00:00",
+      "source_ids": [
+        "answer_f6168136"
+      ],
+      "metadata": {
+        "session_id": "answer_f6168136",
+        "silver_label": 2,
+        "label_reason": "answer_turn",
+        "dataset": "longmemeval",
+        "session_index": 36,
+        "turn_start": 0,
+        "turn_end": 0,
+        "turn_ids": [
+          "answer_f6168136#t00"
+        ],
+        "speakers": [
+          "user"
+        ],
+        "chunk_index": 0,
+        "num_chunks_in_session": 74
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s037_c02",
+      "text": "user: By the way, I just recently changed my last name, and I'm still getting used to it - it's funny, my old name was Johnson, but now it's Winters.\nassistant: Congratulations on your recent name change!",
+      "created_at": "2023-05-28T20:27:00+00:00",
+      "source_ids": [
+        "answer_f6168136"
+      ],
+      "metadata": {
+        "session_id": "answer_f6168136",
+        "silver_label": 2,
+        "label_reason": "answer_turn",
+        "dataset": "longmemeval",
+        "session_index": 36,
+        "turn_start": 0,
+        "turn_end": 1,
+        "turn_ids": [
+          "answer_f6168136#t00",
+          "answer_f6168136#t01"
+        ],
+        "speakers": [
+          "user",
+          "assistant"
+        ],
+        "chunk_index": 1,
+        "num_chunks_in_session": 74
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s037_c03",
+      "text": "assistant: I'd be happy to help you update your address with your health insurance provider.\nassistant: Since I'm a large language model, I don't have access to specific phone numbers or personal information, but I can guide you through the general process.\nassistant: **Option 1: Update Online** 1.",
+      "created_at": "2023-05-28T20:27:00+00:00",
+      "source_ids": [
+        "answer_f6168136"
+      ],
+      "metadata": {
+        "session_id": "answer_f6168136",
+        "silver_label": 1,
+        "label_reason": "answer_session_context",
+        "dataset": "longmemeval",
+        "session_index": 36,
+        "turn_start": 1,
+        "turn_end": 1,
+        "turn_ids": [
+          "answer_f6168136#t01"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 2,
+        "num_chunks_in_session": 74
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s037_c39",
+      "text": "assistant: **First and Last Name:** Update your first and last name in your LinkedIn profile by clicking on the \"Me\" icon, then \"View Profile,\" and finally \"Edit Public Profile & URL.\" 2.",
+      "created_at": "2023-05-28T20:27:00+00:00",
+      "source_ids": [
+        "answer_f6168136"
+      ],
+      "metadata": {
+        "session_id": "answer_f6168136",
+        "silver_label": 1,
+        "label_reason": "answer_session_context",
+        "dataset": "longmemeval",
+        "session_index": 36,
+        "turn_start": 7,
+        "turn_end": 7,
+        "turn_ids": [
+          "answer_f6168136#t07"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 38,
+        "num_chunks_in_session": 74
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s037_c74",
+      "text": "assistant: If you have any more questions or concerns, feel free to ask!",
+      "created_at": "2023-05-28T20:27:00+00:00",
+      "source_ids": [
+        "answer_f6168136"
+      ],
+      "metadata": {
+        "session_id": "answer_f6168136",
+        "silver_label": 1,
+        "label_reason": "answer_session_context",
+        "dataset": "longmemeval",
+        "session_index": 36,
+        "turn_start": 11,
+        "turn_end": 11,
+        "turn_ids": [
+          "answer_f6168136#t11"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 73,
+        "num_chunks_in_session": 74
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s040_c43",
+      "text": "assistant: Here are some tips to ensure successful propagation and happy, healthy baby plants: **When to Propagate:** The best time to propagate spider plants is during the spring and summer when they're actively growing.\nassistant: Avoid propagating during the fall or winter when the plant is dormant.",
+      "created_at": "2023-05-29T08:35:00+00:00",
+      "source_ids": [
+        "dc832f73"
+      ],
+      "metadata": {
+        "session_id": "dc832f73",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 39,
+        "turn_start": 7,
+        "turn_end": 7,
+        "turn_ids": [
+          "dc832f73#t07"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 42,
+        "num_chunks_in_session": 77
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s041_c03",
+      "text": "assistant: What a thoughtful gesture to add a personal touch to the kitchen appliance gift!\nassistant: Here are some ideas to consider: 1.\nassistant: **Monogrammed Apron**: A beautifully embroidered apron with the couple's initials or new shared last name can make a lovely addition to their kitchen.",
+      "created_at": "2023-05-29T16:09:00+00:00",
+      "source_ids": [
+        "aaf71ce2_2"
+      ],
+      "metadata": {
+        "session_id": "aaf71ce2_2",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 40,
+        "turn_start": 1,
+        "turn_end": 1,
+        "turn_ids": [
+          "aaf71ce2_2#t01"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 2,
+        "num_chunks_in_session": 59
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s041_c12",
+      "text": "assistant: That sounds like an amazing bachelorette party!\nassistant: A beach weekend getaway with a mix of relaxation and fun activities is the perfect way to celebrate Rachel's last days of being a bachelorette.",
+      "created_at": "2023-05-29T16:09:00+00:00",
+      "source_ids": [
+        "aaf71ce2_2"
+      ],
+      "metadata": {
+        "session_id": "aaf71ce2_2",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 40,
+        "turn_start": 3,
+        "turn_end": 3,
+        "turn_ids": [
+          "aaf71ce2_2#t03"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 11,
+        "num_chunks_in_session": 59
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s042_c15",
+      "text": "assistant: As an AI language model, I don't have access to the latest information about conservation efforts in and around Mura, but in general, conservation efforts are crucial for protecting natural vegetation and maintaining ecological health.\nassistant: Conservation efforts can take many forms, such as: 1.",
+      "created_at": "2023-05-29T22:04:00+00:00",
+      "source_ids": [
+        "ultrachat_168639"
+      ],
+      "metadata": {
+        "session_id": "ultrachat_168639",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 41,
+        "turn_start": 5,
+        "turn_end": 5,
+        "turn_ids": [
+          "ultrachat_168639#t05"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 14,
+        "num_chunks_in_session": 26
+      }
+    },
+    {
+      "memory_id": "lme_c5e8278d_s043_c23",
+      "text": "assistant: When tracking your fitness goals, consider the following: * **Set specific, measurable, achievable, relevant, and time-bound (SMART) goals**: Break down your goals into smaller, manageable objectives, and track your progress towards them.\nassistant: * **Track consistency**: Consistency is key in fitness.",
+      "created_at": "2023-05-30T03:33:00+00:00",
+      "source_ids": [
+        "fc6549b2"
+      ],
+      "metadata": {
+        "session_id": "fc6549b2",
+        "silver_label": 0,
+        "label_reason": "not_relevant",
+        "dataset": "longmemeval",
+        "session_index": 42,
+        "turn_start": 3,
+        "turn_end": 3,
+        "turn_ids": [
+          "fc6549b2#t03"
+        ],
+        "speakers": [
+          "assistant"
+        ],
+        "chunk_index": 22,
+        "num_chunks_in_session": 72
+      }
+    }
+  ]
+}

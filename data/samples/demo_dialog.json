@@ -1,0 +1,29 @@
+{
+  "conversation_id": "demo-conv-001",
+  "query_id": "demo-q-001",
+  "question": "When did Caroline go to the LGBTQ support group, and what did she do there?",
+  "time_reference": "2024-01-05T00:00:00+00:00",
+  "messages": [
+    {
+      "turn_id": "D1:1",
+      "speaker": "Caroline",
+      "text": "Hey Mel! Good to see you! How have you been?",
+      "timestamp": "2023-05-08T13:56:00+00:00"
+    },
+    {
+      "turn_id": "D1:2",
+      "speaker": "Melanie",
+      "text": "Hey Caroline, I have been busy with the kids and my painting class.",
+      "timestamp": "2023-05-08T13:57:00+00:00"
+    },
+    {
+      "turn_id": "D1:3",
+      "speaker": "Caroline",
+      "text": "I went to an LGBTQ support group on 7 May 2023. I shared my story and met other people from the community.",
+      "timestamp": "2023-05-08T13:58:00+00:00"
+    }
+  ],
+  "metadata": {
+    "note": "Synthetic demo for MIA-lite; not a real user log."
+  }
+}

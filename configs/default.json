@@ -1,0 +1,19 @@
+{
+  "scoring": {
+    "alpha": 0.8,
+    "half_life_days": 30.0,
+    "keyword_mode": "overlap",
+    "min_score": 0.0
+  },
+  "selection": {
+    "budget": 200,
+    "top_k": 10
+  },
+  "tokenizer": {
+    "mode": "tiktoken",
+    "encoding": "cl100k_base"
+  },
+  "time": {
+    "timezone": "UTC"
+  }
+}

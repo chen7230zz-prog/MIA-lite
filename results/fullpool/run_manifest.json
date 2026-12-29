@@ -1,0 +1,42 @@
+{
+  "experiment": "fullpool_stress",
+  "elapsed_seconds": 108.3,
+  "n_queries": 200,
+  "pool_size_min": 232,
+  "pool_size_mean": 1303.45,
+  "pool_size_max": 2308,
+  "benchmark": {
+    "path": "data/processed/benchmark_full.jsonl",
+    "sha256": "6f5f58807d9b7949b3e0aefa1083b64626ff6df1cc01e652d335a8b19d819bc5"
+  },
+  "conditions": [
+    {
+      "budget": 80,
+      "top_k": 10
+    },
+    {
+      "budget": 200,
+      "top_k": 10
+    },
+    {
+      "budget": 300,
+      "top_k": 10
+    },
+    {
+      "budget": 500,
+      "top_k": 10
+    },
+    {
+      "budget": 1000,
+      "top_k": 10
+    }
+  ],
+  "methods": [
+    "random",
+    "recency",
+    "keyword",
+    "bm25",
+    "mia_lite"
+  ],
+  "note": "Full candidate pool; fixed default parameters; no dense methods/DP."
+}

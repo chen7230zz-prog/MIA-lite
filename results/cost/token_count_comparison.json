@@ -1,0 +1,35 @@
+{
+  "n_texts": 4000,
+  "tiktoken_total": 201964,
+  "char_total": 228740,
+  "ratio_tiktoken_over_char": 0.882941,
+  "tiktoken_mean_per_text": 50.491,
+  "char_mean_per_text": 57.185,
+  "tiktoken_min": 2,
+  "tiktoken_max": 64,
+  "char_min": 2,
+  "char_max": 102,
+  "tiktoken_mode": "tiktoken",
+  "tiktoken_fallback": false,
+  "tiktoken_fallback_reason": null,
+  "tiktoken_library_version": "0.14.0",
+  "tiktoken_encoding": "cl100k_base",
+  "char_estimator": "cjk_chars + ceil(non_cjk_chars / 4), minimum 1",
+  "per_dataset": {
+    "locomo": {
+      "tiktoken_tokens": 55127,
+      "char_tokens": 55795,
+      "ratio_tiktoken_over_char": 0.988
+    },
+    "longmemeval": {
+      "tiktoken_tokens": 100208,
+      "char_tokens": 118554,
+      "ratio_tiktoken_over_char": 0.8453
+    },
+    "perltqa": {
+      "tiktoken_tokens": 46629,
+      "char_tokens": 54391,
+      "ratio_tiktoken_over_char": 0.8573
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "conversation_id": "demo-conv-001",
+  "memories": [
+    {
+      "memory_id": "demo-m001",
+      "text": "Caroline attended an LGBTQ support group on 7 May 2023. She shared her personal story with the group and met other members of the community.",
+      "created_at": "2023-05-07T18:00:00+00:00",
+      "source_ids": ["D1:3"]
+    },
+    {
+      "memory_id": "demo-m002",
+      "text": "At the LGBTQ support group meeting, Caroline talked about her journey and listened to other people's experiences. The group met on 7 May 2023.",
+      "created_at": "2023-05-07T19:30:00+00:00",
+      "source_ids": ["D1:3"]
+    },
+    {
+      "memory_id": "demo-m003",
+      "text": "Caroline went to an LGBTQ support group on 7 May 2023 and shared her story there.",
+      "created_at": "2023-05-07T20:00:00+00:00",
+      "source_ids": ["D1:3"]
+    },
+    {
+      "memory_id": "demo-m004",
+      "text": "Caroline joined an LGBTQ support group in May 2023. She spoke about her experiences and met other attendees.",
+      "created_at": "2023-05-07T21:00:00+00:00",
+      "source_ids": ["D1:3"]
+    },
+    {
+      "memory_id": "demo-m005",
+      "text": "The LGBTQ support group that Caroline attended met on 7 May 2023; she described it as a welcoming space.",
+      "created_at": "2023-05-08T09:00:00+00:00",
+      "source_ids": ["D1:3"]
+    },
+    {
+      "memory_id": "demo-m006",
+      "text": "Caroline shared her story at the LGBTQ support group and met people from the community on 7 May 2023.",
+      "created_at": "2023-05-08T10:00:00+00:00",
+      "source_ids": ["D1:3"]
+    },
+    {
+      "memory_id": "demo-m007",
+      "text": "Melanie painted a sunrise over the lake during her weekend art class.",
+      "created_at": "2023-05-02T10:00:00+00:00",
+      "source_ids": ["D1:2"]
+    },
+    {
+      "memory_id": "demo-m008",
+      "text": "Melanie's daughter celebrated her birthday with a concert in the park.",
+      "created_at": "2023-08-14T09:00:00+00:00",
+      "source_ids": ["D2:4"]
+    },
+    {
+      "memory_id": "demo-m009",
+      "text": "Caroline adopted a kitten from a local shelter and named it Pepper.",
+      "created_at": "2023-12-20T12:00:00+00:00",
+      "source_ids": ["D8:2"]
+    },
+    {
+      "memory_id": "demo-m010",
+      "text": "Caroline went hiking with friends and saw a waterfall near the coast.",
+      "created_at": "2023-11-11T12:00:00+00:00",
+      "source_ids": ["D7:1"]
+    },
+    {
+      "memory_id": "demo-m011",
+      "text": "Caroline attended an LGBTQ support group on 7 May 2023, shared her story, and met community members. She described the group as a place where people listened carefully, exchanged advice about family and work, and offered practical help. She also talked about the activities she joined there, including a group discussion, a short talk by a guest speaker, and a coffee session where attendees introduced themselves. The memory is long enough to exceed a small audit budget on its own, which illustrates the single-item-over-budget rejection path. It contains the same query keywords as the shorter relevant memories so that the score is positive and the reason is driven by Token cost rather than by a zero score. The group met in the community centre on 7 May 2023 and Caroline stayed for the whole afternoon.",
+      "created_at": "2023-05-07T22:00:00+00:00",
+      "source_ids": ["D1:3"]
+    },
+    {
+      "memory_id": "demo-m012",
+      "text": "Caroline planned to attend an LGBTQ support group in the future and share her story there.",
+      "created_at": "2024-02-01T12:00:00+00:00",
+      "source_ids": ["D1:3"]
+    },
+    {
+      "memory_id": "demo-m013",
+      "text": "The weather forecast for next Tuesday predicts light rain in the morning.",
+      "source_ids": ["D9:1"]
+    },
+    {
+      "memory_id": "demo-m014",
+      "text": "Caroline enjoys reading mystery novels and drinking green tea in the evening.",
+      "created_at": "2023-12-01T12:00:00+00:00",
+      "source_ids": ["D6:2"]
+    },
+    {
+      "memory_id": "demo-m015",
+      "text": "Melanie's son got a new bicycle for his birthday.",
+      "created_at": "2023-06-10T12:00:00+00:00",
+      "source_ids": ["D3:1"]
+    },
+    {
+      "memory_id": "demo-m016",
+      "text": "Caroline and Melanie planned a trip to the mountains for the summer.",
+      "created_at": "2023-07-04T12:00:00+00:00",
+      "source_ids": ["D4:1"]
+    }
+  ]
+}

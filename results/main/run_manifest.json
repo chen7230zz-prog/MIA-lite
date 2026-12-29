@@ -1,0 +1,124 @@
+{
+  "schema": "mia-lite.experiment.v1",
+  "experiment": "main_comparison",
+  "started_at": "2026-12-29T10:00:20+00:00",
+  "elapsed_seconds": 41.41,
+  "mia_lite": "1.0.0",
+  "seed": 20260101,
+  "n_queries": 200,
+  "n_folds": 5,
+  "tuner": "cv",
+  "benchmark": {
+    "path": "data/processed/benchmark_primary.jsonl",
+    "sha256": "7d94d9f21a65e79b06518cb576da03569a432911a25983fcf52812cfcb209c61"
+  },
+  "conditions": [
+    {
+      "budget": 80,
+      "top_k": 10,
+      "panel": "main"
+    },
+    {
+      "budget": 200,
+      "top_k": 10,
+      "panel": "main"
+    },
+    {
+      "budget": 300,
+      "top_k": 10,
+      "panel": "main"
+    },
+    {
+      "budget": 500,
+      "top_k": 10,
+      "panel": "main"
+    },
+    {
+      "budget": 1000,
+      "top_k": 10,
+      "panel": "main"
+    },
+    {
+      "budget": 200,
+      "top_k": 5,
+      "panel": "k_sensitivity"
+    },
+    {
+      "budget": 200,
+      "top_k": 20,
+      "panel": "k_sensitivity"
+    }
+  ],
+  "methods": [
+    "random",
+    "recency",
+    "keyword",
+    "bm25",
+    "dense_contriever",
+    "dense_bge_m3",
+    "mia_lite"
+  ],
+  "dense_available": [
+    "dense_contriever",
+    "dense_bge_m3"
+  ],
+  "dense_coverage": {
+    "dense_contriever": 200,
+    "dense_bge_m3": 200
+  },
+  "tokenizer": {
+    "mode": "tiktoken",
+    "requested_mode": "tiktoken",
+    "encoding": "cl100k_base",
+    "library_version": "0.14.0",
+    "fallback": false,
+    "fallback_reason": null,
+    "estimator": null
+  },
+  "environment": {
+    "mia_lite": "1.0.0",
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "cpu_count": 16,
+    "packages": {
+      "tiktoken": "0.14.0",
+      "numpy": "2.6.0",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "timing": [
+    {
+      "fold": 0,
+      "seconds": 7.819,
+      "train_n": 160,
+      "val_n": 40
+    },
+    {
+      "fold": 1,
+      "seconds": 7.837,
+      "train_n": 160,
+      "val_n": 40
+    },
+    {
+      "fold": 2,
+      "seconds": 7.917,
+      "train_n": 160,
+      "val_n": 40
+    },
+    {
+      "fold": 3,
+      "seconds": 7.883,
+      "train_n": 160,
+      "val_n": 40
+    },
+    {
+      "fold": 4,
+      "seconds": 8.005,
+      "train_n": 160,
+      "val_n": 40
+    }
+  ],
+  "outputs": {}
+}

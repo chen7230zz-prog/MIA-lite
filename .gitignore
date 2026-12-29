@@ -1,0 +1,36 @@
+# Python / local environments
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+.pytest_cache/
+pytest-of-*/
+torchinductor_*/
+data-gym-cache/
+
+# Build / tool caches
+.uv-cache/
+build/
+dist/
+dist_debug/
+logs/
+*.log
+pip-*/
+mia-lite-edge-*/
+jieba.cache
+
+# Large raw data and model weights: fetch with scripts/download_data.py; see data/raw/README.md
+data/raw/*
+!data/raw/README.md
+data/processed/benchmark_full.jsonl
+models/
+results/dense/cache/
+
+# GitHub release binaries are attached to Releases; keep the local exe out of git history
+release/*.exe
+release/*.zip

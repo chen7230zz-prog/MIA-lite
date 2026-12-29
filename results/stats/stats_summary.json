@@ -1,0 +1,49 @@
+{
+  "n_queries": 200,
+  "primary_condition": {
+    "budget": 200,
+    "top_k": 10
+  },
+  "methods": [
+    "random",
+    "recency",
+    "keyword",
+    "bm25",
+    "dense_contriever",
+    "dense_bge_m3",
+    "mia_lite"
+  ],
+  "baselines": [
+    "random",
+    "recency",
+    "keyword",
+    "bm25",
+    "dense_contriever",
+    "dense_bge_m3"
+  ],
+  "n_comparisons_primary": 144,
+  "n_significant_holm_005": 88,
+  "n_mia_better": 71,
+  "n_mia_worse": 73,
+  "tests": {
+    "paired_test": "two-sided Wilcoxon signed-rank (zero_method=wilcox, correction=False)",
+    "effect_sizes": {
+      "cliff_delta": "cross-pair Cliff's delta: P(X>Y)-P(X<Y) over all n_a*n_b pairs",
+      "rank_biserial": "matched-pairs rank-biserial correlation on paired differences"
+    },
+    "bootstrap": "1000 query-level percentile bootstrap resamples, seed=20260101",
+    "multiplicity": "Holm-Bonferroni within each (dataset, metric) block across baselines",
+    "alpha": 0.05
+  },
+  "caveats": [
+    "Labels are evidence-grounded silver labels, not human annotations; p-values are conditional on this benchmark.",
+    "Random uses the per-query mean over 20 seeds; seed variability is reported separately.",
+    "Cliff's delta uses the standard cross-pair definition and is not a paired effect size; rank-biserial is reported for paired inference."
+  ],
+  "files": {
+    "primary": "wilcoxon_primary.csv",
+    "bootstrap": "bootstrap_ci_primary.csv",
+    "budget": "wilcoxon_budget.csv",
+    "k": "wilcoxon_k.csv"
+  }
+}

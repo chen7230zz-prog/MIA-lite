@@ -1,0 +1,60 @@
+{
+  "schema_version": "mia-lite.audit.v1",
+  "audit_id": "mia-cfa5c048047c",
+  "generated_at": "2026-12-29T09:12:58+00:00",
+  "config": {
+    "scoring": {
+      "alpha": 0.8,
+      "beta": 0.2,
+      "half_life_days": 30.0,
+      "keyword_mode": "overlap",
+      "min_score": 0.0
+    },
+    "selection": {
+      "budget": 200,
+      "top_k": 10
+    },
+    "tokenizer": {
+      "mode": "tiktoken",
+      "encoding": "cl100k_base"
+    },
+    "time": {
+      "timezone": "UTC"
+    }
+  },
+  "input": {
+    "dialog_path": "data/samples/demo_dialog.json",
+    "memory_path": "data/samples/demo_memory.json",
+    "dialog_sha256": "d12828fdb86ea444079641a525ce69369d1f89df579303f82b10c1957313c2b0",
+    "memory_sha256": "cccf9bad1c6c0a07f47231b16b6c895a4781705ec48ec53a93a2f370a6da5b2b",
+    "memory_count": 16
+  },
+  "tokenizer": {
+    "mode": "tiktoken",
+    "requested_mode": "tiktoken",
+    "encoding": "cl100k_base",
+    "library_version": "0.14.0",
+    "fallback": false,
+    "fallback_reason": null,
+    "estimator": null
+  },
+  "environment": {
+    "mia_lite": "1.0.0",
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "cpu_count": 16,
+    "packages": {
+      "tiktoken": "0.14.0",
+      "numpy": "2.6.0",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "artefacts": {
+    "audit_result.json": "complete machine-readable audit",
+    "candidates.csv": "one row per candidate with scores and reasons",
+    "audit_report.md": "human-readable audit report",
+    "run_manifest.json": "subset of provenance needed to reproduce the run"
+  }
+}

@@ -1,6 +1,6 @@
 # GitHub 上传说明
 
-> 当前状态：目标仓库已创建：**https://github.com/chen7230zz-prog/MIA-lite**；本地 Git 已提交（`main`）。源码通过 GitHub Git Data API 上传，exe/zip 通过 GitHub Release 上传（见 `scripts/publish_github.py` 与本次执行记录）。
+> 当前状态：**已上传**。仓库：https://github.com/chen7230zz-prog/MIA-lite（`main`）；Release：https://github.com/chen7230zz-prog/MIA-lite/releases/tag/v1.1.0（`MIA-lite.exe`、`MIA-lite-1.1.0-win64.zip`、`MIA-lite-1.1.0-source.zip`）；本地 Git `main` 与远端同步。
 
 ## 1. 一次上传所需
 

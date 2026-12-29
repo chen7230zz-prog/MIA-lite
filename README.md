@@ -141,7 +141,7 @@ python -m app.main --screenshot-dir reports\screenshots
 
 ## 10. GitHub 上传状态
 
-GitHub 仓库：**https://github.com/chen7230zz-prog/MIA-lite**（`main` 分支；本地提交与 Release 资产已准备）。本地 Git 仓库已初始化并提交（`.gitignore` 排除大文件；exe/zip 作为 Release 资产）；上传脚本与说明见 [docs/11_GitHub上传说明.md](docs/11_GitHub上传说明.md)。如需重新发布：
+GitHub 仓库：**https://github.com/chen7230zz-prog/MIA-lite**（`main` 分支，默认分支 `main`）；Release：**https://github.com/chen7230zz-prog/MIA-lite/releases/tag/v1.1.0**（`MIA-lite.exe`、win64 zip、source zip 均已上传）。本地 Git 仓库保持同步（`.gitignore` 排除大文件；exe/zip 作为 Release 资产）；上传脚本与说明见 [docs/11_GitHub上传说明.md](docs/11_GitHub上传说明.md)。如需重新发布：
 
 ```powershell
 $env:GITHUB_TOKEN = "github_pat_..."

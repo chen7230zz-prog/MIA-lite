@@ -1,6 +1,6 @@
 # GitHub 上传说明
 
-> 当前状态：本地 Git 仓库已提交（`main` 分支；HEAD 见 `git log -1`）；**尚未推送到 GitHub**——当前环境没有 GitHub 账号凭据（无 git/gh，SSH key 为 Gitee），已向用户请求仓库地址 + 细粒度 PAT，但尚未收到实际值。本文档给出一步上传命令与手工备选。
+> 当前状态：目标仓库已创建：**https://github.com/chen7230zz-prog/MIA-lite**；本地 Git 已提交（`main`）。源码通过 GitHub Git Data API 上传，exe/zip 通过 GitHub Release 上传（见 `scripts/publish_github.py` 与本次执行记录）。
 
 ## 1. 一次上传所需
 

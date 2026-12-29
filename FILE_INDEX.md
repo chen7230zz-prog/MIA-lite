@@ -31,6 +31,7 @@
 | `.gitignore` | 排除 `.venv`、`models`、`data/raw`、缓存、构建产物、exe 等大文件 |
 | `release/MIA-lite.exe` | **最终 Windows 单文件桌面程序**（双击使用；GitHub Release 资产） |
 | `release/MIA-lite-1.1.0-win64.zip` | exe + 快速开始/README/交付说明打包（GitHub Release 资产） |
+| `release/MIA-lite-1.1.0-source.zip` | 全部 tracked 源文件/报告/结果的压缩包（GitHub Release 资产/手动上传备选） |
 | `configs/default.json` | 核心默认配置（α=0.8、H=30、B=200、K=10、tiktoken cl100k_base） |
 
 ## 2. `app/`：桌面应用（PySide6，无 HTTP）
@@ -144,6 +145,7 @@
 | `08_过程日志.md` | 时间线、决策、偏差、问题记录 |
 | `09_成本测评说明.md` | 成本测量方法、口径、结果、限制 |
 | `10_桌面应用设计.md` | 设计调研（Linear/Obsidian/Raycast/Spyder/Logseq/HN）与桌面设计规范 |
+| `11_GitHub上传说明.md` | GitHub 仓库创建/推送/Release 上传步骤与凭据说明（当前待凭据） |
 | `source/开题报告_张宸20230742146.pdf` | 原始开题报告（需求依据） |
 
 ## 7. `data/`：数据与标签

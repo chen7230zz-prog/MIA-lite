@@ -138,3 +138,12 @@ python -m app.main --screenshot-dir reports\screenshots
 
 - 若使用本工具/基准，请引用 LoCoMo、LongMemEval、PerLTQA、BM25、Contriever、BGE-M3 原文（见过程报告参考文献）并遵守各自许可。
 - 课题：张宸（20230742146，网络工程2301），兰州工商学院；指导教师：杨永旭、李林娟。本仓库为程序性交付阶段成果。
+
+## 10. GitHub 上传状态
+
+本地 Git 仓库已初始化并提交（`main` 分支，`.gitignore` 排除大文件；exe/zip 作为 Release 资产）。**当前环境没有 GitHub 凭据（无 git/gh，SSH key 为 Gitee），尚未推送到 GitHub**；上传脚本与说明见 [docs/11_GitHub上传说明.md](docs/11_GitHub上传说明.md)。拿到 `owner/repo` 与细粒度 PAT 后执行：
+
+```powershell
+$env:GITHUB_TOKEN = "github_pat_..."
+python scripts\publish_github.py --repo <owner>/MIA-lite --create --visibility public
+```

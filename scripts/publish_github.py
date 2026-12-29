@@ -153,7 +153,11 @@ def main() -> int:
         return 2
     owner, name = args.repo.split("/", 1)
     token = args.token.strip()
-    assets = [ROOT / "release" / "MIA-lite.exe", ROOT / "release" / "MIA-lite-1.1.0-win64.zip"]
+    assets = [
+        ROOT / "release" / "MIA-lite.exe",
+        ROOT / "release" / "MIA-lite-1.1.0-win64.zip",
+        ROOT / "release" / "MIA-lite-1.1.0-source.zip",
+    ]
     if args.dry_run:
         print(f"repo: {owner}/{name}; visibility: {args.visibility}; create: {args.create}")
         print(f"push: refs/heads/main -> https://github.com/{owner}/{name}.git")

@@ -1,6 +1,6 @@
 # GitHub 上传说明
 
-> 当前状态：本地 Git 仓库已提交（`main` 分支）；**尚未推送到 GitHub**——当前环境没有 GitHub 账号凭据（无 git/gh，SSH key 为 Gitee），已向用户请求仓库地址 + 细粒度 PAT，但尚未收到实际值。本文档给出一步上传命令与手工备选。
+> 当前状态：本地 Git 仓库已提交（`main` 分支，HEAD `41d303d`）；**尚未推送到 GitHub**——当前环境没有 GitHub 账号凭据（无 git/gh，SSH key 为 Gitee），已向用户请求仓库地址 + 细粒度 PAT，但尚未收到实际值。本文档给出一步上传命令与手工备选。
 
 ## 1. 一次上传所需
 
@@ -40,7 +40,7 @@ $env:GITHUB_TOKEN = "github_pat_..."          # 仅当前 shell 生效；不要�
 
 - **进入仓库（git 跟踪）**：`app/`、`src/`、`scripts/`、`tests/`、`docs/`、`configs/`、`data/processed/benchmark_primary.jsonl`、`benchmark_stats.json`、`composition.*`、`data/labels/`、`data/manifests/`、`data/samples/`、`data/raw/README.md`、`results/`（主/消融/全池/稠密分数/成本/统计/图/表/dashboard）、`reports/`（过程报告/样例/XLSX/6 张截图/README）、`README.md`、`FILE_INDEX.md`、`LICENSE`、`NOTICE_DATA.md`、`requirements.txt`、`pyproject.toml`、`.gitignore`。
 - **不进入仓库（`.gitignore`）**：`.venv/`、`models/`、`data/raw/*`（保留 README）、`data/processed/benchmark_full.jsonl`（约 174MB）、`results/dense/cache/`、`dist/`、`dist_debug/`、`build/`、`logs/`、`.uv-cache/`、`release/*.exe` 与 `release/*.zip`（作为 Release 资产）。
-- **Release 资产**：`release/MIA-lite.exe`（97.3MB）、`release/MIA-lite-1.1.0-win64.zip`（96.7MB）。exe 接近 Git 单文件 100MB 限制，故不入 git 历史。
+- **Release 资产**：`release/MIA-lite.exe`（97.3MB）、`release/MIA-lite-1.1.0-win64.zip`（96.7MB）、`release/MIA-lite-1.1.0-source.zip`（16.2MB，全部 tracked 源文件/报告/结果的压缩包）。exe 接近 Git 单文件 100MB 限制，故不入 git 历史。
 - 原始数据与模型可按 `README.md`/`data/raw/README.md` 的脚本重建；数据许可见 `NOTICE_DATA.md`。
 
 ## 5. 上传后建议

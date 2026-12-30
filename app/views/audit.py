@@ -1,4 +1,4 @@
-"""Audit workbench: query list, candidate table, inspector, live audit."""
+"""Audit view: query list, candidate table, detail pane and live re-computation."""
 from __future__ import annotations
 
 from typing import Any
@@ -9,7 +9,8 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
     QFileDialog,
-    QFrame,
+    QGridLayout,
+    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -18,7 +19,6 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QScrollArea,
-    QSizePolicy,
     QSpinBox,
     QSplitter,
     QTableWidget,
@@ -28,8 +28,8 @@ from PySide6.QtWidgets import (
 )
 
 from .. import backend
-from ..theme import ACCENT, BORDER, DANGER, INK, MUTED, PANEL, SUCCESS, WARN, ACCENT_SOFT
-from ..widgets import KV, Metric, Pill, QueryList, divider, muted, section_label
+from ..theme import ACCENT, DANGER, INK, MUTED, SUCCESS, WARN
+from ..widgets import KV, Metric, QueryList, divider, muted, section_label
 
 REASON_LABEL = {
     "selected": "入选",
@@ -42,7 +42,7 @@ REASON_COLOR = {
     "selected": SUCCESS,
     "relevance_insufficient": MUTED,
     "single_item_over_budget": DANGER,
-    "k_cap": "#175cd3",
+    "k_cap": "#1f5f9e",
     "budget_exceeded": WARN,
 }
 METHODS = [
@@ -73,234 +73,218 @@ class AuditView(QWidget):
     # ------------------------------------------------------------------ UI
     def _build(self) -> None:
         root = QHBoxLayout(self)
-        root.setContentsMargins(14, 12, 14, 12)
+        root.setContentsMargins(8, 8, 8, 8)
         root.setSpacing(0)
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setChildrenCollapsible(False)
         root.addWidget(splitter)
 
         # --- left: query browser
-        left = QFrame()
-        left.setObjectName("Panel")
-        left.setMinimumWidth(276)
-        left.setMaximumWidth(320)
+        left = QGroupBox("查询")
+        left.setMinimumWidth(256)
+        left.setMaximumWidth(310)
         ll = QVBoxLayout(left)
-        ll.setContentsMargins(0, 0, 0, 0)
-        ll.setSpacing(0)
-        lh = QHBoxLayout()
-        lh.setContentsMargins(12, 10, 12, 6)
-        lh.addWidget(section_label("查询"))
-        self.query_count = muted("0", True)
-        lh.addStretch(1)
-        lh.addWidget(self.query_count)
-        ll.addLayout(lh)
-        search_row = QHBoxLayout()
-        search_row.setContentsMargins(10, 0, 10, 6)
+        ll.setContentsMargins(8, 10, 8, 8)
+        ll.setSpacing(5)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("搜索查询（Ctrl+K）")
+        self.search.setPlaceholderText("搜索 query_id、问题或类型")
         self.search.setClearButtonEnabled(True)
-        search_row.addWidget(self.search)
-        ll.addLayout(search_row)
-        ds_row = QHBoxLayout()
-        ds_row.setContentsMargins(10, 0, 10, 8)
+        ll.addWidget(self.search)
         self.dataset = QComboBox()
         for key, label in DATASETS:
             self.dataset.addItem(label, key)
-        ds_row.addWidget(self.dataset)
-        ll.addLayout(ds_row)
+        ll.addWidget(self.dataset)
         self.query_list = QueryList()
         self.query_list.setMinimumHeight(200)
         ll.addWidget(self.query_list, 1)
+        self.query_count = muted("0 题", True)
+        ll.addWidget(self.query_count)
         splitter.addWidget(left)
 
-        # --- center: header + controls + table
+        # --- centre: question, controls, summary, table
         center = QWidget()
         cl = QVBoxLayout(center)
-        cl.setContentsMargins(14, 0, 14, 0)
-        cl.setSpacing(8)
+        cl.setContentsMargins(8, 0, 8, 0)
+        cl.setSpacing(6)
 
-        qh = QVBoxLayout()
-        qh.setSpacing(3)
         self.question = QLabel("选择左侧查询")
         self.question.setObjectName("Question")
         self.question.setWordWrap(True)
         self.question.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        qh.addWidget(self.question)
-        meta = QHBoxLayout()
-        meta.setSpacing(6)
-        self.ds_pill = Pill("—")
-        self.type_label = muted("", True)
-        self.qid_label = muted("", True)
-        self.qid_label.setObjectName("MonoSmall")
-        meta.addWidget(self.ds_pill)
-        meta.addWidget(self.type_label)
-        meta.addSpacing(4)
-        meta.addWidget(self.qid_label)
-        meta.addStretch(1)
-        self.answer_label = muted("", True)
-        self.answer_label.setWordWrap(False)
-        self.answer_label.setMaximumWidth(560)
-        meta.addWidget(self.answer_label)
-        qh.addLayout(meta)
-        cl.addLayout(qh)
+        cl.addWidget(self.question)
 
-        # controls bar
-        bar = QFrame()
-        bar.setObjectName("PanelAlt")
-        bl = QHBoxLayout(bar)
-        bl.setContentsMargins(10, 7, 10, 7)
-        bl.setSpacing(7)
+        meta = QHBoxLayout()
+        meta.setSpacing(14)
+        self.ds_pill = QLabel("数据集：—")
+        self.type_label = QLabel("")
+        self.qid_label = QLabel("")
+        self.qid_label.setObjectName("MonoSmall")
+        for w in (self.ds_pill, self.type_label, self.qid_label):
+            meta.addWidget(w)
+        meta.addStretch(1)
+        cl.addLayout(meta)
+        self.answer_label = QLabel("")
+        self.answer_label.setWordWrap(True)
+        self.answer_label.setObjectName("Muted")
+        cl.addWidget(self.answer_label)
+
+        params = QGroupBox("审计参数")
+        bl = QGridLayout(params)
+        bl.setContentsMargins(8, 10, 8, 8)
+        bl.setHorizontalSpacing(6)
+        bl.setVerticalSpacing(4)
         self.method = QComboBox()
         for code, label in METHODS:
             self.method.addItem(label, code)
-        self.method.setMinimumWidth(126)
-        bl.addWidget(self._ctl_label("方法"))
-        bl.addWidget(self.method)
-        bl.addSpacing(4)
+        self.method.setMinimumWidth(118)
         self.budget = QSpinBox()
         self.budget.setRange(0, 5000)
         self.budget.setSingleStep(20)
         self.budget.setValue(200)
         self.budget.setSuffix(" tok")
-        self.budget.setMinimumWidth(94)
+        self.budget.setMinimumWidth(88)
         self.topk = QSpinBox()
         self.topk.setRange(0, 50)
         self.topk.setValue(10)
-        self.topk.setMinimumWidth(68)
+        self.topk.setMinimumWidth(56)
         self.alpha = QDoubleSpinBox()
         self.alpha.setRange(0.0, 1.0)
         self.alpha.setSingleStep(0.05)
         self.alpha.setDecimals(2)
         self.alpha.setValue(0.8)
-        self.alpha.setMinimumWidth(70)
+        self.alpha.setMinimumWidth(62)
         self.half_life = QDoubleSpinBox()
         self.half_life.setRange(1.0, 3650.0)
         self.half_life.setDecimals(0)
         self.half_life.setSingleStep(1.0)
         self.half_life.setValue(30.0)
         self.half_life.setSuffix(" 天")
-        self.half_life.setMinimumWidth(84)
-        bl.addWidget(self._ctl_label("预算 B"))
-        bl.addWidget(self.budget)
-        bl.addWidget(self._ctl_label("条数 K"))
-        bl.addWidget(self.topk)
-        bl.addWidget(self._ctl_label("α"))
-        bl.addWidget(self.alpha)
-        bl.addWidget(self._ctl_label("半衰期 H"))
-        bl.addWidget(self.half_life)
-        bl.addStretch(1)
-        self.export_md = QPushButton("导出 MD")
-        self.export_html = QPushButton("导出 HTML")
-        bl.addWidget(self.export_md)
-        bl.addWidget(self.export_html)
-        cl.addWidget(bar)
+        self.half_life.setMinimumWidth(78)
+        bl.addWidget(self._ctl_label("方法"), 0, 0)
+        bl.addWidget(self.method, 0, 1)
+        bl.addWidget(self._ctl_label("预算 B"), 0, 2)
+        bl.addWidget(self.budget, 0, 3)
+        bl.addWidget(self._ctl_label("条数 K"), 0, 4)
+        bl.addWidget(self.topk, 0, 5)
+        bl.addWidget(self._ctl_label("α"), 1, 0)
+        bl.addWidget(self.alpha, 1, 1)
+        bl.addWidget(self._ctl_label("半衰期 H"), 1, 2)
+        bl.addWidget(self.half_life, 1, 3)
+        bl.setColumnStretch(6, 1)
+        cl.addWidget(params)
 
-        # summary strip
-        srow = QHBoxLayout()
-        srow.setContentsMargins(0, 2, 0, 0)
-        srow.setSpacing(28)
-        self.m_selected = Metric("入选 / 候选", "—")
-        self.m_tokens = Metric("Token 使用", "—")
+        summary = QGroupBox("筛选结果")
+        sl = QVBoxLayout(summary)
+        sl.setContentsMargins(8, 10, 8, 8)
+        sl.setSpacing(5)
+        srow = QGridLayout()
+        srow.setHorizontalSpacing(18)
+        srow.setVerticalSpacing(3)
+        self.m_selected = Metric("入选/候选", "—")
+        self.m_tokens = Metric("Token", "—")
         self.m_util = Metric("预算利用率", "—")
-        self.m_dp = Metric("DP 评分目标差距", "—")
-        for m in (self.m_selected, self.m_tokens, self.m_util, self.m_dp):
-            srow.addWidget(m)
-        srow.addStretch(1)
-        cl.addLayout(srow)
+        self.m_dp = Metric("DP 差距", "—")
+        srow.addWidget(self.m_selected, 0, 0)
+        srow.addWidget(self.m_util, 0, 1)
+        srow.addWidget(self.m_tokens, 1, 0)
+        srow.addWidget(self.m_dp, 1, 1)
+        srow.setColumnStretch(2, 1)
+        sl.addLayout(srow)
+        self.reason_summary = QLabel("—")
+        self.reason_summary.setObjectName("Muted")
+        self.reason_summary.setWordWrap(True)
+        sl.addWidget(self.reason_summary)
+        cl.addWidget(summary)
 
-        self.progress = QProgressBar()
-        self.progress.setRange(0, 1000)
-        self.progress.setTextVisible(False)
-        self.progress.setFixedHeight(5)
-        cl.addWidget(self.progress)
-
-        chip_row = QHBoxLayout()
-        chip_row.setSpacing(6)
-        self.chips: dict[str, Pill] = {}
-        for code in ["selected", "relevance_insufficient", "single_item_over_budget", "k_cap", "budget_exceeded"]:
-            kind = {"selected": "success", "relevance_insufficient": "neutral", "single_item_over_budget": "danger", "k_cap": "info", "budget_exceeded": "warning"}[code]
-            p = Pill(f"{REASON_LABEL[code]} 0", kind)
-            self.chips[code] = p
-            chip_row.addWidget(p)
-        chip_row.addStretch(1)
-        cl.addLayout(chip_row)
-
-        # candidate table
         self.table = QTableWidget(0, 8)
-        self.table.setHorizontalHeaderLabels(["#", "状态", "记忆 ID", "文本摘要", "综合得分", "K / T", "Token", "淘汰原因"])
+        self.table.setHorizontalHeaderLabels(["序号", "状态", "记忆 ID", "文本摘要", "综合得分", "K / T", "Token", "淘汰原因"])
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.table.setShowGrid(False)
+        self.table.setShowGrid(True)
         self.table.setAlternatingRowColors(True)
         self.table.setWordWrap(False)
         self.table.setSortingEnabled(False)
-        self.table.verticalHeader().setDefaultSectionSize(30)
+        self.table.verticalHeader().setDefaultSectionSize(26)
+        self.table.horizontalHeader().setHighlightSections(False)
         self.table.horizontalHeader().setStretchLastSection(False)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Fixed)
         self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
-        for col, w in [(0, 36), (1, 58), (2, 160), (4, 67), (5, 92), (6, 54), (7, 116)]:
+        for col, w in [(0, 44), (1, 56), (2, 150), (4, 68), (5, 88), (6, 52), (7, 96)]:
             self.table.setColumnWidth(col, w)
         self.table.itemSelectionChanged.connect(self._on_row_selected)
         cl.addWidget(self.table, 1)
+        bottom = QHBoxLayout()
+        bottom.setSpacing(6)
         self.footer = muted("", True)
         self.footer.setObjectName("MonoSmall")
-        cl.addWidget(self.footer)
+        self.footer.setWordWrap(True)
+        bottom.addWidget(self.footer, 1)
+        self.export_md = QPushButton("导出 Markdown")
+        self.export_html = QPushButton("导出 HTML")
+        bottom.addWidget(self.export_md, 0, Qt.AlignmentFlag.AlignTop)
+        bottom.addWidget(self.export_html, 0, Qt.AlignmentFlag.AlignTop)
+        cl.addLayout(bottom)
         splitter.addWidget(center)
 
-        # --- right: inspector
-        right = QFrame()
-        right.setObjectName("Panel")
-        right.setMinimumWidth(330)
-        right.setMaximumWidth(430)
+        # --- right: candidate detail
+        right = QGroupBox("候选详情")
+        right.setMinimumWidth(310)
+        right.setMaximumWidth(400)
         rl = QVBoxLayout(right)
-        rl.setContentsMargins(0, 0, 0, 0)
-        rl.setSpacing(0)
-        rh = QHBoxLayout()
-        rh.setContentsMargins(12, 10, 12, 6)
-        rh.addWidget(section_label("候选详情"))
-        rh.addStretch(1)
-        self.inspector_status = Pill("未选择")
-        rh.addWidget(self.inspector_status)
-        rl.addLayout(rh)
-        rl.addWidget(divider())
+        rl.setContentsMargins(8, 10, 8, 8)
+        rl.setSpacing(5)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.inspector = QWidget()
         il = QVBoxLayout(self.inspector)
-        il.setContentsMargins(12, 10, 12, 14)
-        il.setSpacing(7)
+        il.setContentsMargins(2, 0, 6, 2)
+        il.setSpacing(5)
+        header = QHBoxLayout()
+        self.inspector_status = QLabel("未选择")
+        self.inspector_status.setStyleSheet("font-weight: 600;")
+        header.addWidget(self.inspector_status)
+        header.addStretch(1)
+        self.copy_btn = QPushButton("复制 ID")
+        self.copy_btn.setProperty("flat", True)
+        self.copy_btn.clicked.connect(self._copy_id)
+        header.addWidget(self.copy_btn)
+        il.addLayout(header)
         self.i_id = QLabel("—")
         self.i_id.setObjectName("Mono")
         self.i_id.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         il.addWidget(self.i_id)
-        self.i_text = QLabel("点击候选查看评分依据、Token 成本与淘汰理由。")
+        self.i_text = QLabel("点击候选查看文本、评分依据与淘汰理由。")
         self.i_text.setWordWrap(True)
         self.i_text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.i_text.setStyleSheet("font-size: 12px; color: #344054;")
+        self.i_text.setStyleSheet("font-size: 12px; color: #333333;")
         il.addWidget(self.i_text)
         self.i_reason = QLabel("—")
         self.i_reason.setWordWrap(True)
-        self.i_reason.setStyleSheet(
-            "background: #f8f9fb; border: 1px solid #e1e5ea; border-radius: 4px; padding: 7px 8px; color: #344054; font-size: 12px;"
-        )
+        self.i_reason.setStyleSheet("color: #333333; font-size: 12px; padding: 2px 0;")
         il.addWidget(self.i_reason)
-        il.addWidget(section_label("评分拆解"))
+        il.addWidget(divider())
+        il.addWidget(section_label("评分构成"))
         self.i_score = QLabel("—")
-        self.i_score.setStyleSheet("font-size: 13px; font-weight: 600;")
+        self.i_score.setObjectName("Mono")
         il.addWidget(self.i_score)
-        self.bar_k = QProgressBar()
-        self.bar_t = QProgressBar()
-        for b, label in [(self.bar_k, "K"), (self.bar_t, "T")]:
-            b.setRange(0, 1000)
-            b.setTextVisible(False)
-            b.setFixedHeight(4)
-        il.addWidget(self.bar_k)
-        il.addWidget(self.bar_t)
+        for attr, lab in ((("bar_k"), "K"), (("bar_t"), "T")):
+            row = QHBoxLayout()
+            row.setSpacing(6)
+            tag = QLabel(lab)
+            tag.setFixedWidth(12)
+            row.addWidget(tag)
+            bar = QProgressBar()
+            bar.setRange(0, 1000)
+            bar.setTextVisible(False)
+            bar.setFixedHeight(9)
+            row.addWidget(bar, 1)
+            setattr(self, attr, bar)
+            il.addLayout(row)
         self.i_kv = {}
         for key in ["排名", "综合得分", "Token 数", "累计 Token", "关键词匹配", "时间年龄", "创建时间", "银标准标签", "来源 ID", "数据警告"]:
             kv = KV(key, "—", mono=key in {"Token 数", "累计 Token", "银标准标签", "来源 ID"})
@@ -313,21 +297,13 @@ class AuditView(QWidget):
         self.i_dp.setObjectName("Subtle")
         il.addWidget(self.i_dp)
         il.addStretch(1)
-        btn_row = QHBoxLayout()
-        btn_row.setSpacing(6)
-        self.copy_btn = QPushButton("复制 ID")
-        self.copy_btn.setProperty("flat", True)
-        self.copy_btn.clicked.connect(self._copy_id)
-        btn_row.addWidget(self.copy_btn)
-        btn_row.addStretch(1)
-        il.addLayout(btn_row)
         scroll.setWidget(self.inspector)
         rl.addWidget(scroll, 1)
         splitter.addWidget(right)
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
         splitter.setStretchFactor(2, 0)
-        splitter.setSizes([300, 720, 370])
+        splitter.setSizes([280, 720, 350])
 
         # signals
         self.search.textChanged.connect(self._filter)
@@ -343,7 +319,6 @@ class AuditView(QWidget):
     def _ctl_label(text: str) -> QLabel:
         lab = QLabel(text)
         lab.setObjectName("Muted")
-        lab.setStyleSheet("font-size: 11px;")
         return lab
 
     def _populate_queries(self) -> None:
@@ -351,7 +326,7 @@ class AuditView(QWidget):
         if self.query_list.count():
             self.query_list.setCurrentRow(0)
             self.load_query(self.query_list.current_query() or {})
-        self.query_count.setText(f"{len(self._queries)} 题")
+        self.query_count.setText(f"共 {len(self._queries)} 题")
 
     # -------------------------------------------------------------- actions
     def _filter(self) -> None:
@@ -416,26 +391,27 @@ class AuditView(QWidget):
         self.question.setText(question)
         ds = q.get("dataset") or payload.get("dialog", {}).get("dataset") or "custom"
         ds_label = {"locomo": "LoCoMo", "longmemeval": "LongMemEval-S", "perltqa": "PerLTQA v2"}.get(ds, "自定义输入")
-        self.ds_pill.setText(ds_label)
-        self.ds_pill.set_kind("info" if ds not in {"locomo", "longmemeval", "perltqa"} else "neutral")
-        self.type_label.setText(str(q.get("question_type") or payload.get("dialog", {}).get("question_type") or ""))
-        self.qid_label.setText(str(q.get("query_id") or payload.get("dialog", {}).get("query_id") or "custom"))
+        self.ds_pill.setText(f"数据集：{ds_label}")
+        qtype = str(q.get("question_type") or payload.get("dialog", {}).get("question_type") or "")
+        self.type_label.setText(f"类型：{qtype}" if qtype else "")
+        self.qid_label.setText(f"查询 ID：{q.get('query_id') or payload.get('dialog', {}).get('query_id') or 'custom'}")
         ans = q.get("answer")
         if ans:
-            self.answer_label.setText("银标准答案：" + str(ans)[:90])
+            self.answer_label.setText("答案（银标准）：" + str(ans)[:80])
             self.answer_label.setToolTip(str(ans))
         else:
             self.answer_label.setText("")
         # summary
         self.m_selected.set_value(f"{ov.get('n_selected', 0)} / {ov.get('n_candidates', 0)}", f"K = {ov.get('top_k', 0)}")
         self.m_tokens.set_value(f"{ov.get('tokens_used', 0)} / {ov.get('budget', 0)}", f"剩余 {ov.get('tokens_remaining', 0)}")
-        self.m_util.set_value(f"{(ov.get('budget_utilization', 0) or 0) * 100:.1f}%", "预算利用率")
+        self.m_util.set_value(f"{(ov.get('budget_utilization', 0) or 0) * 100:.1f}%", "")
         gap = ov.get("dp_same_constraints_gap_rel")
         self.m_dp.set_value("—" if gap is None else f"{gap * 100:.2f}%", "同约束（B+K）")
-        self.progress.setValue(int(min(1000, round((ov.get("budget_utilization", 0) or 0) * 1000))))
-        for code, pill in self.chips.items():
-            n = ov.get("reason_counts", {}).get(code, 0)
-            pill.setText(f"{REASON_LABEL[code]} {n}")
+        counts = ov.get("reason_counts", {})
+        self.reason_summary.setText(
+            "原因计数："
+            + "；".join(f"{REASON_LABEL[c]} {counts.get(c, 0)}" for c in ["selected", "relevance_insufficient", "single_item_over_budget", "k_cap", "budget_exceeded"])
+        )
         # table
         cands = payload.get("candidates", [])
         self.table.setRowCount(len(cands))
@@ -443,12 +419,12 @@ class AuditView(QWidget):
             self._fill_row(r, c)
         self.table.resizeRowsToContents()
         self.footer.setText(
-            f"审计 {payload.get('audit_id', '—')}  ·  运行 {payload.get('runtime_ms', 0):.1f} ms  ·  "
-            f"tokenizer {payload.get('tokenizer', {}).get('mode', '—')}/{payload.get('tokenizer', {}).get('encoding', '—')}  ·  "
+            f"审计编号 {payload.get('audit_id', '—')} ｜ 运行时间 {payload.get('runtime_ms', 0):.1f} ms ｜ "
+            f"分词 {payload.get('tokenizer', {}).get('mode', '—')}/{payload.get('tokenizer', {}).get('encoding', '—')} ｜ "
             f"排序 {payload.get('method_label', payload.get('method', '—'))}"
         )
         self.status_message.emit(
-            f"{payload.get('audit_id', '')} · {ov.get('n_selected', 0)}/{ov.get('n_candidates', 0)} 入选 · "
+            f"{payload.get('audit_id', '')}：{ov.get('n_selected', 0)}/{ov.get('n_candidates', 0)} 入选，"
             f"{ov.get('tokens_used', 0)}/{ov.get('budget', 0)} token"
         )
 
@@ -458,7 +434,7 @@ class AuditView(QWidget):
         comp = c.get("components", {}) or {}
         vals = [
             str(c.get("rank", row + 1)),
-            "● 入选" if selected else "○ 未入选",
+            "入选" if selected else "未入选",
             str(c.get("memory_id", "")),
             " ".join(str(c.get("text", "")).split()),
             f"{float(c.get('score', 0)):.4f}",
@@ -500,7 +476,8 @@ class AuditView(QWidget):
         self.i_id.setText(str(c.get("memory_id", "")))
         self.i_text.setText(str(c.get("text", "")))
         self.inspector_status.setText("入选" if selected else REASON_LABEL.get(reason, reason))
-        self.inspector_status.set_kind("success" if selected else {"budget_exceeded": "warning", "single_item_over_budget": "danger", "k_cap": "info", "relevance_insufficient": "neutral"}.get(reason, "neutral"))
+        color = SUCCESS if selected else REASON_COLOR.get(reason, MUTED)
+        self.inspector_status.setStyleSheet(f"font-weight: 600; color: {color};")
         detail = c.get("reason_detail", "")
         if selected:
             detail = f"入选：{detail}" if detail else "入选"
@@ -509,7 +486,7 @@ class AuditView(QWidget):
         self.i_reason.setText(detail)
         k = float(comp.get("keyword", 0) or 0)
         t = float(comp.get("time", 0) or 0)
-        self.i_score.setText(f"S = {float(c.get('score', 0)):.4f}      K = {k:.4f}      T = {t:.4f}")
+        self.i_score.setText(f"S = {float(c.get('score', 0)):.4f}    K = {k:.4f}    T = {t:.4f}")
         self.bar_k.setValue(int(k * 1000))
         self.bar_t.setValue(int(t * 1000))
         self.i_kv["排名"].set_value(str(c.get("rank", "—")))
@@ -529,8 +506,8 @@ class AuditView(QWidget):
         if dp and dp.get("same_constraints"):
             s = dp["same_constraints"]
             self.i_dp.setText(
-                f"贪心 {s.get('greedy_score', 0):.4f}  ·  DP {s.get('dp_score', 0):.4f}  ·  "
-                f"差距 {s.get('gap_rel', 0) * 100:.2f}%  ·  Jaccard {s.get('jaccard', 0):.2f}\n"
+                f"贪心 {s.get('greedy_score', 0):.4f}；DP {s.get('dp_score', 0):.4f}；"
+                f"差距 {s.get('gap_rel', 0) * 100:.2f}%；Jaccard {s.get('jaccard', 0):.2f}。\n"
                 "DP 只优化当前评分，不代表真实相关性最优。"
             )
         else:

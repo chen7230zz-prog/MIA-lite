@@ -3,7 +3,7 @@
   "meta": {
     "title": "MIA-lite",
     "subtitle": "面向对话记忆筛选过程的轻量级可观测工具",
-    "generated_at": "2026-12-29T14:53:45+00:00",
+    "generated_at": "2026-12-30T02:42:41+00:00",
     "version": "1.0.0",
     "n_queries": 200,
     "n_pairs": 4000,
@@ -8535,27 +8535,27 @@
   "documents": [
     {
       "id": "delivery_notes",
-      "label": "交付说明（先看这个）",
-      "path": "/reports/交付说明.md",
+      "label": "文档索引",
+      "path": "/reports/文档索引.md",
       "kind": "md",
       "exists": true,
-      "size": 6080
+      "size": 1395
     },
     {
       "id": "process_report_pdf",
-      "label": "研究对照与过程报告（PDF）",
+      "label": "研究报告（PDF）",
       "path": "/reports/过程报告.pdf",
       "kind": "pdf",
       "exists": true,
-      "size": 2942315
+      "size": 2924765
     },
     {
       "id": "process_report_docx",
-      "label": "研究对照与过程报告（DOCX）",
+      "label": "研究报告（DOCX）",
       "path": "/reports/过程报告.docx",
       "kind": "docx",
       "exists": true,
-      "size": 1815281
+      "size": 1814903
     },
     {
       "id": "audit_sample_html",
@@ -8579,15 +8579,15 @@
       "path": "/reports/实验数据汇总.xlsx",
       "kind": "xlsx",
       "exists": true,
-      "size": 1926330
+      "size": 1926332
     },
     {
       "id": "project_checklist",
-      "label": "项目清单与验收台账",
+      "label": "研究任务与完成情况",
       "path": "/reports/项目清单.md",
       "kind": "md",
       "exists": true,
-      "size": 10531
+      "size": 6058
     },
     {
       "id": "annotation_manual",
@@ -8595,15 +8595,15 @@
       "path": "/reports/标注手册.md",
       "kind": "md",
       "exists": true,
-      "size": 29032
+      "size": 29259
     },
     {
       "id": "quality_checklist",
-      "label": "质量、复现与 SCI 二区对标清单",
+      "label": "质量与复现检查",
       "path": "/reports/质量与复现清单.md",
       "kind": "md",
       "exists": true,
-      "size": 11242
+      "size": 9439
     },
     {
       "id": "readme",
@@ -8611,7 +8611,7 @@
       "path": "/README.md",
       "kind": "md",
       "exists": true,
-      "size": 10388
+      "size": 7531
     },
     {
       "id": "usability_protocol",
@@ -8619,7 +8619,7 @@
       "path": "/docs/05_可用性研究方案.md",
       "kind": "md",
       "exists": true,
-      "size": 8662
+      "size": 8116
     },
     {
       "id": "experiment_protocol",
@@ -8627,7 +8627,7 @@
       "path": "/docs/04_实验方案.md",
       "kind": "md",
       "exists": true,
-      "size": 11104
+      "size": 11083
     },
     {
       "id": "system_design",
@@ -8635,7 +8635,7 @@
       "path": "/docs/02_系统设计与契约.md",
       "kind": "md",
       "exists": true,
-      "size": 15857
+      "size": 15792
     },
     {
       "id": "cost_notes",
@@ -8651,15 +8651,15 @@
       "path": "/docs/08_过程日志.md",
       "kind": "md",
       "exists": true,
-      "size": 7275
+      "size": 4790
     },
     {
       "id": "desktop_design",
-      "label": "桌面应用设计说明",
+      "label": "桌面程序界面说明",
       "path": "/docs/10_桌面应用设计.md",
       "kind": "md",
       "exists": true,
-      "size": 11357
+      "size": 2434
     },
     {
       "id": "data_ethics",
@@ -8667,7 +8667,7 @@
       "path": "/docs/07_数据许可与伦理.md",
       "kind": "md",
       "exists": true,
-      "size": 18377
+      "size": 18442
     },
     {
       "id": "annotation_queue",

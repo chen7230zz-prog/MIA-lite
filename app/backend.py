@@ -57,7 +57,7 @@ def documents() -> list[dict[str, Any]]:
 
 
 def readme() -> str:
-    for p in (ROOT / "README.md", ROOT / "reports" / "交付说明.md"):
+    for p in (ROOT / "README.md", ROOT / "reports" / "文档索引.md"):
         if p.exists():
             return p.read_text(encoding="utf-8")
     return "README.md 未找到。"

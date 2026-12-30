@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
     QComboBox,
-    QFrame,
+    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
 from .. import backend
 from ..charts import HeatmapChart, ScatterChart
 from ..theme import MUTED, METHOD_COLORS, SUCCESS, WARN
-from ..widgets import KV, Pill, divider, muted, section_label
+from ..widgets import KV, divider, muted, section_label
 
 METRICS = [
     ("ndcg", "nDCG@10"),
@@ -43,10 +43,10 @@ class AblationView(QWidget):
 
     def _build(self) -> None:
         root = QVBoxLayout(self)
-        root.setContentsMargins(16, 14, 16, 12)
-        root.setSpacing(10)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
         self.tabs = QTabWidget()
-        self.tabs.setDocumentMode(True)
+        self.tabs.setDocumentMode(False)
         self.tabs.addTab(self._build_ablation_tab(), "参数消融")
         self.tabs.addTab(self._build_cost_tab(), "成本与 Token")
         root.addWidget(self.tabs)
@@ -58,10 +58,11 @@ class AblationView(QWidget):
         t.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         t.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         t.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
-        t.setShowGrid(False)
+        t.setShowGrid(True)
         t.setAlternatingRowColors(True)
         t.setWordWrap(False)
-        t.verticalHeader().setDefaultSectionSize(28)
+        t.verticalHeader().setDefaultSectionSize(26)
+        t.horizontalHeader().setHighlightSections(False)
         t.horizontalHeader().setStretchLastSection(stretch_last)
         return t
 
@@ -71,7 +72,7 @@ class AblationView(QWidget):
         v.setContentsMargins(0, 8, 0, 0)
         v.setSpacing(8)
         head = QHBoxLayout()
-        head.addWidget(section_label("α × H 消融 · B=200 · K=10 · 全部 200 题"))
+        head.addWidget(section_label("α × H 消融（B=200，K=10，全部 200 题）"))
         head.addStretch(1)
         head.addWidget(muted("指标", True))
         self.metric = QComboBox()
@@ -90,7 +91,7 @@ class AblationView(QWidget):
         sl.setContentsMargins(12, 0, 0, 0)
         sl.setSpacing(7)
         self.best = QLabel("—")
-        self.best.setStyleSheet("font-size: 15px; font-weight: 700;")
+        self.best.setStyleSheet("font-weight: 600;")
         sl.addWidget(section_label("网格最佳（B=200）"))
         sl.addWidget(self.best)
         self.diag = QLabel("—")
@@ -119,22 +120,20 @@ class AblationView(QWidget):
         v.setContentsMargins(0, 8, 0, 0)
         v.setSpacing(8)
         head = QHBoxLayout()
-        head.addWidget(section_label("成本—精度边界 · CPU-only · 缓存语料在线"))
+        head.addWidget(section_label("运行成本与排序质量（CPU；缓存语料在线）"))
         head.addStretch(1)
-        self.env_pill = Pill("CPU-only", "neutral")
-        head.addWidget(self.env_pill)
+        self.env_label = muted("运行环境：CPU-only")
+        head.addWidget(self.env_label)
         v.addLayout(head)
         split = QSplitter(Qt.Orientation.Horizontal)
         split.setChildrenCollapsible(False)
         self.scatter = ScatterChart()
         self.scatter.setMinimumHeight(250)
         split.addWidget(self.scatter)
-        side = QFrame()
-        side.setObjectName("PanelAlt")
+        side = QGroupBox("环境与统计口径")
         sl = QVBoxLayout(side)
-        sl.setContentsMargins(12, 10, 12, 10)
+        sl.setContentsMargins(8, 10, 8, 8)
         sl.setSpacing(5)
-        sl.addWidget(section_label("环境与口径"))
         self.kv_cpu = KV("CPU", "—")
         self.kv_ram = KV("内存", "—")
         self.kv_torch = KV("运行时", "—")
@@ -222,8 +221,7 @@ class AblationView(QWidget):
         self.kv_torch.set_value(f"Python {env.get('python', '—')} / torch {env.get('torch', '—')}")
         cuda = env.get("cuda_available", False)
         self.kv_cuda.set_value("不可用（CPU-only；未测显存）" if not cuda else "可用")
-        self.env_pill.setText("CPU-only" if not cuda else "CUDA")
-        self.env_pill.set_kind("neutral" if not cuda else "info")
+        self.env_label.setText("运行环境：" + ("CPU-only" if not cuda else "CUDA"))
         dense = cost.get("dense", {}) or {}
         models = dense.get("models", {}) or {}
         parts = []

@@ -122,7 +122,7 @@ def test_data_and_reports(window, qapp):
     qapp.processEvents()
     rep = window._views["reports"]
     assert rep.doc_table.rowCount() >= 15
-    assert all(rep.doc_table.item(r, 3).text() == "可用" for r in range(rep.doc_table.rowCount()))
+    assert all(rep.doc_table.item(r, 3).text() == "存在" for r in range(rep.doc_table.rowCount()))
 
 
 def test_open_query_from_data(window, qapp):

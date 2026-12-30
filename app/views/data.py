@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import (
     QComboBox,
-    QFrame,
+    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -20,8 +20,8 @@ from PySide6.QtWidgets import (
 )
 
 from .. import backend
-from ..theme import ACCENT, BORDER, INK, MUTED, SUCCESS, WARN, PANEL, METHOD_COLORS
-from ..widgets import Metric, Pill, divider, muted, section_label
+from ..theme import MUTED
+from ..widgets import Metric, muted, section_label
 
 DS_LABEL = {"locomo": "LoCoMo", "longmemeval": "LongMemEval-S", "perltqa": "PerLTQA v2"}
 
@@ -64,11 +64,13 @@ class DataView(QWidget):
 
     def _build(self) -> None:
         root = QVBoxLayout(self)
-        root.setContentsMargins(16, 14, 16, 12)
-        root.setSpacing(10)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
 
-        top = QHBoxLayout()
-        top.setSpacing(28)
+        top_box = QGroupBox("数据概览")
+        top = QHBoxLayout(top_box)
+        top.setContentsMargins(8, 10, 8, 8)
+        top.setSpacing(18)
         self.k_q = Metric("查询", "—")
         self.k_pairs = Metric("主集候选—查询对", "—")
         self.k_ds = Metric("数据集", "—")
@@ -77,20 +79,16 @@ class DataView(QWidget):
         for m in (self.k_q, self.k_pairs, self.k_ds, self.k_full, self.k_labels):
             top.addWidget(m)
         top.addStretch(1)
-        root.addLayout(top)
-        root.addWidget(divider())
+        root.addWidget(top_box)
 
         # notice strip
-        notice = QFrame()
-        notice.setObjectName("PanelAlt")
+        notice = QGroupBox("标注说明")
         nl = QHBoxLayout(notice)
-        nl.setContentsMargins(10, 8, 10, 8)
+        nl.setContentsMargins(8, 10, 8, 8)
         nl.setSpacing(8)
-        tag = Pill("银标准标签", "warning")
-        nl.addWidget(tag)
-        text = QLabel("主实验使用 evidence_grounded_silver_v1 证据标签；真实人工双标、仲裁与加权 κ 尚未实施，报告不声称人工一致性。")
+        text = QLabel("主实验使用 evidence_grounded_silver_v1 证据标签；人工双标、仲裁与加权 κ 尚未实施，报告不报告人工一致性。")
         text.setWordWrap(True)
-        text.setStyleSheet("color: #475467; font-size: 12px;")
+        text.setStyleSheet("color: #333333; font-size: 12px;")
         nl.addWidget(text, 1)
         btn = QPushButton("打开标注手册")
         btn.clicked.connect(lambda: self.open_document_requested.emit("docs/03_标注手册.md"))
@@ -107,17 +105,18 @@ class DataView(QWidget):
         self.ds_table.setHorizontalHeaderLabels(["数据集", "题数", "主集候选对", "候选池 min/mean/max", "标签 0/1/2", "全池候选对"])
         self.ds_table.verticalHeader().setVisible(False)
         self.ds_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.ds_table.setShowGrid(False)
+        self.ds_table.setShowGrid(True)
         self.ds_table.setAlternatingRowColors(True)
         self.ds_table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
-        self.ds_table.verticalHeader().setDefaultSectionSize(30)
+        self.ds_table.verticalHeader().setDefaultSectionSize(26)
+        self.ds_table.horizontalHeader().setHighlightSections(False)
         self.ds_table.horizontalHeader().setStretchLastSection(True)
         left.addWidget(self.ds_table)
         mid.addLayout(left, 3)
 
         right = QVBoxLayout()
         right.setSpacing(5)
-        right.addWidget(section_label("标签分布 · 主集 4,000 对"))
+        right.addWidget(section_label("标签分布（主集 4,000 对）"))
         self.bar_all = LabelBar()
         right.addWidget(self.bar_all)
         self.label_text = QLabel("—")
@@ -172,10 +171,11 @@ class DataView(QWidget):
         self.query_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.query_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.query_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
-        self.query_table.setShowGrid(False)
+        self.query_table.setShowGrid(True)
         self.query_table.setAlternatingRowColors(True)
         self.query_table.setWordWrap(False)
-        self.query_table.verticalHeader().setDefaultSectionSize(28)
+        self.query_table.verticalHeader().setDefaultSectionSize(26)
+        self.query_table.horizontalHeader().setHighlightSections(False)
         hh = self.query_table.horizontalHeader()
         hh.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
         hh.setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)

@@ -55,7 +55,7 @@ def main() -> int:
         ("README.md", "."),
         ("FILE_INDEX.md", "."),
         ("reports/过程报告.pdf", "reports"),
-        ("reports/交付说明.md", "reports"),
+        ("reports/文档索引.md", "reports"),
         ("reports/项目清单.md", "reports"),
         ("reports/标注手册.md", "reports"),
         ("reports/质量与复现清单.md", "reports"),
@@ -120,10 +120,10 @@ def main() -> int:
             for name in ["README.md", "FILE_INDEX.md"]:
                 if (ROOT / name).exists():
                     z.write(ROOT / name, name)
-            for name in ["交付说明.md", "项目清单.md", "质量与复现清单.md"]:
+            for name in ["文档索引.md", "项目清单.md", "质量与复现清单.md"]:
                 if (ROOT / "reports" / name).exists():
                     z.write(ROOT / "reports" / name, f"docs/{name}")
-            z.writestr("快速开始.txt", "MIA-lite 桌面版（Windows x64）\n\n1. 双击 MIA-lite.exe；无需 Python，无需启动 HTTP 服务。\n2. 左侧切换：审计工作台 / 方法对照 / 消融与成本 / 数据与标注 / 报告与交付。\n3. 审计工作台可切换查询、方法、B/K/α/H；点击候选行查看评分与淘汰原因。\n4. 文件 → 打开自定义 JSON：选择 dialog.json 与 memory.json 运行离线审计。\n5. 首次启动如被 SmartScreen 提示，请核对来源后选择“更多信息 → 仍要运行”。\n\n数据：200 题 / 4,000 候选对；7 种方法；CPU-only 成本测评；标签为银标准标签。\n")
+            z.writestr("快速开始.txt", "MIA-lite（Windows x64）\n\n1. 双击 MIA-lite.exe；无需 Python，不启动网络服务。\n2. 窗口顶部为菜单栏、工具栏与五个页签：审计、方法比较、参数与成本、数据与标注、文档与结果。\n3. 审计页可切换查询、方法、B、K、α、H；点击候选行查看评分构成与淘汰原因。\n4. 文件 → 打开审计输入：选择 dialog.json 与 memory.json 运行离线审计。\n5. 首次启动如被 SmartScreen 提示，请核对来源后选择“更多信息 → 仍要运行”。\n\n数据：200 题，4,000 候选对；7 种方法；CPU 成本测量；主实验标签为银标准标签。\n")
         print(f"zip: {zpath} ({zpath.stat().st_size / 1e6:.1f} MB)")
     return 0
 

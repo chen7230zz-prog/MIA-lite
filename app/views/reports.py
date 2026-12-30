@@ -8,6 +8,7 @@ from PySide6.QtGui import QColor, QDesktopServices, QFont
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
+    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -22,8 +23,8 @@ from PySide6.QtWidgets import (
 )
 
 from .. import backend
-from ..theme import MUTED, SUCCESS, WARN, ACCENT
-from ..widgets import Metric, Pill, divider, muted, section_label
+from ..theme import MUTED, SUCCESS, WARN
+from ..widgets import Metric, muted, section_label
 
 KIND_LABEL = {
     "pdf": "PDF", "docx": "Word", "xlsx": "Excel", "html": "HTML", "md": "Markdown",
@@ -42,31 +43,32 @@ class ReportsView(QWidget):
 
     def _build(self) -> None:
         root = QVBoxLayout(self)
-        root.setContentsMargins(16, 14, 16, 12)
-        root.setSpacing(10)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
 
-        top = QHBoxLayout()
-        top.setSpacing(28)
+        top_box = QGroupBox("复现状态")
+        top = QHBoxLayout(top_box)
+        top.setContentsMargins(8, 10, 8, 8)
+        top.setSpacing(18)
         self.k_tests = Metric("测试", "—")
         self.k_cov = Metric("代码覆盖率", "—")
-        self.k_docs = Metric("交付文档", "—")
+        self.k_docs = Metric("报告与文档", "—")
         self.k_snapshot = Metric("数据快照", "—")
         for m in (self.k_tests, self.k_cov, self.k_docs, self.k_snapshot):
             top.addWidget(m)
         top.addStretch(1)
-        root.addLayout(top)
-        root.addWidget(divider())
+        root.addWidget(top_box)
 
         # action row
         ar = QHBoxLayout()
         ar.setSpacing(7)
-        ar.addWidget(section_label("交付物"))
+        ar.addWidget(section_label("文档与结果"))
         ar.addStretch(1)
         b1 = QPushButton("打开项目目录")
         b1.clicked.connect(lambda: self._open_path(backend.ROOT))
         b2 = QPushButton("打开 README")
         b2.clicked.connect(lambda: self._open_path(backend.ROOT / "README.md"))
-        b3 = QPushButton("打开 FILE_INDEX")
+        b3 = QPushButton("打开文件说明")
         b3.clicked.connect(lambda: self._open_path(backend.ROOT / "FILE_INDEX.md"))
         for b in (b1, b2, b3):
             ar.addWidget(b)
@@ -96,10 +98,11 @@ class ReportsView(QWidget):
         self.doc_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.doc_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.doc_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
-        self.doc_table.setShowGrid(False)
+        self.doc_table.setShowGrid(True)
         self.doc_table.setAlternatingRowColors(True)
         self.doc_table.setWordWrap(False)
-        self.doc_table.verticalHeader().setDefaultSectionSize(31)
+        self.doc_table.verticalHeader().setDefaultSectionSize(26)
+        self.doc_table.horizontalHeader().setHighlightSections(False)
         hh = self.doc_table.horizontalHeader()
         hh.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
         hh.setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
@@ -125,9 +128,9 @@ class ReportsView(QWidget):
         rl = QVBoxLayout(right)
         rl.setContentsMargins(0, 0, 0, 0)
         rl.setSpacing(6)
-        rl.addWidget(section_label("文件地图与交付说明"))
+        rl.addWidget(section_label("说明文件"))
         tabs = QTabWidget()
-        tabs.setDocumentMode(True)
+        tabs.setDocumentMode(False)
         tabs.addTab(self._make_map_tab("FILE_INDEX.md", backend.file_index()), "文件地图")
         tabs.addTab(self._make_map_tab("README.md", backend.readme()), "README")
         rl.addWidget(tabs, 2)
@@ -143,8 +146,8 @@ class ReportsView(QWidget):
         b.setOpenLinks(False)
         b.setMarkdown(text)
         b.setStyleSheet(
-            "QTextBrowser { background: #ffffff; border: 1px solid #dfe4ea; border-radius: 4px; "
-            "padding: 8px 10px; font-size: 12px; color: #344054; }"
+            "QTextBrowser { background: #ffffff; border: 1px solid #a8a8a8; "
+            "padding: 6px 8px; font-size: 12px; color: #222222; }"
         )
         return b
 
@@ -173,7 +176,7 @@ class ReportsView(QWidget):
         self.doc_table.setRowCount(len(rows))
         for r, d in enumerate(rows):
             p = Path(d.get("local_path", ""))
-            vals = [KIND_LABEL.get(d.get("kind", ""), d.get("kind", "").upper()), d.get("label", ""), d.get("path", "") if not d.get("exists") else str(p), "可用" if d.get("exists") else "缺失"]
+            vals = [KIND_LABEL.get(d.get("kind", ""), d.get("kind", "").upper()), d.get("label", ""), d.get("path", "") if not d.get("exists") else str(p), "存在" if d.get("exists") else "缺失"]
             for c, val in enumerate(vals):
                 it = QTableWidgetItem(val)
                 if c == 0:

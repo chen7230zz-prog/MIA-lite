@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QWidget
 
 from .theme import ACCENT, BORDER, INK, MUTED, PANEL, SUBTLE, FONT_CN, FONT_MONO
 
-GRID = "#edf0f4"
+GRID = "#d9d9d9"
 
 
 def _font(size: int = 9, bold: bool = False, mono: bool = False) -> QFont:
@@ -48,6 +48,9 @@ class LineChart(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         p.fillRect(self.rect(), QColor(PANEL))
+        p.setPen(QPen(QColor("#a8a8a8"), 1))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRect(self.rect().adjusted(0, 0, -1, -1))
         r = self._plot_rect()
         if self._title:
             p.setPen(QColor(INK))
@@ -113,7 +116,7 @@ class LineChart(QWidget):
         for s in self._series:
             color = QColor(s.get("color", ACCENT))
             vals = s.get("values", [])
-            pen = QPen(color, 2.0)
+            pen = QPen(color, 1.6)
             pen.setCapStyle(Qt.PenCapStyle.RoundCap)
             pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
             p.setPen(pen)
@@ -128,8 +131,8 @@ class LineChart(QWidget):
                     p.drawLine(last, pt)
                 last = pt
                 p.setBrush(QBrush(QColor(PANEL)))
-                p.setPen(QPen(color, 2.0))
-                p.drawEllipse(pt, 3.2, 3.2)
+                p.setPen(QPen(color, 1.6))
+                p.drawEllipse(pt, 2.8, 2.8)
                 self._points.append((pt, str(s.get("label", "")), f"{v['mean']:.3f}", str(self._x[i])))
         # legend
         p.setFont(_font(8))
@@ -183,6 +186,9 @@ class HeatmapChart(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         p.fillRect(self.rect(), QColor(PANEL))
+        p.setPen(QPen(QColor("#a8a8a8"), 1))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRect(self.rect().adjusted(0, 0, -1, -1))
         if not self._values:
             p.setPen(QColor(MUTED))
             p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "暂无数据")
@@ -254,6 +260,9 @@ class ScatterChart(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         p.fillRect(self.rect(), QColor(PANEL))
+        p.setPen(QPen(QColor("#a8a8a8"), 1))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRect(self.rect().adjusted(0, 0, -1, -1))
         if not self._points:
             p.setPen(QColor(MUTED))
             p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "暂无数据")

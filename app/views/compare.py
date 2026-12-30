@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
     QComboBox,
-    QFrame,
+    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -20,8 +20,8 @@ from PySide6.QtWidgets import (
 
 from .. import backend
 from ..charts import LineChart
-from ..theme import ACCENT_SOFT, MUTED, METHOD_COLORS, SUCCESS
-from ..widgets import Metric, Pill, divider, muted, section_label
+from ..theme import MUTED, METHOD_COLORS, SUCCESS
+from ..widgets import Metric, muted, section_label
 
 METRICS = [
     ("ndcg", "nDCG@10"),
@@ -42,12 +42,14 @@ class CompareView(QWidget):
 
     def _build(self) -> None:
         root = QVBoxLayout(self)
-        root.setContentsMargins(16, 14, 16, 12)
-        root.setSpacing(10)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
 
-        # KPI strip
-        top = QHBoxLayout()
-        top.setSpacing(28)
+        # summary row
+        top_box = QGroupBox("主要结果")
+        top = QHBoxLayout(top_box)
+        top.setContentsMargins(8, 10, 8, 8)
+        top.setSpacing(18)
         self.k_best = Metric("最佳 nDCG@10", "—")
         self.k_mia = Metric("MIA-lite nDCG@10", "—")
         self.k_recall = Metric("MIA-lite Recall@10", "—")
@@ -56,8 +58,7 @@ class CompareView(QWidget):
         for m in (self.k_best, self.k_mia, self.k_recall, self.k_p, self.k_effect):
             top.addWidget(m)
         top.addStretch(1)
-        root.addLayout(top)
-        root.addWidget(divider())
+        root.addWidget(top_box)
 
         # main split: leaderboard table + chart
         mid = QHBoxLayout()
@@ -65,7 +66,7 @@ class CompareView(QWidget):
         left = QVBoxLayout()
         left.setSpacing(6)
         lh = QHBoxLayout()
-        lh.addWidget(section_label("主检验 · B=200 · K=10 · 5 折交叉验证"))
+        lh.addWidget(section_label("主检验（B=200，K=10，5 折交叉验证）"))
         lh.addStretch(1)
         self.note = muted("均值 ± SD；n=200；排序按 nDCG@10", True)
         lh.addWidget(self.note)
@@ -76,10 +77,11 @@ class CompareView(QWidget):
         self.leader.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.leader.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.leader.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
-        self.leader.setShowGrid(False)
+        self.leader.setShowGrid(True)
         self.leader.setAlternatingRowColors(True)
         self.leader.setWordWrap(False)
-        self.leader.verticalHeader().setDefaultSectionSize(31)
+        self.leader.verticalHeader().setDefaultSectionSize(26)
+        self.leader.horizontalHeader().setHighlightSections(False)
         hh = self.leader.horizontalHeader()
         for col, w in [(0, 40), (1, 100), (2, 112), (3, 100), (4, 110), (5, 58), (6, 58), (7, 58)]:
             self.leader.setColumnWidth(col, w)
@@ -108,7 +110,7 @@ class CompareView(QWidget):
 
         # bottom tabs
         self.tabs = QTabWidget()
-        self.tabs.setDocumentMode(True)
+        self.tabs.setDocumentMode(False)
         self.tabs.addTab(self._build_dataset_tab(), "分数据集")
         self.tabs.addTab(self._build_stats_tab(), "配对检验（ Holm 校正）")
         self.tabs.addTab(self._build_budget_tab(), "预算明细")
@@ -125,10 +127,11 @@ class CompareView(QWidget):
         t.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         t.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         t.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
-        t.setShowGrid(False)
+        t.setShowGrid(True)
         t.setAlternatingRowColors(True)
         t.setWordWrap(False)
-        t.verticalHeader().setDefaultSectionSize(29)
+        t.verticalHeader().setDefaultSectionSize(26)
+        t.horizontalHeader().setHighlightSections(False)
         t.horizontalHeader().setStretchLastSection(True)
         return t
 
@@ -188,8 +191,6 @@ class CompareView(QWidget):
                     self._f(row.get("utilization")), self._f(row.get("e_rel")), self._f(row.get("i_irr"))]
             for c, val in enumerate(vals):
                 it = QTableWidgetItem(val)
-                if c == 2:
-                    it.setForeground(QColor(SUCCESS if row.get("method") == "dense_bge_m3" else "#1b1f24"))
                 if c in (0, 2, 3, 4, 5, 6, 7):
                     it.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 if row.get("method") == "mia_lite":

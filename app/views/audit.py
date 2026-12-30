@@ -37,6 +37,7 @@ REASON_LABEL = {
     "single_item_over_budget": "单条超预算",
     "k_cap": "条数上限",
     "budget_exceeded": "预算不足",
+    "data_anomaly": "数据异常",
 }
 REASON_COLOR = {
     "selected": SUCCESS,
@@ -44,6 +45,7 @@ REASON_COLOR = {
     "single_item_over_budget": DANGER,
     "k_cap": "#1f5f9e",
     "budget_exceeded": WARN,
+    "data_anomaly": DANGER,
 }
 METHODS = [
     ("mia_lite", "MemAudit-Lite"),
@@ -410,7 +412,7 @@ class AuditView(QWidget):
         counts = ov.get("reason_counts", {})
         self.reason_summary.setText(
             "原因计数："
-            + "；".join(f"{REASON_LABEL[c]} {counts.get(c, 0)}" for c in ["selected", "relevance_insufficient", "single_item_over_budget", "k_cap", "budget_exceeded"])
+            + "；".join(f"{REASON_LABEL[c]} {counts.get(c, 0)}" for c in ["selected", "relevance_insufficient", "single_item_over_budget", "k_cap", "budget_exceeded", "data_anomaly"])
         )
         # table
         cands = payload.get("candidates", [])

@@ -69,6 +69,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
             config=cfg,
             out_dir=args.out,
             include_html=not args.no_html,
+            reject_anomalies=bool(getattr(args, "reject_anomalies", False)),
         )
     except (InputValidationError, ConfigError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
@@ -254,6 +255,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_audit.add_argument("--memory", required=True, help="Path to memory.json")
     p_audit.add_argument("--out", default="reports/audit", help="Output directory")
     p_audit.add_argument("--no-html", action="store_true", help="Skip standalone HTML report")
+    p_audit.add_argument(
+        "--reject-data-anomalies",
+        action="store_true",
+        dest="reject_anomalies",
+        help="Reject candidates with time anomalies as data_anomaly (off by default)",
+    )
     _add_config_args(p_audit)
     p_audit.set_defaults(func=cmd_audit)
 

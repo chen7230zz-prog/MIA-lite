@@ -21,6 +21,8 @@ Windows 10/11 x64 可从 [Release v1.1.0](https://github.com/chen7230zz-prog/Mem
 
 依赖与版本见 `requirements.txt` 和 `results/cost/environment.json`。实验环境为 Python 3.12.14、PySide6 6.12、CPU PyTorch 2.16.0。
 
+`main.py` 默认输出 `reports/audit_report.md` 与 `reports/audit_result.json`。加 `--reject-data-anomalies` 可启用严格模式，把时间异常候选记为 `data_anomaly`；主实验默认不启用该选项。`python main.py desktop-ai` 查看当前桌面 AI 检测结果，`python main.py ask "用 BM25，预算 300，审计 lme_0001"` 可用自然语言指令直接执行审计。
+
 ## 2. 程序界面
 
 主窗口采用 Qt 标准布局：菜单栏、工具栏、六个页签和状态栏。
@@ -77,7 +79,7 @@ python scripts\check_repro.py
 python scripts\build_dashboard.py
 ```
 
-当前检查结果：pytest 117 项通过，覆盖率 77.6%；`scripts/check_repro.py` 31/31 项通过。GPU 未测量；人工双标与可用性被试研究未实施。
+当前检查结果：pytest 118 项通过，覆盖率 77.6%；`scripts/check_repro.py` 31/31 项通过。GPU 未测量；人工双标与可用性被试研究未实施。
 
 `run_all.py --skip-download` 依次处理数据构建、稠密分数、主实验、消融、全池、成本、统计、图表、论文和桌面数据。原始数据与模型权重因体积较大未收入仓库：`python scripts/download_data.py` 可获取数据并校验哈希；稠密模型需按 `results/dense/README.md` 放置在 `models/` 下。随机种子、文件哈希与运行清单记录在 `data/manifests/` 与各结果目录的 `run_manifest.json`。
 

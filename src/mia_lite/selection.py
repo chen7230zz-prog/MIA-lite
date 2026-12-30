@@ -24,6 +24,7 @@ REASON_RELEVANCE = "relevance_insufficient"
 REASON_SINGLE_OVER = "single_item_over_budget"
 REASON_K_CAP = "k_cap"
 REASON_BUDGET = "budget_exceeded"
+REASON_DATA_ANOMALY = "data_anomaly"
 
 REASON_LABELS_ZH = {
     REASON_SELECTED: "入选",
@@ -31,6 +32,7 @@ REASON_LABELS_ZH = {
     REASON_SINGLE_OVER: "单条超预算",
     REASON_K_CAP: "条数上限",
     REASON_BUDGET: "预算不足",
+    REASON_DATA_ANOMALY: "数据异常",
 }
 
 _EPS = 1e-12
@@ -61,6 +63,7 @@ def select_greedy(
     top_k: int,
     *,
     min_score: float = 0.0,
+    reject_anomalies: bool = False,
 ) -> GreedyResult:
     """Apply the audit selection rule to already-scored candidates."""
     if budget < 0:
@@ -77,6 +80,11 @@ def select_greedy(
         item.cumulative_tokens = 0
         item.reason = "pending"
         item.reason_detail = ""
+        if reject_anomalies and item.components.get("time_anomaly") is not None:
+            item.reason = REASON_DATA_ANOMALY
+            item.reason_detail = f"time_anomaly={item.components.get('time_anomaly')}"
+            rejected.append(item)
+            continue
         if item.score <= min_score + _EPS:
             item.reason = REASON_RELEVANCE
             item.reason_detail = f"score={item.score:.6f} <= min_score={min_score:.6f}"
@@ -157,6 +165,7 @@ def summarize_selection(
             REASON_SINGLE_OVER,
             REASON_K_CAP,
             REASON_BUDGET,
+            REASON_DATA_ANOMALY,
         )},
     }
 

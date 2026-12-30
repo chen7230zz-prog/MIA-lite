@@ -1,6 +1,7 @@
 """End-to-end audit pipeline: validate -> score -> select -> report."""
 from __future__ import annotations
 
+import copy
 import csv
 import json
 import os
@@ -124,6 +125,7 @@ def run_audit(
     issues: list[ValidationIssue] | None = None,
     input_meta: AuditInputMeta | None = None,
     include_dp: bool = True,
+    reject_anomalies: bool = False,
 ) -> AuditResult:
     """Run one complete audit and return a serialisable result."""
     t0 = time.perf_counter()
@@ -140,6 +142,7 @@ def run_audit(
         config.selection.budget,
         config.selection.top_k,
         min_score=config.scoring.min_score,
+        reject_anomalies=reject_anomalies,
     )
     warnings, warning_counts = _collect_warnings(issues, scored)
     for w in score_warnings:
@@ -151,15 +154,20 @@ def run_audit(
 
     dp_reference: dict[str, Any] | None = None
     if include_dp:
+        dp_source = [
+            c
+            for c in scored
+            if not (reject_anomalies and c.components.get("time_anomaly") is not None)
+        ]
         primary = compare_greedy_dp(
-            scored,
+            copy.deepcopy(dp_source),
             config.selection.budget,
             config.selection.top_k,
             min_score=config.scoring.min_score,
             enforce_k=True,
         )
         budget_only = compare_greedy_dp(
-            scored,
+            copy.deepcopy(dp_source),
             config.selection.budget,
             config.selection.top_k,
             min_score=config.scoring.min_score,
@@ -246,6 +254,7 @@ def audit_files(
     config_path: str | Path | None = None,
     out_dir: str | Path | None = None,
     include_html: bool = True,
+    reject_anomalies: bool = False,
 ) -> tuple[AuditResult, dict[str, str]]:
     """Load two input files, audit them, and write reports if out_dir is given."""
     cfg = config or load_config(config_path)
@@ -256,6 +265,7 @@ def audit_files(
         cfg,
         issues=loaded.warnings,
         input_meta=loaded.meta,
+        reject_anomalies=reject_anomalies,
     )
     paths: dict[str, str] = {}
     if out_dir is not None:
@@ -269,6 +279,7 @@ def audit_dicts(
     *,
     config: AuditConfig | None = None,
     include_dp: bool = True,
+    reject_anomalies: bool = False,
 ) -> AuditResult:
     """Audit in-memory JSON objects (used by the web API and tests)."""
     cfg = config or load_config()
@@ -287,6 +298,7 @@ def audit_dicts(
         issues=[i for i in issues if i.level == "warning"],
         input_meta=AuditInputMeta(memory_count=len(memories)),
         include_dp=include_dp,
+        reject_anomalies=reject_anomalies,
     )
 
 

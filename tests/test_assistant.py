@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from mia_lite import assistant, desktop_ai
+from mia_lite.audit import audit_dicts
 
 
 def test_parse_method_budget_query():
@@ -34,3 +35,25 @@ def test_detect_desktop_ai_shape():
     assert isinstance(result["clients"], list)
     assert isinstance(result["local_services"], list)
     assert "当前桌面" in desktop_ai.summary_text(result)
+
+
+def test_strict_anomaly_rejection():
+    dialog = {
+        "conversation_id": "c1",
+        "query_id": "q1",
+        "question": "用户喜欢什么编程语言？",
+        "time_reference": "2026-12-30",
+        "messages": ["用户之前学习过 Python。"],
+    }
+    memory = {
+        "conversation_id": "c1",
+        "memories": [
+            {"memory_id": "M001", "text": "用户喜欢使用 Python 编程。", "created_at": "2026-12-20"},
+            {"memory_id": "M002", "text": "用户计划明年学习 Rust。", "created_at": "2027-01-15"},
+        ],
+    }
+    result = audit_dicts(dialog, memory, reject_anomalies=True)
+    by_id = {c.memory_id: c for c in result.candidates}
+    assert by_id["M001"].reason == "selected"
+    assert by_id["M002"].reason == "data_anomaly"
+    assert result.overview["reason_counts"]["data_anomaly"] == 1

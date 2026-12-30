@@ -3,7 +3,7 @@
   "meta": {
     "title": "MemAudit-Lite",
     "subtitle": "面向对话记忆筛选过程的轻量级可观测工具",
-    "generated_at": "2026-12-30T04:03:26+00:00",
+    "generated_at": "2026-12-30T04:20:05+00:00",
     "version": "1.0.0",
     "n_queries": 200,
     "n_pairs": 4000,
@@ -8547,7 +8547,7 @@
       "path": "/reports/论文.pdf",
       "kind": "pdf",
       "exists": true,
-      "size": 2660800
+      "size": 2662503
     },
     {
       "id": "paper_docx",
@@ -8555,7 +8555,7 @@
       "path": "/reports/论文.docx",
       "kind": "docx",
       "exists": true,
-      "size": 1815989
+      "size": 1816247
     },
     {
       "id": "audit_sample_html",
@@ -8571,7 +8571,7 @@
       "path": "/reports/审计报告样例.pdf",
       "kind": "pdf",
       "exists": true,
-      "size": 313953
+      "size": 313569
     },
     {
       "id": "experiment_workbook",
@@ -8579,7 +8579,7 @@
       "path": "/reports/实验数据汇总.xlsx",
       "kind": "xlsx",
       "exists": true,
-      "size": 1926338
+      "size": 1926336
     },
     {
       "id": "project_checklist",
@@ -8611,7 +8611,7 @@
       "path": "/README.md",
       "kind": "md",
       "exists": true,
-      "size": 8614
+      "size": 9009
     },
     {
       "id": "usability_protocol",

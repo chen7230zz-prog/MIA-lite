@@ -7,6 +7,7 @@
 | 文件 | 用途 |
 |---|---|
 | `README.md` | 项目说明、运行方式、数据与实验设置、主要结果、复现命令与限制 |
+| `main.py` | 命令行入口：默认审计 `data/dialog.json` 与 `data/memory.json`，并转发 `ask`、`desktop-ai` 等子命令 |
 | `FILE_INDEX.md` | 本文件 |
 | `LICENSE` | 代码与原创文档的 MIT 许可 |
 | `NOTICE_DATA.md` | LoCoMo、LongMemEval、PerLTQA 的归属、许可与再分发条件 |
@@ -22,12 +23,14 @@
 | `app/backend.py` | 进程内数据访问：读取基准、稠密分数、论文路径，调用审计接口 |
 | `app/theme.py` | 浅色 Qt 调色板、样式表与图表配色 |
 | `app/widgets.py` | 查询列表、键值行、指标标签与分隔线 |
+| `app/dispatch.py` | 将 AI 指令解析结果分发到页签、查询、参数与导出动作 |
 | `app/charts.py` | QPainter 图表：预算折线、α×H 热力图、成本—精度散点 |
 | `app/views/audit.py` | 审计页：查询筛选、参数、筛选结果、候选表、详情、自定义 JSON、导出 |
 | `app/views/compare.py` | 方法比较页：主表、预算曲线、分数据集表、配对检验、预算明细 |
 | `app/views/ablation.py` | 参数与成本页：α×H 消融、单因素、关键词变体、成本表与散点 |
 | `app/views/data.py` | 数据与标注页：数据概览、标签分布、数据集表、查询浏览器 |
 | `app/views/reports.py` | 文档与结果页：文档清单、README 与文件说明、复现状态 |
+| `app/views/ai.py` | AI 联动页：桌面 AI 识别、中文指令输入与执行记录 |
 | `app/assets/` | 程序图标资源 |
 
 ## `src/mia_lite/` 算法库
@@ -43,7 +46,7 @@
 | `scoring.py` | K、T、S 计算、排序与同分规则 |
 | `selection.py` | 贪心装入、淘汰原因、B-only 与 B+K 动态规划、贪心与 DP 比较 |
 | `bm25.py` | Okapi BM25 |
-| `methods.py` | Random、Recency、Keyword、BM25、稠密与 MIA-lite 的统一接口 |
+| `methods.py` | Random、Recency、Keyword、BM25、稠密与 MemAudit-Lite 的统一接口 |
 | `metrics.py` | Precision、Recall、nDCG、U、E_rel、I_irr 与 bootstrap 区间 |
 | `stats.py` | Wilcoxon、Cliff's δ、rank-biserial、bootstrap 差与 Holm 校正 |
 | `audit.py` | 单次审计流程与文件输出 |
@@ -52,6 +55,8 @@
 | `analysis.py` | 主实验与消融的配对检验汇总 |
 | `dense.py` | Contriever 与 BGE-M3 编码、池化、归一化、余弦与覆盖检查 |
 | `workbench.py` | 桌面程序使用的进程内查询与审计接口 |
+| `desktop_ai.py` | 识别当前桌面 AI 客户端窗口、进程与本机模型服务端口 |
+| `assistant.py` | 将中文/英文指令解析为页签、查询、参数、审计与导出动作 |
 | `cli.py`、`__main__.py` | 命令行入口：`audit`、`validate`、`demo`、`version` |
 
 `src/mia_lite/data/`：
@@ -81,8 +86,8 @@
 | `build_audit_sample.py` | 生成真实与边缘情形审计样例 |
 | `build_report.py` | 由结果与 `reports/论文.md` 生成 HTML、DOCX、PDF 与数据汇总工作簿 |
 | `build_dashboard.py` | 生成桌面程序使用的 `results/dashboard.json` |
-| `build_exe.py` | 用 PyInstaller 生成目录版程序 `release/MIA-lite/` 与便携压缩包 |
-| `build_setup_zip.py` | 生成 `release/MIA-lite-1.1.0-Setup.zip` 安装包 |
+| `build_exe.py` | 用 PyInstaller 生成目录版程序 `release/MemAudit-Lite/` 与便携压缩包 |
+| `build_setup_zip.py` | 生成 `release/MemAudit-Lite-1.1.0-Setup.zip` 安装包 |
 | `installer/` | 安装包内的安装脚本、快捷方式/卸载脚本与安装说明 |
 | `run_all.py` | 按顺序执行数据、实验、图、论文与桌面数据步骤 |
 | `check_repro.py` | 检查哈希、数量与关键产物一致性 |
@@ -105,6 +110,7 @@
 - `data/processed/`：`benchmark_primary.jsonl`（200×20）、`benchmark_full.jsonl`（全池，未入库）、`benchmark_stats.json`、`composition.*`。
 - `data/labels/`：银标准标签、盲标队列与标注模板。
 - `data/manifests/`：数据来源、许可、哈希与构建记录。
+- `data/dialog.json`、`data/memory.json`：可直接运行的对话与记忆示例（`python main.py` 默认输入）。
 - `data/samples/`：自定义审计输入示例。
 - `results/main/`：主实验逐查询结果、汇总、折参数与调参网格。
 - `results/ablation/`、`results/sensitivity/`：α×H、单因素、关键词变体、预算与 K 敏感性。
@@ -143,7 +149,7 @@
 - `reports/文档索引.md`：`reports/` 目录说明。
 - `reports/figures/`、`reports/screenshots/`：图与界面截图。
 - `reports/_reference.docx`：DOCX 转换模板。
-- `release/MIA-lite-1.1.0-Setup.zip`：Windows 安装包，安装目录版程序并创建桌面、开始菜单快捷方式（Release 主资产）。
-- `release/MIA-lite/`：目录版程序（`MIA-lite.exe` 与运行库、数据文件）。
-- `release/MIA-lite-1.1.0-win64.zip`：便携目录版压缩包，解压后运行 `启动 MIA-lite.bat` 或 `MIA-lite/MIA-lite.exe`。
-- `release/MIA-lite-1.1.0-source.zip`：源码包。
+- `release/MemAudit-Lite-1.1.0-Setup.zip`：Windows 安装包，安装目录版程序并创建桌面、开始菜单快捷方式（Release 主资产）。
+- `release/MemAudit-Lite/`：目录版程序（`MemAudit-Lite.exe` 与运行库、数据文件）。
+- `release/MemAudit-Lite-1.1.0-win64.zip`：便携目录版压缩包，解压后运行 `启动 MemAudit-Lite.bat` 或 `MemAudit-Lite/MemAudit-Lite.exe`。
+- `release/MemAudit-Lite-1.1.0-source.zip`：源码包。

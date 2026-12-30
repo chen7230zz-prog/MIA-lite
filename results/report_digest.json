@@ -188,7 +188,7 @@
     },
     {
       "method": "mia_lite",
-      "label": "MIA-lite",
+      "label": "MemAudit-Lite",
       "n": 200,
       "ndcg": {
         "mean": 0.4374221113,

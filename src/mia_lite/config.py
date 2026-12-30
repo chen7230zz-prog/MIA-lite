@@ -1,4 +1,4 @@
-"""Configuration objects and defaults for MIA-lite.
+"""Configuration objects and defaults for MemAudit-Lite.
 
 All parameters that can influence an audit result live here and are serialised
 into every audit report so that a run can be reproduced from its manifest.

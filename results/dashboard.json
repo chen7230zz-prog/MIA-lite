@@ -1,9 +1,9 @@
 {
   "schema": "mia-lite.ui.v1",
   "meta": {
-    "title": "MIA-lite",
+    "title": "MemAudit-Lite",
     "subtitle": "面向对话记忆筛选过程的轻量级可观测工具",
-    "generated_at": "2026-12-30T03:31:50+00:00",
+    "generated_at": "2026-12-30T04:03:26+00:00",
     "version": "1.0.0",
     "n_queries": 200,
     "n_pairs": 4000,
@@ -167,7 +167,7 @@
     },
     {
       "method": "mia_lite",
-      "label": "MIA-lite",
+      "label": "MemAudit-Lite",
       "short": "MIA",
       "color": "#166b4e",
       "family": "proposed",
@@ -1567,7 +1567,7 @@
       },
       {
         "method": "mia_lite",
-        "label": "MIA-lite",
+        "label": "MemAudit-Lite",
         "short": "MIA",
         "color": "#166b4e",
         "family": "proposed",
@@ -2443,7 +2443,7 @@
       },
       {
         "method": "mia_lite",
-        "label": "MIA-lite",
+        "label": "MemAudit-Lite",
         "short": "MIA",
         "color": "#166b4e",
         "family": "proposed",
@@ -2841,7 +2841,7 @@
       },
       {
         "method": "mia_lite",
-        "label": "MIA-lite",
+        "label": "MemAudit-Lite",
         "short": "MIA",
         "color": "#166b4e",
         "family": "proposed",
@@ -3471,7 +3471,7 @@
       {
         "cost_method": "mia_score_select",
         "method": "mia_lite",
-        "label": "MIA-lite",
+        "label": "MemAudit-Lite",
         "short": "MIA",
         "color": "#166b4e",
         "family": "proposed",
@@ -3482,7 +3482,7 @@
       {
         "cost_method": "mia_full_audit",
         "method": "mia_lite",
-        "label": "MIA-lite（含报告）",
+        "label": "MemAudit-Lite（含报告）",
         "short": "MIA",
         "color": "#166b4e",
         "family": "proposed_overhead",
@@ -8539,7 +8539,7 @@
       "path": "/reports/文档索引.md",
       "kind": "md",
       "exists": true,
-      "size": 1682
+      "size": 1795
     },
     {
       "id": "paper_pdf",
@@ -8547,7 +8547,7 @@
       "path": "/reports/论文.pdf",
       "kind": "pdf",
       "exists": true,
-      "size": 2644238
+      "size": 2660800
     },
     {
       "id": "paper_docx",
@@ -8555,7 +8555,7 @@
       "path": "/reports/论文.docx",
       "kind": "docx",
       "exists": true,
-      "size": 1807237
+      "size": 1815989
     },
     {
       "id": "audit_sample_html",
@@ -8563,7 +8563,7 @@
       "path": "/reports/审计报告样例.html",
       "kind": "html",
       "exists": true,
-      "size": 25931
+      "size": 25956
     },
     {
       "id": "audit_sample_pdf",
@@ -8579,7 +8579,7 @@
       "path": "/reports/实验数据汇总.xlsx",
       "kind": "xlsx",
       "exists": true,
-      "size": 1926333
+      "size": 1926338
     },
     {
       "id": "project_checklist",
@@ -8587,7 +8587,7 @@
       "path": "/reports/项目清单.md",
       "kind": "md",
       "exists": true,
-      "size": 6057
+      "size": 6169
     },
     {
       "id": "annotation_manual",
@@ -8595,7 +8595,7 @@
       "path": "/reports/标注手册.md",
       "kind": "md",
       "exists": true,
-      "size": 28925
+      "size": 28930
     },
     {
       "id": "quality_checklist",
@@ -8603,7 +8603,7 @@
       "path": "/reports/质量与复现清单.md",
       "kind": "md",
       "exists": true,
-      "size": 9256
+      "size": 9386
     },
     {
       "id": "readme",
@@ -8611,7 +8611,7 @@
       "path": "/README.md",
       "kind": "md",
       "exists": true,
-      "size": 8026
+      "size": 8614
     },
     {
       "id": "usability_protocol",
@@ -8619,7 +8619,7 @@
       "path": "/docs/05_可用性研究方案.md",
       "kind": "md",
       "exists": true,
-      "size": 8116
+      "size": 8246
     },
     {
       "id": "experiment_protocol",
@@ -8627,7 +8627,7 @@
       "path": "/docs/04_实验方案.md",
       "kind": "md",
       "exists": true,
-      "size": 11008
+      "size": 11023
     },
     {
       "id": "system_design",
@@ -8635,7 +8635,7 @@
       "path": "/docs/02_系统设计与契约.md",
       "kind": "md",
       "exists": true,
-      "size": 15658
+      "size": 15668
     },
     {
       "id": "cost_notes",
@@ -8643,7 +8643,7 @@
       "path": "/docs/09_成本测评说明.md",
       "kind": "md",
       "exists": true,
-      "size": 19771
+      "size": 19962
     },
     {
       "id": "process_log",
@@ -8651,7 +8651,7 @@
       "path": "/docs/08_过程日志.md",
       "kind": "md",
       "exists": true,
-      "size": 4624
+      "size": 4689
     },
     {
       "id": "desktop_design",
@@ -8659,7 +8659,7 @@
       "path": "/docs/10_桌面应用设计.md",
       "kind": "md",
       "exists": true,
-      "size": 2493
+      "size": 2592
     },
     {
       "id": "data_ethics",
@@ -8667,7 +8667,7 @@
       "path": "/docs/07_数据许可与伦理.md",
       "kind": "md",
       "exists": true,
-      "size": 18135
+      "size": 18140
     },
     {
       "id": "annotation_queue",
@@ -8829,7 +8829,7 @@
       },
       {
         "method": "mia_lite",
-        "label": "MIA-lite",
+        "label": "MemAudit-Lite",
         "short": "MIA",
         "color": "#166b4e",
         "family": "proposed",
@@ -9768,7 +9768,7 @@
       },
       {
         "method": "mia_lite",
-        "label": "MIA-lite",
+        "label": "MemAudit-Lite",
         "short": "MIA",
         "color": "#166b4e",
         "family": "proposed",

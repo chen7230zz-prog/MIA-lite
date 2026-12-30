@@ -1,7 +1,7 @@
 {
   "schema_version": "mia-lite.audit.v1",
   "audit_id": "mia-116dbd2f7bd9",
-  "generated_at": "2026-12-29T09:39:58+00:00",
+  "generated_at": "2026-12-30T04:03:31+00:00",
   "config": {
     "scoring": {
       "alpha": 0.8,
@@ -25,7 +25,7 @@
   "input": {
     "dialog_path": "E:\\毕业论文\\程序\\reports\\审计报告样例\\data\\dialog.json",
     "memory_path": "E:\\毕业论文\\程序\\reports\\审计报告样例\\data\\memory.json",
-    "dialog_sha256": "17f1b92190a936e92c7d85c1f818d6587a1cee5fc756f354ec62e84bb4f82159",
+    "dialog_sha256": "2dca213c3e318691d1ffdc680a5efbe08e2f71197b8db2222ec7749937e0d7d9",
     "memory_sha256": "a5255ceaef43fb3d5a4e3583a1946c6c78b89670b0efd2e38173d9e68fe3da1c",
     "memory_count": 20
   },

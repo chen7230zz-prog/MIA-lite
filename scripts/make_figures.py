@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Generate publication-style figures for the MIA-lite process report."""
+"""Generate publication-style figures for the MemAudit-Lite process report."""
 from __future__ import annotations
 
 import argparse
@@ -120,7 +120,7 @@ def fig_architecture(out: Path) -> None:
         )
         ax.add_patch(a)
 
-    ax.text(50, 53, "MIA-lite: offline memory-filtering audit pipeline", ha="center",
+    ax.text(50, 53, "MemAudit-Lite: offline memory-filtering audit pipeline", ha="center",
             fontsize=14, fontweight="bold", color=COLORS["ink"])
     ax.text(50, 49.2, "inputs -> deterministic scores -> budget/K packing -> item-level audit -> reproducible comparison",
             ha="center", fontsize=8.8, color=COLORS["muted"])
@@ -428,11 +428,11 @@ def fig_stats_effect(stats: pd.DataFrame, out: Path) -> None:
             star = "*" if r.get("p_holm", 1) < 0.05 else ""
             labels.append(f"{method_label(r['method_b'])}{star}")
         ax.set_yticks(y, labels)
-        ax.set_title(f"MIA-lite - baseline: {metric.upper()}", loc="left")
+        ax.set_title(f"MemAudit-Lite - baseline: {metric.upper()}", loc="left")
         ax.set_xlabel("Mean paired difference (95% CI)")
         ax.grid(axis="y", visible=False)
     axes[0].set_ylabel("Baseline")
-    fig.suptitle("MIA-lite vs. baselines at B=200, K=10 (* Holm-adjusted p < 0.05)", fontsize=11.2, fontweight="bold", y=1.03)
+    fig.suptitle("MemAudit-Lite vs. baselines at B=200, K=10 (* Holm-adjusted p < 0.05)", fontsize=11.2, fontweight="bold", y=1.03)
     fig.tight_layout()
     _save(fig, out / "fig_stats_effect.png")
 

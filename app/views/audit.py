@@ -46,7 +46,7 @@ REASON_COLOR = {
     "budget_exceeded": WARN,
 }
 METHODS = [
-    ("mia_lite", "MIA-lite"),
+    ("mia_lite", "MemAudit-Lite"),
     ("bm25", "BM25"),
     ("keyword", "Keyword"),
     ("recency", "Recency"),
@@ -336,7 +336,7 @@ class AuditView(QWidget):
         code = self.method.currentData()
         self.alpha.setEnabled(code == "mia_lite")
         self.half_life.setEnabled(code in {"mia_lite", "recency"})
-        tip = "MIA-lite 使用 α、H" if code == "mia_lite" else ("Recency 使用 H" if code == "recency" else "该方法不使用 α / H")
+        tip = "MemAudit-Lite 使用 α、H" if code == "mia_lite" else ("Recency 使用 H" if code == "recency" else "该方法不使用 α / H")
         self.alpha.setToolTip(tip)
         self.half_life.setToolTip(tip)
 
@@ -547,6 +547,24 @@ class AuditView(QWidget):
             self.status_message.emit(f"已导出：{path}")
         except Exception as exc:
             QMessageBox.warning(self, "导出失败", str(exc))
+
+    def export_snapshot(self, kind: str = "md") -> str | None:
+        """Write the current audit to reports/ without opening a file dialog."""
+        if not self._payload:
+            return None
+        suffix = "md" if kind == "md" else "html"
+        key = "report_markdown" if kind == "md" else "report_html"
+        text = self._payload.get(key, "")
+        if not text:
+            return None
+        from pathlib import Path
+
+        out_dir = backend.ROOT / "reports"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        path = out_dir / f"assistant_audit_{self._payload.get('audit_id', 'report')}.{suffix}"
+        path.write_text(text, encoding="utf-8")
+        self.status_message.emit(f"已导出：{path}")
+        return str(path)
 
     def open_files(self, dialog_path: str, memory_path: str) -> None:
         """Run a custom audit from two local JSON files."""

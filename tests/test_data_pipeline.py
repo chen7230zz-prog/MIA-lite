@@ -1,4 +1,4 @@
-"""Tests for the MIA-lite data pipeline, silver labels, benchmark and annotation tools.
+"""Tests for the MemAudit-Lite data pipeline, silver labels, benchmark and annotation tools.
 
 No network access is used.  Tests either use small synthetic fixtures (time
 parsing, chunking, label rules, kappa, adjudication) or validate the built

@@ -1,4 +1,4 @@
-"""MIA-lite: Memory Injection Audit Lite.
+"""MemAudit-Lite: Memory Injection Audit Lite.
 
 A lightweight, offline, reproducible audit tool for dialogue-memory filtering.
 """

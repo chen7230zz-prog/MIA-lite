@@ -1,4 +1,4 @@
-# MIA-lite 记忆筛选审计报告
+# MemAudit-Lite 记忆筛选审计报告
 
 > 审计编号：`mia-cfa5c048047c` ｜ 生成时间：2026-12-29T09:12:58+00:00 ｜ 模式：离线、无模型调用
 
@@ -133,4 +133,4 @@ python -m mia_lite audit --dialog data/samples/demo_dialog.json --memory data/sa
 - 报告中的 Token 数只统计候选记忆文本，不含系统提示词、当前问题与模板。
 - 若记忆缺少 `created_at` 或时间晚于时间基准，$T_i=0$；此时排序主要由关键词分数决定，不能据此推断记忆本身失效。
 
-*MIA-lite 1.0.0 · 审计编号 mia-cfa5c048047c*
+*MemAudit-Lite 1.0.0 · 审计编号 mia-cfa5c048047c*

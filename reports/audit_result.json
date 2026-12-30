@@ -1,0 +1,263 @@
+{
+  "audit_id": "mia-a92e2de22a5a",
+  "generated_at": "2026-12-30T04:00:52+00:00",
+  "config": {
+    "scoring": {
+      "alpha": 0.8,
+      "beta": 0.2,
+      "half_life_days": 30.0,
+      "keyword_mode": "overlap",
+      "min_score": 0.0
+    },
+    "selection": {
+      "budget": 200,
+      "top_k": 10
+    },
+    "tokenizer": {
+      "mode": "tiktoken",
+      "encoding": "cl100k_base"
+    },
+    "time": {
+      "timezone": "UTC"
+    }
+  },
+  "input_meta": {
+    "dialog_path": "E:\\毕业论文\\程序\\data\\dialog.json",
+    "memory_path": "E:\\毕业论文\\程序\\data\\memory.json",
+    "dialog_sha256": "cbfd406f947d72999e155a824133f50816733df895290e2774ae9ccfd3522551",
+    "memory_sha256": "f5a368a7b77503fd47404616acd276628374cc873faefef0bd1654885f07abe7",
+    "memory_count": 3
+  },
+  "dialog": {
+    "conversation_id": "D001",
+    "query_id": "D001-q1",
+    "question": "用户喜欢什么编程语言？",
+    "time_reference": "2026-12-30T00:00:00+00:00",
+    "n_turns": 3,
+    "first_turn_time": null,
+    "last_turn_time": null,
+    "query_keywords": [
+      "用户",
+      "喜欢",
+      "编程语言"
+    ]
+  },
+  "tokenizer": {
+    "mode": "tiktoken",
+    "requested_mode": "tiktoken",
+    "encoding": "cl100k_base",
+    "library_version": "0.14.0",
+    "fallback": false,
+    "fallback_reason": null,
+    "estimator": null
+  },
+  "environment": {
+    "mia_lite": "1.0.0",
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "cpu_count": 16,
+    "packages": {
+      "tiktoken": "0.14.0",
+      "numpy": "2.6.0",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "candidates": [
+    {
+      "memory_id": "M001",
+      "text": "用户喜欢使用Python进行编程。",
+      "token_count": 11,
+      "score": 0.69207343853,
+      "secondary": 0.666666666667,
+      "components": {
+        "keyword": 0.666666666667,
+        "time": 0.793700525984,
+        "matched_keywords": [
+          "喜欢",
+          "用户"
+        ],
+        "age_days": 10.0,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2026-12-20T00:00:00+00:00",
+      "source_ids": [
+        "conversation_001"
+      ],
+      "metadata": {},
+      "rank": 1,
+      "selected": true,
+      "reason": "selected",
+      "reason_detail": "fits remaining budget; cumulative=11/200",
+      "cumulative_tokens": 11,
+      "selection_order": 1
+    },
+    {
+      "memory_id": "M003",
+      "text": "用户喜欢打篮球。",
+      "token_count": 10,
+      "score": 0.572111952379,
+      "secondary": 0.666666666667,
+      "components": {
+        "keyword": 0.666666666667,
+        "time": 0.193893095229,
+        "matched_keywords": [
+          "喜欢",
+          "用户"
+        ],
+        "age_days": 71.0,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2026-10-20T00:00:00+00:00",
+      "source_ids": [
+        "conversation_003"
+      ],
+      "metadata": {},
+      "rank": 2,
+      "selected": true,
+      "reason": "selected",
+      "reason_detail": "fits remaining budget; cumulative=21/200",
+      "cumulative_tokens": 21,
+      "selection_order": 2
+    },
+    {
+      "memory_id": "M002",
+      "text": "用户曾经学习过Java。",
+      "token_count": 10,
+      "score": 0.346036719265,
+      "secondary": 0.333333333333,
+      "components": {
+        "keyword": 0.333333333333,
+        "time": 0.396850262992,
+        "matched_keywords": [
+          "用户"
+        ],
+        "age_days": 40.0,
+        "time_anomaly": null,
+        "keyword_mode": "overlap",
+        "formula": "0.8*K + 0.2*T"
+      },
+      "created_at": "2026-11-20T00:00:00+00:00",
+      "source_ids": [
+        "conversation_002"
+      ],
+      "metadata": {},
+      "rank": 3,
+      "selected": true,
+      "reason": "selected",
+      "reason_detail": "fits remaining budget; cumulative=31/200",
+      "cumulative_tokens": 31,
+      "selection_order": 3
+    }
+  ],
+  "overview": {
+    "n_candidates": 3,
+    "n_selected": 3,
+    "n_rejected": 0,
+    "budget": 200,
+    "top_k": 10,
+    "tokens_used": 31,
+    "tokens_remaining": 169,
+    "budget_utilization": 0.155,
+    "budget_binding": true,
+    "k_binding": true,
+    "selected_score_sum": 1.610222110174,
+    "selected_tokens_mean": 10.333,
+    "n_time_anomalies": 0,
+    "n_zero_score": 0,
+    "reason_counts": {
+      "selected": 3,
+      "relevance_insufficient": 0,
+      "single_item_over_budget": 0,
+      "k_cap": 0,
+      "budget_exceeded": 0
+    },
+    "question": "用户喜欢什么编程语言？",
+    "query_keywords": [
+      "用户",
+      "喜欢",
+      "编程语言"
+    ],
+    "query_keyword_count": 3,
+    "alpha": 0.8,
+    "beta": 0.2,
+    "half_life_days": 30.0,
+    "keyword_mode": "overlap",
+    "min_score": 0.0,
+    "token_min": 10,
+    "token_max": 11,
+    "token_mean": 10.333,
+    "warning_counts": {
+      "missing_query_id": 1
+    },
+    "dp_same_constraints_gap_rel": 0.0,
+    "dp_budget_only_gap_rel": 0.0
+  },
+  "warnings": [
+    "missing_query_id x1"
+  ],
+  "dp_reference": {
+    "note": "DP objective maximises the sum of the given audit scores under the budget (and, for the primary reference, the K cap). It is not a ground-truth relevance optimum.",
+    "same_constraints": {
+      "budget": 200,
+      "top_k": 10,
+      "enforce_k": true,
+      "greedy_ids": [
+        "M001",
+        "M003",
+        "M002"
+      ],
+      "dp_ids": [
+        "M001",
+        "M003",
+        "M002"
+      ],
+      "greedy_score": 1.610222110174,
+      "dp_score": 1.610222110174,
+      "greedy_tokens": 31,
+      "dp_tokens": 31,
+      "greedy_n": 3,
+      "dp_n": 3,
+      "gap_abs": 0.0,
+      "gap_rel": 0.0,
+      "jaccard": 1.0,
+      "greedy_feasible": true,
+      "dp_feasible": true,
+      "optimal": 1.610222110174
+    },
+    "budget_only": {
+      "budget": 200,
+      "top_k": 10,
+      "enforce_k": false,
+      "greedy_ids": [
+        "M001",
+        "M003",
+        "M002"
+      ],
+      "dp_ids": [
+        "M001",
+        "M003",
+        "M002"
+      ],
+      "greedy_score": 1.610222110174,
+      "dp_score": 1.610222110174,
+      "greedy_tokens": 31,
+      "dp_tokens": 31,
+      "greedy_n": 3,
+      "dp_n": 3,
+      "gap_abs": 0.0,
+      "gap_rel": 0.0,
+      "jaccard": 1.0,
+      "greedy_feasible": true,
+      "dp_feasible": true,
+      "optimal": 1.610222110174
+    }
+  },
+  "runtime_ms": 827.389,
+  "schema_version": "mia-lite.audit.v1"
+}

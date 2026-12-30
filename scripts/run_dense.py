@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Run the local dense-retrieval baselines on the MIA-lite primary benchmark.
+"""Run the local dense-retrieval baselines on the MemAudit-Lite primary benchmark.
 
 Examples
 --------
@@ -53,7 +53,7 @@ CACHE_TEMPLATE = "{model}_embeddings.npz"
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Encode MIA-lite primary-benchmark queries/candidates with "
+        description="Encode MemAudit-Lite primary-benchmark queries/candidates with "
         "local Contriever and BGE-M3 snapshots and write cosine score files.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )

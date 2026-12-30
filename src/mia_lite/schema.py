@@ -1,4 +1,4 @@
-"""Typed data contracts for MIA-lite inputs, intermediate items and audits."""
+"""Typed data contracts for MemAudit-Lite inputs, intermediate items and audits."""
 from __future__ import annotations
 
 import dataclasses

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""One-command reproduction of the MIA-lite programmatic deliverables.
+"""One-command reproduction of the MemAudit-Lite programmatic deliverables.
 
 Order: data -> benchmark -> dense -> main -> ablation -> fullpool -> cost ->
 stats -> figures -> report -> UI data -> tests.  Steps that need heavy models
@@ -62,7 +62,7 @@ def main() -> int:
     log_path = LOGS / "run_all.log"
     t0 = time.perf_counter()
     with open(log_path, "a", encoding="utf-8") as log:
-        log.write(f"\n\n######## MIA-lite run_all {datetime.now(UTC).isoformat()} ########\n")
+        log.write(f"\n\n######## MemAudit-Lite run_all {datetime.now(UTC).isoformat()} ########\n")
         if not args.skip_download:
             run("download_data", ["scripts/download_data.py"], log=log)
         run("build_benchmark", ["scripts/build_benchmark.py"], log=log)

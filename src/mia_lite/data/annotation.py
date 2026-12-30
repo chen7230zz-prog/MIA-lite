@@ -384,7 +384,7 @@ def _synthetic_demo() -> dict:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Weighted Cohen's kappa and adjudication report for MIA-lite annotations."
+        description="Weighted Cohen's kappa and adjudication report for MemAudit-Lite annotations."
     )
     parser.add_argument(
         "--annotations",

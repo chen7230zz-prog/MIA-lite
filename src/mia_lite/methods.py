@@ -38,7 +38,7 @@ METHODS: dict[str, dict[str, Any]] = {
         "color": "#b91c1c",
         "family": "dense",
     },
-    "mia_lite": {"label": "MIA-lite", "short": "MIA", "color": "#166b4e", "family": "proposed"},
+    "mia_lite": {"label": "MemAudit-Lite", "short": "MIA", "color": "#166b4e", "family": "proposed"},
 }
 
 METHOD_ORDER = [

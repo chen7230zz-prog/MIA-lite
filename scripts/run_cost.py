@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Offline cost measurement for MIA-lite and all baseline methods.
+"""Offline cost measurement for MemAudit-Lite and all baseline methods.
 
 The script measures per-query wall time with ``time.perf_counter`` on the same
 machine and writes:
@@ -1237,7 +1237,7 @@ def render_cost_notes(
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Measure offline cost (timing, throughput, token counting) for "
-        "MIA-lite and baseline methods.",
+        "MemAudit-Lite and baseline methods.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument(

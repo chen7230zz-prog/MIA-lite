@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Assemble ``results/dashboard.json`` consumed by the MIA-lite desktop workbench.
+"""Assemble ``results/dashboard.json`` consumed by the MemAudit-Lite desktop workbench.
 
 Only numbers that exist in result artefacts are exported.  Missing optional
 artefacts (e.g. dense baselines, full-pool run) are reported as missing and the
@@ -351,7 +351,7 @@ def _cost(cost_dir: Path, dense_dir: Path, leaderboard: list[dict[str, Any]]) ->
         }
         # prefer online cached cost for the primary scatter; keep full audit as separate point
         if cm == "mia_full_audit":
-            point["label"] = "MIA-lite（含报告）"
+            point["label"] = "MemAudit-Lite（含报告）"
             point["family"] = "proposed_overhead"
         points.append(point)
     # Token comparison: accept either a dedicated file or summary rows
@@ -585,7 +585,7 @@ def build_dashboard(root: Path) -> dict[str, Any]:
     device = env.get("device") or ("CUDA" if cuda_available else "CPU")
     n_methods = len(leaderboard)
     meta = {
-        "title": "MIA-lite",
+        "title": "MemAudit-Lite",
         "subtitle": "面向对话记忆筛选过程的轻量级可观测工具",
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "version": __version__,

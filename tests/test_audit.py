@@ -83,7 +83,7 @@ def test_write_outputs_roundtrip(tmp_path):
         assert heading in md
     assert "单条超预算" in md and "条数上限" in md and "预算不足" in md
     html = Path(paths["html"]).read_text(encoding="utf-8")
-    assert "<table>" in html and "MIA-lite" in html
+    assert "<table>" in html and "MemAudit-Lite" in html
     with open(paths["csv"], encoding="utf-8-sig", newline="") as fh:
         rows = list(csv.DictReader(fh))
     assert len(rows) == 16
@@ -173,7 +173,7 @@ def test_cli_audit_and_validation_exit_codes(tmp_path, capsys):
 
     code3 = main(["version"])
     assert code3 == 0
-    assert "MIA-lite" in capsys.readouterr().out
+    assert "MemAudit-Lite" in capsys.readouterr().out
 
 
 def test_cli_validate(tmp_path, capsys):

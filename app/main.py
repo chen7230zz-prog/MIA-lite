@@ -1,4 +1,4 @@
-"""MIA-lite desktop application entry point.
+"""MemAudit-Lite desktop application entry point.
 
 The window uses standard Qt chrome (menu bar, toolbar, tab pages, status bar)
 in the style of a research prototype rather than a product dashboard.
@@ -25,22 +25,26 @@ from PySide6.QtWidgets import (
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from app import backend
+    from app.dispatch import TAB_KEYS, run_ai_command
     from app.theme import apply_theme
     from app.views.ablation import AblationView
+    from app.views.ai import AIView
     from app.views.audit import AuditView
     from app.views.compare import CompareView
     from app.views.data import DataView
     from app.views.reports import ReportsView
 else:
     from . import backend
+    from .dispatch import TAB_KEYS, run_ai_command
     from .theme import apply_theme
     from .views.ablation import AblationView
+    from .views.ai import AIView
     from .views.audit import AuditView
     from .views.compare import CompareView
     from .views.data import DataView
     from .views.reports import ReportsView
 
-APP_NAME = "MIA-lite"
+APP_NAME = "MemAudit-Lite"
 APP_VERSION = "1.1.0"
 
 PAGES = [
@@ -49,6 +53,7 @@ PAGES = [
     ("ablation", "参数与成本", "ablation", "", "参数敏感性、运行成本与 Token 口径"),
     ("data", "数据与标注", "data", "", "数据集构成、银标准标签与查询浏览"),
     ("reports", "文档与结果", "reports", "", "报告、数据文件与复现检查"),
+    ("ai", "AI 联动", "ai", "", "识别当前桌面 AI，并用中文指令实时操作程序"),
 ]
 
 
@@ -110,7 +115,7 @@ class MainWindow(QMainWindow):
         a_index.triggered.connect(lambda: self._open_path(backend.ROOT / "FILE_INDEX.md"))
         m_help.addAction(a_index)
         m_help.addSeparator()
-        a_about = QAction("关于 MIA-lite", self)
+        a_about = QAction("关于 MemAudit-Lite", self)
         a_about.triggered.connect(self.show_about)
         m_help.addAction(a_about)
 
@@ -137,6 +142,7 @@ class MainWindow(QMainWindow):
         self._views["ablation"] = AblationView()
         self._views["data"] = DataView()
         self._views["reports"] = ReportsView()
+        self._views["ai"] = AIView()
         for key, label, _icon, _sec, _sub in PAGES:
             tabs.addTab(self._views[key], label)
         tabs.currentChanged.connect(self._on_tab_changed)
@@ -147,6 +153,8 @@ class MainWindow(QMainWindow):
         self._views["reports"].status_message.connect(self._status)
         self._views["data"].open_query_requested.connect(self.open_query)
         self._views["data"].open_document_requested.connect(self._open_path)
+        self._views["ai"].command_submitted.connect(self.run_ai_command)
+        self._views["ai"].status_message.connect(self._status)
 
     def _build_status(self) -> None:
         sb = self.statusBar()
@@ -197,6 +205,14 @@ class MainWindow(QMainWindow):
         self._switch("audit")
         self._views["audit"]._export("md")
 
+    def run_ai_command(self, text: str) -> None:
+        ai = self._views["ai"]
+        ai.append_log(f"> {text}")
+        log = run_ai_command(self, text)
+        for line in log:
+            ai.append_log(line)
+        self.statusBar().showMessage("AI 指令已执行", 6000)
+
     def _open_path(self, path: str | Path) -> None:
         p = Path(path)
         if not p.exists():
@@ -209,8 +225,8 @@ class MainWindow(QMainWindow):
         meta = d.get("meta", {})
         QMessageBox.about(
             self,
-            "关于 MIA-lite",
-            f"<b>MIA-lite {APP_VERSION}</b><br>"
+            "关于 MemAudit-Lite",
+            f"<b>MemAudit-Lite {APP_VERSION}</b><br>"
             "面向对话记忆筛选过程的轻量级可观测工具<br><br>"
             f"数据：{meta.get('n_queries', 0)} 题，{meta.get('n_pairs', 0):,} 候选对，{meta.get('n_methods', 0)} 种方法<br>"
             "运行方式：本地离线桌面程序（PySide6），不启动网络服务。<br><br>"
@@ -218,13 +234,13 @@ class MainWindow(QMainWindow):
         )
 
     def _restore_state(self) -> None:
-        s = QSettings("MIA-lite", "MIA-lite")
+        s = QSettings("MemAudit-Lite", "MemAudit-Lite")
         geo = s.value("geometry")
         if geo:
             self.restoreGeometry(geo)
 
     def closeEvent(self, event) -> None:
-        s = QSettings("MIA-lite", "MIA-lite")
+        s = QSettings("MemAudit-Lite", "MemAudit-Lite")
         s.setValue("geometry", self.saveGeometry())
         super().closeEvent(event)
 
@@ -239,6 +255,7 @@ def _capture(window: MainWindow, directory: Path) -> None:
         ("ablation", "03_ablation_cost.png"),
         ("data", "04_data.png"),
         ("reports", "05_reports.png"),
+        ("ai", "06_ai.png"),
     ]
     QTest.qWait(700)
     for key, name in mapping:
@@ -263,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
     args, qt_args = parser.parse_known_args(argv)
     app = QApplication([sys.argv[0]] + qt_args)
     app.setApplicationName(APP_NAME)
-    app.setOrganizationName("MIA-lite")
+    app.setOrganizationName("MemAudit-Lite")
     app.setFont(QFont("Microsoft YaHei UI", 9))
     apply_theme(app)
     win = MainWindow()

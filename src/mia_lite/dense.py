@@ -1,4 +1,4 @@
-"""Local dense encoders (Contriever, BGE-M3) and cosine scoring for MIA-lite.
+"""Local dense encoders (Contriever, BGE-M3) and cosine scoring for MemAudit-Lite.
 
 The module is deliberately self-contained so that the dense baselines can be
 reproduced without any network access once the model snapshots are on disk:

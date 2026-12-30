@@ -1,0 +1,60 @@
+{
+  "schema_version": "mia-lite.audit.v1",
+  "audit_id": "mia-a92e2de22a5a",
+  "generated_at": "2026-12-30T04:00:52+00:00",
+  "config": {
+    "scoring": {
+      "alpha": 0.8,
+      "beta": 0.2,
+      "half_life_days": 30.0,
+      "keyword_mode": "overlap",
+      "min_score": 0.0
+    },
+    "selection": {
+      "budget": 200,
+      "top_k": 10
+    },
+    "tokenizer": {
+      "mode": "tiktoken",
+      "encoding": "cl100k_base"
+    },
+    "time": {
+      "timezone": "UTC"
+    }
+  },
+  "input": {
+    "dialog_path": "E:\\毕业论文\\程序\\data\\dialog.json",
+    "memory_path": "E:\\毕业论文\\程序\\data\\memory.json",
+    "dialog_sha256": "cbfd406f947d72999e155a824133f50816733df895290e2774ae9ccfd3522551",
+    "memory_sha256": "f5a368a7b77503fd47404616acd276628374cc873faefef0bd1654885f07abe7",
+    "memory_count": 3
+  },
+  "tokenizer": {
+    "mode": "tiktoken",
+    "requested_mode": "tiktoken",
+    "encoding": "cl100k_base",
+    "library_version": "0.14.0",
+    "fallback": false,
+    "fallback_reason": null,
+    "estimator": null
+  },
+  "environment": {
+    "mia_lite": "1.0.0",
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "cpu_count": 16,
+    "packages": {
+      "tiktoken": "0.14.0",
+      "numpy": "2.6.0",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "artefacts": {
+    "audit_result.json": "complete machine-readable audit",
+    "candidates.csv": "one row per candidate with scores and reasons",
+    "audit_report.md": "human-readable audit report",
+    "run_manifest.json": "subset of provenance needed to reproduce the run"
+  }
+}

@@ -1,4 +1,4 @@
-"""Deterministic token-budgeted chunking for the MIA-lite benchmark.
+"""Deterministic token-budgeted chunking for the MemAudit-Lite benchmark.
 
 Design (``docs/02_系统设计与契约.md`` Section 4.3): target ``target_tokens``
 tiktoken ``cl100k_base`` tokens per chunk.  Consecutive turns are packed

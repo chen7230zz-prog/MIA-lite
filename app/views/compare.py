@@ -51,8 +51,8 @@ class CompareView(QWidget):
         top.setContentsMargins(8, 10, 8, 8)
         top.setSpacing(18)
         self.k_best = Metric("最佳 nDCG@10", "—")
-        self.k_mia = Metric("MIA-lite nDCG@10", "—")
-        self.k_recall = Metric("MIA-lite Recall@10", "—")
+        self.k_mia = Metric("MemAudit-Lite nDCG@10", "—")
+        self.k_recall = Metric("MemAudit-Lite Recall@10", "—")
         self.k_p = Metric("MIA vs BM25 的 p_Holm", "—")
         self.k_effect = Metric("Cliff's δ（MIA − BM25）", "—")
         for m in (self.k_best, self.k_mia, self.k_recall, self.k_p, self.k_effect):

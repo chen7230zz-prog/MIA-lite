@@ -35,7 +35,7 @@ def export_query(query: dict, out_dir: Path) -> tuple[Path, Path]:
             "dataset": query.get("dataset"),
             "question_type": query.get("question_type"),
             "source_query_id": query.get("source_query_id"),
-            "note": "Exported from the MIA-lite primary benchmark; candidate labels are silver labels.",
+            "note": "Exported from the MemAudit-Lite primary benchmark; candidate labels are silver labels.",
         },
     }
     memories = []

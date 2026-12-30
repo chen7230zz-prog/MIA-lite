@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Download and verify the raw datasets used by MIA-lite.
+"""Download and verify the raw datasets used by MemAudit-Lite.
 
 Sources are public; URLs are pinned to immutable revisions/commits where
 possible.  The script verifies SHA-256 and refuses to overwrite a mismatching

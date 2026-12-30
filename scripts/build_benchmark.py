@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build the MIA-lite benchmark from raw files under ``data/raw``.
+"""Build the MemAudit-Lite benchmark from raw files under ``data/raw``.
 
 Usage (from the workspace root, project venv):
 
@@ -39,7 +39,7 @@ DATASETS = ("longmemeval", "locomo", "perltqa")
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description="Build the MIA-lite benchmark.")
+    parser = argparse.ArgumentParser(description="Build the MemAudit-Lite benchmark.")
     parser.add_argument("--root", default=str(ROOT), help="workspace root (default: repo root)")
     parser.add_argument("--raw-dir", default=None, help="raw data dir (default: <root>/data/raw)")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
@@ -76,7 +76,7 @@ def main(argv=None) -> int:
     primary = stats["primary"]
     full = stats["full"]
     pool = stats["candidate_pool"]
-    print("\n=== MIA-lite benchmark build summary ===")
+    print("\n=== MemAudit-Lite benchmark build summary ===")
     print(f"seed={stats['seed']}  label_policy={stats['label_policy']}  tokenizer={stats['chunking']['tokenizer']['mode']}/{stats['chunking']['tokenizer']['encoding']}")
     print(f"chunk target={stats['chunking']['target_tokens']} tokens; fallbacks={stats['chunking']['fallback_targets']}; min pool={stats['chunking']['min_pool_size']}")
     print(f"queries: {stats['counts']['queries_total']}  by dataset: {stats['counts']['queries_by_dataset']}")

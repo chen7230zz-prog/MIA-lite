@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build the MIA-lite desktop program in directory mode.
+"""Build the MemAudit-Lite desktop program in directory mode.
 
 A directory build is used instead of a one-file executable so that startup
 does not depend on extracting a bundled runtime into the system temporary
@@ -28,9 +28,9 @@ def add(src: str, dest: str) -> list[str]:
     return ["--add-data", f"{p};{dest}"]
 
 
-QUICK_START = """MIA-lite 1.1.0（Windows x64）
+QUICK_START = """MemAudit-Lite 1.1.0（Windows x64）
 
-1. 双击 MIA-lite.exe 启动程序；无需 Python，不启动网络服务。
+1. 双击 MemAudit-Lite.exe 启动程序；无需 Python，不启动网络服务。
 2. 窗口顶部为菜单栏、工具栏与五个页签：审计、方法比较、参数与成本、数据与标注、文档与结果。
 3. 审计页可切换查询、方法、B、K、α、H；点击候选行查看评分构成与淘汰原因。
 4. 文件 → 打开审计输入：选择 dialog.json 与 memory.json 可运行离线审计。
@@ -45,7 +45,7 @@ def main() -> int:
     parser.add_argument("--no-zip", action="store_true")
     parser.add_argument("--clean", action="store_true")
     parser.add_argument("--console", action="store_true", help="build a console debug executable")
-    parser.add_argument("--name", default="MIA-lite")
+    parser.add_argument("--name", default="MemAudit-Lite")
     args = parser.parse_args()
 
     adds: list[str] = []
@@ -141,14 +141,14 @@ def main() -> int:
     print(f"app folder: {target} ({total_size:.1f} MB; exe {exe_size:.1f} MB)")
 
     if not args.no_zip:
-        zpath = rel / f"MIA-lite-{APP_VERSION}-win64.zip"
+        zpath = rel / f"MemAudit-Lite-{APP_VERSION}-win64.zip"
         with zipfile.ZipFile(zpath, "w", compression=zipfile.ZIP_DEFLATED) as z:
             for p in sorted(target.rglob("*")):
                 if p.is_file():
-                    z.write(p, Path("MIA-lite") / p.relative_to(target))
+                    z.write(p, Path("MemAudit-Lite") / p.relative_to(target))
             z.writestr(
-                "启动 MIA-lite.bat",
-                '@echo off\r\nstart "" "%~dp0MIA-lite\\MIA-lite.exe"\r\n',
+                "启动 MemAudit-Lite.bat",
+                '@echo off\r\nstart "" "%~dp0MemAudit-Lite\\MemAudit-Lite.exe"\r\n',
             )
         print(f"zip: {zpath} ({zpath.stat().st_size / 1e6:.1f} MB)")
     return 0

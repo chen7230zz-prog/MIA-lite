@@ -8,6 +8,6 @@
     "dataset": "longmemeval",
     "question_type": "single-session-user",
     "source_query_id": "c5e8278d",
-    "note": "Exported from the MIA-lite primary benchmark; candidate labels are silver labels."
+    "note": "Exported from the MemAudit-Lite primary benchmark; candidate labels are silver labels."
   }
 }

@@ -1,4 +1,4 @@
-"""Input loading, normalisation and validation for MIA-lite.
+"""Input loading, normalisation and validation for MemAudit-Lite.
 
 Canonical inputs
 ----------------
@@ -160,6 +160,7 @@ def parse_dialog(
     time_raw = _first(
         obj,
         "time_reference",
+        "reference_time",
         "current_time",
         "time_base",
         "question_time",
@@ -174,7 +175,7 @@ def parse_dialog(
                     "error",
                     "invalid_time_reference",
                     "dialog must contain a parseable time_reference "
-                    "(alias: current_time / time_base / question_time / question_date)",
+                    "(alias: reference_time / current_time / time_base / question_time / question_date)",
                     "$.time_reference",
                 )
             ],
@@ -201,6 +202,16 @@ def parse_dialog(
     seen_turn_ids: set[str] = set()
     for idx, raw in enumerate(raw_messages):
         path = f"$.messages[{idx}]"
+        if isinstance(raw, str):
+            turns.append(
+                DialogTurn(
+                    turn_id=f"t{idx + 1:04d}",
+                    speaker="context",
+                    text=raw,
+                    timestamp=None,
+                )
+            )
+            continue
         if not isinstance(raw, dict):
             raise InputValidationError(
                 [ValidationIssue("error", "turn_type", "each message must be an object", path)]

@@ -1,4 +1,4 @@
-"""Loaders for the three MIA-lite source datasets.
+"""Loaders for the three MemAudit-Lite source datasets.
 
 Only the raw JSON files shipped under ``data/raw/`` are read; no network access
 is performed.  Each loader returns plain Python objects whose structure mirrors

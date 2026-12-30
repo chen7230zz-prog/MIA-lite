@@ -1,6 +1,6 @@
-# MIA-lite 记忆筛选审计报告
+# MemAudit-Lite 记忆筛选审计报告
 
-> 审计编号：`mia-116dbd2f7bd9` ｜ 生成时间：2026-12-29T09:39:58+00:00 ｜ 模式：离线、无模型调用 ｜ 排序方法：MIA-lite
+> 审计编号：`mia-116dbd2f7bd9` ｜ 生成时间：2026-12-30T04:03:31+00:00 ｜ 模式：离线、无模型调用 ｜ 排序方法：MemAudit-Lite
 
 本报告对 **20** 条候选记忆执行了“关键词重叠 + 时间衰减”复合评分，在 Token 预算 **200** 与条数上限 **10** 下选入 **4** 条，使用 **200** Token（利用率 **100.0%**）。每条候选的评分构成、Token 占用、排序位置和淘汰原因均可在下文与 `audit_result.json` 中逐条核对。
 
@@ -9,7 +9,7 @@
 | 项目 | 内容 |
 | :--- | :--- |
 | 审计编号 | `mia-116dbd2f7bd9` |
-| 生成时间 (UTC) | 2026-12-29T09:39:58+00:00 |
+| 生成时间 (UTC) | 2026-12-30T04:03:31+00:00 |
 | 对话编号 | lme_c5e8278d |
 | 查询编号 | lme_0001 |
 | 当前问题 | What was my last name before I changed it? |
@@ -17,11 +17,11 @@
 | 对话轮数 | 0 |
 | 候选记忆数 | 20 |
 | 输入文件 | E:\\毕业论文\\程序\\reports\\审计报告样例\\data\\dialog.json / E:\\毕业论文\\程序\\reports\\审计报告样例\\data\\memory.json |
-| 输入 SHA-256 | dialog=17f1b92190a936e92c7d85c1f818d6587a1cee5fc756f354ec62e84bb4f82159; memory=a5255ceaef43fb3d5a4e3583a1946c6c78b89670b0efd2e38173d9e68fe3da1c |
+| 输入 SHA-256 | dialog=2dca213c3e318691d1ffdc680a5efbe08e2f71197b8db2222ec7749937e0d7d9; memory=a5255ceaef43fb3d5a4e3583a1946c6c78b89670b0efd2e38173d9e68fe3da1c |
 | Token 计数器 | tiktoken (cl100k_base); tiktoken 0.14.0 |
 | 评分参数 | α=0.8, β=0.2, H=30.0 天, keyword_mode=overlap |
 | 预算 / 条数上限 | B=200, K=10 |
-| 运行耗时 | 838.39 ms |
+| 运行耗时 | 281.70 ms |
 | 运行环境 | Python 3.12.14; Windows-11-10.0.22631-SP0 |
 
 ## 2 筛选概览
@@ -134,4 +134,4 @@ python -m mia_lite audit --dialog E:\毕业论文\程序\reports\审计报告样
 - 报告中的 Token 数只统计候选记忆文本，不含系统提示词、当前问题与模板。
 - 若记忆缺少 `created_at` 或时间晚于时间基准，$T_i=0$；此时排序主要由关键词分数决定，不能据此推断记忆本身失效。
 
-*MIA-lite 1.0.0 · 审计编号 mia-116dbd2f7bd9*
+*MemAudit-Lite 1.0.0 · 审计编号 mia-116dbd2f7bd9*

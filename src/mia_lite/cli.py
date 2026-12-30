@@ -1,11 +1,13 @@
-"""Command-line interface for MIA-lite."""
+"""Command-line interface for MemAudit-Lite."""
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
 from . import __version__
+from . import assistant, desktop_ai
 from .audit import audit_files
 from .config import ConfigError, load_config
 from .schema import InputValidationError
@@ -140,19 +142,111 @@ def cmd_demo(args: argparse.Namespace) -> int:
 
 
 def cmd_version(_: argparse.Namespace) -> int:
-    print(f"MIA-lite {__version__}")
+    print(f"MemAudit-Lite {__version__}")
+    return 0
+
+
+def cmd_desktop_ai(args: argparse.Namespace) -> int:
+    result = desktop_ai.detect_desktop_ai()
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+    else:
+        print(desktop_ai.summary_text(result))
+    return 0
+
+
+def cmd_ask(args: argparse.Namespace) -> int:
+    """Execute parsed commands without opening the window (for scripts/AI)."""
+    from . import workbench
+
+    state: dict[str, object] = {
+        "method": "mia_lite",
+        "budget": 200,
+        "top_k": 10,
+        "alpha": 0.8,
+        "half_life": 30.0,
+        "query_id": None,
+        "payload": None,
+    }
+    actions = assistant.parse_commands(args.text)
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    last_payload = None
+    for item in actions:
+        action = item.get("action")
+        if action == "detect":
+            print(desktop_ai.summary_text(desktop_ai.detect_desktop_ai()))
+        elif action == "help":
+            print(assistant.HELP)
+        elif action == "method":
+            state["method"] = item["method"]
+            print(f"method={item['method']}")
+        elif action == "budget":
+            state["budget"] = int(item["value"])
+            print(f"B={state['budget']}")
+        elif action == "topk":
+            state["top_k"] = int(item["value"])
+            print(f"K={state['top_k']}")
+        elif action == "alpha":
+            state["alpha"] = float(item["value"])
+            print(f"alpha={state['alpha']}")
+        elif action == "half_life":
+            state["half_life"] = float(item["value"])
+            print(f"H={state['half_life']}")
+        elif action in {"query", "audit"}:
+            if action == "query":
+                state["query_id"] = item["query_id"]
+            qid = state.get("query_id")
+            if qid:
+                payload = workbench.run_query_audit(
+                    str(qid),
+                    method=str(state["method"]),
+                    budget=int(state["budget"]),
+                    top_k=int(state["top_k"]),
+                    alpha=float(state["alpha"]),
+                    half_life=float(state["half_life"]),
+                )
+                last_payload = payload
+                ov = payload["overview"]
+                print(
+                    f"{qid}: method={payload['method_label']} selected={ov['n_selected']}/{ov['n_candidates']} "
+                    f"tokens={ov['tokens_used']}/{ov['budget']} utilization={ov['budget_utilization']*100:.1f}%"
+                )
+                (out_dir / "audit_report.md").write_text(payload.get("report_markdown", ""), encoding="utf-8")
+                (out_dir / "audit_result.json").write_text(
+                    json.dumps({k: v for k, v in payload.items() if k not in {"report_markdown", "report_html"}}, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+                (out_dir / "audit_report.html").write_text(payload.get("report_html", ""), encoding="utf-8")
+                print(f"written: {out_dir / 'audit_report.md'}, {out_dir / 'audit_result.json'}")
+            else:
+                print("No query selected. Use a query id such as lme_0001, e.g. 'audit lme_0001'.")
+        elif action == "export":
+            if last_payload:
+                fmt = item.get("format", "md")
+                key = "report_markdown" if fmt == "md" else "report_html"
+                suffix = "md" if fmt == "md" else "html"
+                path = out_dir / f"assistant_audit.{suffix}"
+                path.write_text(last_payload.get(key, ""), encoding="utf-8")
+                print(f"exported: {path}")
+            else:
+                print("No audit result to export yet.")
+        elif action == "switch":
+            print(f"CLI does not switch tabs; requested: {item.get('tab')}")
+        elif action == "unknown":
+            print(f"unrecognized: {item.get('text')}")
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="mia-lite",
+        prog="mem-audit-lite",
         description=(
-            "MIA-lite: offline observability for dialogue-memory filtering. "
+            "MemAudit-Lite: offline observability for dialogue-memory filtering. "
             "Scores candidate memories, applies a Token budget and emits an audit report."
         ),
     )
-    parser.add_argument("--version", action="version", version=f"MIA-lite {__version__}")
+    parser.add_argument("--version", action="version", version=f"MemAudit-Lite {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_audit = sub.add_parser("audit", help="Run an audit on dialog.json + memory.json")
@@ -178,6 +272,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_ver = sub.add_parser("version", help="Print version")
     p_ver.set_defaults(func=cmd_version)
+
+    p_ai = sub.add_parser("desktop-ai", help="Detect AI clients and local model services on the desktop")
+    p_ai.add_argument("--json", action="store_true")
+    p_ai.set_defaults(func=cmd_desktop_ai)
+
+    p_ask = sub.add_parser("ask", help="Execute a Chinese/English command such as 'budget 300, audit lme_0001'")
+    p_ask.add_argument("text")
+    p_ask.add_argument("--out", default="reports/assistant")
+    p_ask.set_defaults(func=cmd_ask)
     return parser
 
 

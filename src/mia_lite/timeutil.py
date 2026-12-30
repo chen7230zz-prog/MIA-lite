@@ -1,4 +1,4 @@
-"""Time parsing and the exponential recency kernel used by MIA-lite."""
+"""Time parsing and the exponential recency kernel used by MemAudit-Lite."""
 from __future__ import annotations
 
 from datetime import UTC, datetime

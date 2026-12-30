@@ -103,7 +103,7 @@ def markdown_to_html(md_path: Path, html_path: Path) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MIA-lite：面向对话记忆筛选过程的轻量级可观测工具</title>
+<title>MemAudit-Lite：面向对话记忆筛选过程的轻量级可观测工具</title>
 <style>{REPORT_CSS}</style>
 </head>
 <body>

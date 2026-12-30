@@ -1,4 +1,4 @@
-"""Main comparison, ablation, and full-pool experiments for MIA-lite.
+"""Main comparison, ablation, and full-pool experiments for MemAudit-Lite.
 
 The module is deliberately explicit: every score comes from the same public
 functions used by the CLI, and every metric comes from ``evaluate_query``.

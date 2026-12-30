@@ -1,4 +1,4 @@
-"""Local service layer for the MIA-lite desktop workbench.
+"""Local service layer for the MemAudit-Lite desktop workbench.
 
 No HTTP server is involved: the PySide6 application calls these functions
 directly in-process.  The data loading, live audit and custom-audit logic are
@@ -101,7 +101,7 @@ def get_overview() -> dict[str, Any]:
         return {
             "data_ready": False,
             "meta": {
-                "title": "MIA-lite",
+                "title": "MemAudit-Lite",
                 "subtitle": "面向对话记忆筛选过程的轻量级可观测工具",
                 "generated_at": None,
                 "message": "实验数据尚未生成。请先运行 scripts/run_all.py。",

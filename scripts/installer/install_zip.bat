@@ -1,9 +1,9 @@
 @echo off
 setlocal EnableExtensions
 set "SRC=%~dp0"
-set "DEST=%LOCALAPPDATA%\Programs\MIA-lite"
+set "DEST=%LOCALAPPDATA%\Programs\MemAudit-Lite"
 
-taskkill /IM MIA-lite.exe /F >nul 2>nul
+taskkill /IM MemAudit-Lite.exe /F >nul 2>nul
 if exist "%DEST%" rmdir /S /Q "%DEST%"
 mkdir "%DEST%" >nul 2>nul
 
@@ -19,5 +19,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-start "" "%DEST%\MIA-lite.exe"
+start "" "%DEST%\MemAudit-Lite.exe"
 exit /b 0

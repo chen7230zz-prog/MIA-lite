@@ -1,4 +1,4 @@
-"""Deterministic dataset-specific timestamp parsing for the MIA-lite benchmark.
+"""Deterministic dataset-specific timestamp parsing for the MemAudit-Lite benchmark.
 
 All returned datetimes are timezone-aware UTC.  Every parser returns ``None``
 instead of guessing when a value cannot be interpreted; callers convert

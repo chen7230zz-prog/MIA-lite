@@ -1,16 +1,18 @@
-# MIA-lite：面向对话记忆筛选过程的轻量级可观测工具
+# MemAudit-Lite：大语言模型对话系统记忆注入审计工具设计与实现
 
-MIA-lite 是一个离线审计与评测工具，用于记录对话记忆候选的评分构成、Token 消耗、排序位置、入选状态与淘汰原因。仓库包含桌面程序、算法库、三数据集评测基准、对照实验、统计结果、论文与复现脚本。
+MemAudit-Lite 是一个离线审计与评测工具，用于记录对话记忆候选的评分构成、Token 消耗、排序位置、入选状态与淘汰原因。仓库包含桌面程序、算法库、三数据集评测基准、对照实验、统计结果、论文与复现脚本。
 
 工具使用关键词重叠与时间衰减的复合评分对候选记忆排序，在 Token 预算和条数上限下执行贪心装入，并为每条候选记录评分构成、Token 消耗、排名、入选或淘汰原因。程序为 PySide6 桌面应用，不启动 Web 服务，不调用在线模型。
 
 ## 1. 运行
 
-Windows 10/11 x64 可从 [Release v1.1.0](https://github.com/chen7230zz-prog/MIA-lite/releases/tag/v1.1.0) 下载 `MIA-lite-1.1.0-Setup.zip`，完整解压后双击 `安装 MIA-lite.bat`；脚本会把程序安装到当前用户目录并创建桌面与开始菜单快捷方式，随后自动启动。便携包 `MIA-lite-1.1.0-win64.zip` 解压后，双击 `启动 MIA-lite.bat` 或 `MIA-lite/MIA-lite.exe` 即可运行，无需安装 Python。程序以目录版分发，`MIA-lite.exe` 依赖同目录下的运行库与数据文件；首次启动若被 SmartScreen 提示，核对文件来源后选择“更多信息 → 仍要运行”。
+Windows 10/11 x64 可从 [Release v1.1.0](https://github.com/chen7230zz-prog/MemAudit-Lite/releases/tag/v1.1.0) 下载 `MemAudit-Lite-1.1.0-Setup.zip`，完整解压后双击 `安装 MemAudit-Lite.bat`；脚本会把程序安装到当前用户目录并创建桌面与开始菜单快捷方式，随后自动启动。便携包 `MemAudit-Lite-1.1.0-win64.zip` 解压后，双击 `启动 MemAudit-Lite.bat` 或 `MemAudit-Lite/MemAudit-Lite.exe` 即可运行，无需安装 Python。程序以目录版分发，`MemAudit-Lite.exe` 依赖同目录下的运行库与数据文件；首次启动若被 SmartScreen 提示，核对文件来源后选择“更多信息 → 仍要运行”。
 
-从源码运行：
+从源码运行（`main.py` 默认审计 `data/dialog.json` 与 `data/memory.json`）：
 
 ```powershell
+.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe main.py desktop-ai
 .\.venv\Scripts\python.exe -m app.main
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe scripts\check_repro.py
@@ -21,7 +23,7 @@ Windows 10/11 x64 可从 [Release v1.1.0](https://github.com/chen7230zz-prog/MIA
 
 ## 2. 程序界面
 
-主窗口采用 Qt 标准布局：菜单栏、工具栏、五个页签和状态栏。
+主窗口采用 Qt 标准布局：菜单栏、工具栏、六个页签和状态栏。
 
 | 页签 | 内容 |
 |---|---|
@@ -30,6 +32,7 @@ Windows 10/11 x64 可从 [Release v1.1.0](https://github.com/chen7230zz-prog/MIA
 | 参数与成本 | α×H 网格消融、单因素对照、关键词变体；CPU 运行成本表与成本—精度散点 |
 | 数据与标注 | 数据集构成、候选池规模、0/1/2 标签分布、查询浏览器 |
 | 文档与结果 | 论文与数据文件清单；文件说明与 README；测试与复现状态 |
+| AI 联动 | 识别当前桌面 AI 客户端与本地模型服务；用中文指令实时切换页签、选择查询、设置方法/B/K/α/H、审计与导出 |
 
 快捷键：`Ctrl+O` 打开输入文件，`Ctrl+E` 导出当前审计，`Ctrl+1`–`Ctrl+5` 切换页签，`Ctrl+Q` 退出。
 
@@ -43,7 +46,7 @@ Windows 10/11 x64 可从 [Release v1.1.0](https://github.com/chen7230zz-prog/MIA
 
 主基准共 200 题（LoCoMo 50、LongMemEval-S 100、PerLTQA v2 50），每题 20 条候选，共 4,000 对；各题完整候选池为 232–2,308 条，全池共 260,690 对。标签采用证据可追溯的银标准：`evidence_grounded_silver_v1`，0/1/2 的数量为 2,728/533/739。主集 20 条由直接证据、同会话上下文、BM25 高排名负例与随机候选组成。
 
-对照方法为 Random、Recency、Keyword、BM25、Contriever、BGE-M3 与 MIA-lite。主实验使用 5 折交叉验证，MIA-lite 与 BM25 的参数只在训练折选择；评价指标包括 Precision@10、Recall@10、nDCG@10（定义见论文）、预算利用率、相关记忆淘汰率和不相关入选比例。统计检验为双侧 Wilcoxon 符号秩检验、Cliff's δ、1,000 次 bootstrap 95% 置信区间与 Holm 校正。
+对照方法为 Random、Recency、Keyword、BM25、Contriever、BGE-M3 与 MemAudit-Lite。主实验使用 5 折交叉验证，MemAudit-Lite 与 BM25 的参数只在训练折选择；评价指标包括 Precision@10、Recall@10、nDCG@10（定义见论文）、预算利用率、相关记忆淘汰率和不相关入选比例。统计检验为双侧 Wilcoxon 符号秩检验、Cliff's δ、1,000 次 bootstrap 95% 置信区间与 Holm 校正。
 
 ## 4. 主要结果（B=200，K=10，n=200）
 
@@ -52,14 +55,14 @@ Windows 10/11 x64 可从 [Release v1.1.0](https://github.com/chen7230zz-prog/MIA
 | BGE-M3 | 0.635 ± 0.214 | 0.503 ± 0.242 | 0.661 ± 0.290 |
 | Contriever | 0.572 ± 0.222 | 0.483 ± 0.244 | 0.646 ± 0.300 |
 | BM25 | 0.441 ± 0.291 | 0.319 ± 0.257 | 0.442 ± 0.297 |
-| MIA-lite | 0.437 ± 0.258 | 0.343 ± 0.253 | 0.483 ± 0.307 |
+| MemAudit-Lite | 0.437 ± 0.258 | 0.343 ± 0.253 | 0.483 ± 0.307 |
 | Keyword | 0.419 ± 0.251 | 0.331 ± 0.260 | 0.471 ± 0.317 |
 | Random | 0.226 ± 0.080 | 0.254 ± 0.153 | 0.332 ± 0.164 |
 | Recency | 0.169 ± 0.230 | 0.179 ± 0.213 | 0.304 ± 0.349 |
 
-- 稠密检索的 nDCG@10 高于 MIA-lite：BGE-M3 高 0.197，Contriever 高 0.134（Holm p<0.001）。
-- MIA-lite 与 BM25 的主集 nDCG@10 差异不显著（Holm p=0.497）。在 LongMemEval-S 上 MIA-lite 为 0.493，高于 BM25 的 0.440；在 PerLTQA（0.322 对 0.431）和千级全池（0.308 对 0.385）上低于 BM25。
-- CPU 上 MIA-lite 评分与装入约 0.98 ms/查询；BM25 约 0.82 ms；Contriever 与 BGE-M3 缓存语料在线查询约 21.5 ms 与 70.0 ms，冷启动摊销约 2.38 s 与 2.49 s。完整审计约 25.5 ms。
+- 稠密检索的 nDCG@10 高于 MemAudit-Lite：BGE-M3 高 0.197，Contriever 高 0.134（Holm p<0.001）。
+- MemAudit-Lite 与 BM25 的主集 nDCG@10 差异不显著（Holm p=0.497）。在 LongMemEval-S 上 MemAudit-Lite 为 0.493，高于 BM25 的 0.440；在 PerLTQA（0.322 对 0.431）和千级全池（0.308 对 0.385）上低于 BM25。
+- CPU 上 MemAudit-Lite 评分与装入约 0.98 ms/查询；BM25 约 0.82 ms；Contriever 与 BGE-M3 缓存语料在线查询约 21.5 ms 与 70.0 ms，冷启动摊销约 2.38 s 与 2.49 s。完整审计约 25.5 ms。
 - 贪心装入相对评分目标的 DP 参照，平均损失 5.63%，中位 0.11%，P95 20.70%，Jaccard 0.649。DP 最优仅针对给定评分。
 - α×H 消融中 α=0.9、H=7 的 nDCG@10 为 0.439；IDF 与长度归一变体为 0.447，该变体为探索性结果，未做交叉验证和全池验证。
 
@@ -74,14 +77,14 @@ python scripts\check_repro.py
 python scripts\build_dashboard.py
 ```
 
-当前检查结果：pytest 113 项通过，覆盖率 78.9%；`scripts/check_repro.py` 31/31 项通过。GPU 未测量；人工双标与可用性被试研究未实施。
+当前检查结果：pytest 117 项通过，覆盖率 77.6%；`scripts/check_repro.py` 31/31 项通过。GPU 未测量；人工双标与可用性被试研究未实施。
 
 `run_all.py --skip-download` 依次处理数据构建、稠密分数、主实验、消融、全池、成本、统计、图表、论文和桌面数据。原始数据与模型权重因体积较大未收入仓库：`python scripts/download_data.py` 可获取数据并校验哈希；稠密模型需按 `results/dense/README.md` 放置在 `models/` 下。随机种子、文件哈希与运行清单记录在 `data/manifests/` 与各结果目录的 `run_manifest.json`。
 
 ## 6. 目录
 
 ```
-app/          PySide6 桌面程序（入口、主题、表格、图表与五个页签）
+app/          PySide6 桌面程序（入口、主题、表格、图表与六个页签）
 src/mia_lite/ 算法库：校验、分词、评分、装入、DP、BM25、审计、指标、统计、稠密、实验与数据管线
 scripts/      数据构建、实验、绘图、论文、程序打包与一致性检查
 tests/        pytest 测试
@@ -106,4 +109,4 @@ release/      安装包、目录版程序与压缩包（GitHub Release 资产）
 
 代码与原创文档采用 MIT 许可，见 `LICENSE`。LoCoMo、LongMemEval、PerLTQA 的归属、许可与再分发条件见 `NOTICE_DATA.md`；使用本仓库的数据或对照结果时，请同时引用相应数据集与检索方法原文。
 
-仓库：https://github.com/chen7230zz-prog/MIA-lite
+仓库：https://github.com/chen7230zz-prog/MemAudit-Lite

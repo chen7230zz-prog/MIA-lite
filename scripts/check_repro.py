@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Verify data/model/result reproducibility invariants for MIA-lite.
+"""Verify data/model/result reproducibility invariants for MemAudit-Lite.
 
 Checks are read-only.  Exit code 0 means all required invariants hold.
 """

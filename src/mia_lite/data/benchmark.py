@@ -1,4 +1,4 @@
-"""Reproducible benchmark builder for MIA-lite (docs/02 Section 4).
+"""Reproducible benchmark builder for MemAudit-Lite (docs/02 Section 4).
 
 The builder reads the raw datasets once, selects the 200 evaluation queries
 (100 LongMemEval-S + 50 LoCoMo + 50 PerLTQA v2), chunks every candidate pool,

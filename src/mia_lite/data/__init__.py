@@ -1,4 +1,4 @@
-"""Data pipeline for the MIA-lite benchmark (datasets, labels, annotation)."""
+"""Data pipeline for the MemAudit-Lite benchmark (datasets, labels, annotation)."""
 from __future__ import annotations
 
 from .annotation import (

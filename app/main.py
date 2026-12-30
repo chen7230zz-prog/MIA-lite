@@ -227,6 +227,8 @@ class MainWindow(QMainWindow):
 
     def _open_path(self, path: str | Path) -> None:
         p = Path(path)
+        if not p.is_absolute():
+            p = backend.ROOT / p
         if not p.exists():
             QMessageBox.information(self, "文件不存在", f"未找到：\n{p}")
             return

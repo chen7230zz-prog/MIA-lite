@@ -8,9 +8,11 @@ MemAudit-Lite 是一个离线审计与评测工具，用于记录对话记忆候
 
 Windows 10/11 x64 可从 [Release v1.2.0](https://github.com/chen7230zz-prog/MemAudit-Lite/releases/tag/v1.2.0) 下载 `MemAudit-Lite-1.2.0-Setup.zip`，也可使用本仓库 `release/` 下的同名文件；完整解压后双击 `安装 MemAudit-Lite.bat`，脚本会把程序安装到当前用户目录并创建桌面与开始菜单快捷方式，随后自动启动。便携包 `MemAudit-Lite-1.2.0-win64.zip` 解压后，双击 `启动 MemAudit-Lite.bat` 或 `MemAudit-Lite/MemAudit-Lite.exe` 即可运行，无需安装 Python。程序以目录版分发，`MemAudit-Lite.exe` 依赖同目录下的运行库与数据文件；首次启动若被 SmartScreen 提示，核对文件来源后选择“更多信息 → 仍要运行”。GitHub 上的 [Release v1.1.0](https://github.com/chen7230zz-prog/MemAudit-Lite/releases/tag/v1.1.0) 为上一版本快照。
 
-从源码运行（`main.py` 默认审计 `data/dialog.json` 与 `data/memory.json`）：
+从源码运行需要 Python 3.11 或更高版本（本机实测 3.12.14）。首次使用先建虚拟环境并安装依赖（`main.py` 默认审计 `data/dialog.json` 与 `data/memory.json`）：
 
 ```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py
 .\.venv\Scripts\python.exe main.py desktop-ai
 .\.venv\Scripts\python.exe -m app.main
@@ -19,7 +21,7 @@ Windows 10/11 x64 可从 [Release v1.2.0](https://github.com/chen7230zz-prog/Mem
 .\.venv\Scripts\python.exe scripts\build_exe.py --clean
 ```
 
-依赖与版本见 `requirements.txt` 和 `results/cost/environment.json`。实验环境为 Python 3.12.14、PySide6 6.12、CPU PyTorch 2.16.0。
+依赖与版本见 `requirements.txt` 和 `results/cost/environment.json`。实验环境为 Python 3.12.14、PySide6 6.12.1、PyInstaller 6.22.3、CPU PyTorch 2.16.0。
 
 `main.py` 默认输出 `reports/audit_report.md` 与 `reports/audit_result.json`。加 `--reject-data-anomalies` 可启用严格模式，把时间异常候选记为 `data_anomaly`；主实验默认不启用该选项。`python main.py desktop-ai` 查看当前桌面 AI 检测结果，`python main.py ask "用 BM25，预算 300，审计 lme_0001"` 可用自然语言指令直接执行审计。
 
@@ -82,14 +84,14 @@ Windows 10/11 x64 可从 [Release v1.2.0](https://github.com/chen7230zz-prog/Mem
 
 ```powershell
 . .\.venv\Scripts\Activate.ps1
-python scripts\run_all.py --skip-download
+python scripts\download_data.py          # 首次使用：下载并校验原始数据
+python scripts\run_all.py --skip-download # 已准备原始数据；未放置稠密模型时加 --skip-dense
 python scripts\check_repro.py
-python scripts\build_dashboard.py
 ```
 
-当前检查结果：pytest 133 项通过，覆盖率 79.6%；`scripts/check_repro.py` 31/31 项通过。GPU 未测量；人工双标与可用性被试研究未实施。
+`run_all.py` 现在会先用 pytest（含覆盖率与 JUnit）运行测试，再生成论文与桌面数据，最后在完整运行（非 `--quick`/`--limit`）时执行 `check_repro.py`；测试失败会使流程返回非零。当前检查结果：pytest 139 项通过，覆盖率 79.7%，`check_repro.py` 31/31。
 
-`run_all.py --skip-download` 依次处理数据构建、稠密分数、主实验、消融、全池、成本、统计、图表、论文和桌面数据。原始数据与模型权重因体积较大未收入仓库：`python scripts/download_data.py` 可获取数据并校验哈希；稠密模型需按 `results/dense/README.md` 放置在 `models/` 下。随机种子、文件哈希与运行清单记录在 `data/manifests/` 与各结果目录的 `run_manifest.json`。
+`run_all.py --skip-download` 依次处理数据构建、稠密分数、主实验、消融、全池、成本、统计、图表、测试、论文和桌面数据。原始数据与模型权重因体积较大未收入仓库：`python scripts/download_data.py` 可获取数据并校验哈希；稠密模型需按 `results/dense/README.md` 放置在 `models/` 下，否则请使用 `--skip-dense`（会跳过稠密编码与成本步骤）。随机种子、文件哈希与运行清单记录在 `data/manifests/` 与 `results/main/`、`results/fullpool/` 的 `run_manifest.json`；其他结果目录见各自摘要文件。
 
 ## 6. 目录
 

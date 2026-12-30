@@ -3,11 +3,26 @@ from __future__ import annotations
 
 import importlib.metadata
 import math
+import os
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from pathlib import Path
 
 _CJK_CHAR_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+_RESOURCE_DIR = Path(__file__).resolve().parent / "resources"
+
+
+def configure_tiktoken_cache() -> None:
+    """Point tiktoken at the bundled encoding cache when no cache is configured."""
+    if "TIKTOKEN_CACHE_DIR" in os.environ or "DATA_GYM_CACHE_DIR" in os.environ:
+        return
+    bundled = _RESOURCE_DIR / "tiktoken"
+    if bundled.is_dir():
+        os.environ["TIKTOKEN_CACHE_DIR"] = str(bundled)
+
+
+configure_tiktoken_cache()
 
 
 class TokenizerUnavailable(RuntimeError):

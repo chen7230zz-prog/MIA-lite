@@ -61,6 +61,7 @@
 | `desktop_ai.py` | 识别当前桌面 AI 客户端窗口、进程与本机模型服务端口 |
 | `assistant.py` | 将中文/英文指令解析为页签、查询、参数、审计与导出动作 |
 | `cli.py`、`__main__.py` | 命令行入口：`audit`、`validate`、`demo`、`version` |
+| `resources/` | 中英文停用词表与随包 `tiktoken` `cl100k_base` 编码缓存，保证离线精确计数 |
 
 `src/mia_lite/data/`：
 
@@ -109,6 +110,7 @@
 | `test_realtime.py` | 实时工作器暂停/继续/停止/错误处理；实时页运行、暂停、导出与跨页跳转 |
 | `test_assistant.py` | 桌面 AI 识别与中文指令解析（含开始/暂停/继续/停止实时审计） |
 | `test_dispatch.py` | AI 指令分发：帮助、切页、参数设置、单题审计、导出、实时审计控制与暂停回退 |
+| `test_resources.py` | 停用词、随包 tiktoken 缓存、打包资源与依赖元数据检查 |
 
 ## `configs/`、`data/` 与 `results/`
 

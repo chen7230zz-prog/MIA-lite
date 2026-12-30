@@ -7,6 +7,7 @@ from pathlib import Path
 from mia_lite.audit import audit_dicts, audit_files
 from mia_lite.cli import main
 from mia_lite.config import config_from_dict
+from mia_lite.report import render_audit_html, render_audit_markdown
 from mia_lite.selection import (
     REASON_BUDGET,
     REASON_K_CAP,
@@ -198,3 +199,27 @@ def test_cli_validate(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "dialog OK" in out and "memory OK" in out
     assert "missing_created_at" in out
+
+
+def test_reports_escape_memory_html():
+    dialog = {
+        "conversation_id": "c",
+        "query_id": "q",
+        "question": "What did Alice save?",
+        "time_reference": "2024-01-10T00:00:00Z",
+        "messages": [],
+    }
+    payload = '<img src=x onerror="alert(1)"> & Alice saved the note.'
+    memory = {
+        "memories": [
+            {"memory_id": "m1", "text": payload, "created_at": "2024-01-09T00:00:00Z"}
+        ]
+    }
+    result = audit_dicts(dialog, memory)
+    md = render_audit_markdown(result)
+    html = render_audit_html(result)
+    assert "<img src=x" not in md
+    assert "<img src=x" not in html
+    assert "&lt;img src=x" in md
+    assert "&lt;img src=x" in html
+    assert "&amp; Alice" in md

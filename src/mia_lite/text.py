@@ -237,6 +237,9 @@ def escape_markdown_cell(text: str) -> str:
     """Escape a value for use inside a Markdown table cell."""
     return (
         str(text)
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
         .replace("\\", "\\\\")
         .replace("|", "\\|")
         .replace("\r", " ")

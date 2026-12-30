@@ -49,7 +49,10 @@ pydantic==2.14.4
 pydantic_core==2.50.5
 Pygments==2.21.1
 pypandoc_binary==1.17
+PyInstaller==6.22.3
+pyinstaller-hooks-contrib==2026.11
 pyparsing==3.3.4
+PySide6==6.12.1
 pytest==9.2.0
 pytest-cov==7.1.0
 python-dateutil==4.0.0

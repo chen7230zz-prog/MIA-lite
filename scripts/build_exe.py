@@ -52,6 +52,7 @@ def main() -> int:
 
     adds: list[str] = []
     adds += add("app/assets", "app/assets")
+    adds += add("src/mia_lite/resources", "mia_lite/resources")
     for rel, dest in [
         ("results/dashboard.json", "results"),
         ("results/report", "results/report"),

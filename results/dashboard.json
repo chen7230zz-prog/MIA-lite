@@ -3,8 +3,8 @@
   "meta": {
     "title": "MemAudit-Lite",
     "subtitle": "面向对话记忆筛选过程的轻量级可观测工具",
-    "generated_at": "2026-12-30T04:20:05+00:00",
-    "version": "1.0.0",
+    "generated_at": "2026-12-30T07:13:20+00:00",
+    "version": "1.2.0",
     "n_queries": 200,
     "n_pairs": 4000,
     "n_datasets": 3,
@@ -8539,7 +8539,7 @@
       "path": "/reports/文档索引.md",
       "kind": "md",
       "exists": true,
-      "size": 1795
+      "size": 1822
     },
     {
       "id": "paper_pdf",
@@ -8547,7 +8547,7 @@
       "path": "/reports/论文.pdf",
       "kind": "pdf",
       "exists": true,
-      "size": 2662503
+      "size": 2668443
     },
     {
       "id": "paper_docx",
@@ -8555,7 +8555,7 @@
       "path": "/reports/论文.docx",
       "kind": "docx",
       "exists": true,
-      "size": 1816247
+      "size": 1816865
     },
     {
       "id": "audit_sample_html",
@@ -8579,7 +8579,7 @@
       "path": "/reports/实验数据汇总.xlsx",
       "kind": "xlsx",
       "exists": true,
-      "size": 1926336
+      "size": 1926337
     },
     {
       "id": "project_checklist",
@@ -8587,7 +8587,7 @@
       "path": "/reports/项目清单.md",
       "kind": "md",
       "exists": true,
-      "size": 6169
+      "size": 6611
     },
     {
       "id": "annotation_manual",
@@ -8603,7 +8603,7 @@
       "path": "/reports/质量与复现清单.md",
       "kind": "md",
       "exists": true,
-      "size": 9386
+      "size": 10657
     },
     {
       "id": "readme",
@@ -8611,7 +8611,7 @@
       "path": "/README.md",
       "kind": "md",
       "exists": true,
-      "size": 9009
+      "size": 12280
     },
     {
       "id": "usability_protocol",
@@ -8635,7 +8635,7 @@
       "path": "/docs/02_系统设计与契约.md",
       "kind": "md",
       "exists": true,
-      "size": 15668
+      "size": 16010
     },
     {
       "id": "cost_notes",
@@ -8651,7 +8651,7 @@
       "path": "/docs/08_过程日志.md",
       "kind": "md",
       "exists": true,
-      "size": 4689
+      "size": 6288
     },
     {
       "id": "desktop_design",
@@ -8659,7 +8659,7 @@
       "path": "/docs/10_桌面应用设计.md",
       "kind": "md",
       "exists": true,
-      "size": 2592
+      "size": 5981
     },
     {
       "id": "data_ethics",

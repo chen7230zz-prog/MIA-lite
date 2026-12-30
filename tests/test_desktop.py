@@ -194,3 +194,18 @@ def test_about_includes_contact_and_no_paper(window, qapp, monkeypatch):
     assert "chen7230zz@gmail.com" in captured["text"]
     assert "论文" not in captured["text"]
 
+
+def test_open_relative_document_resolves_project_root(window, qapp, monkeypatch):
+    opened: list[str] = []
+    missing: list[str] = []
+    monkeypatch.setattr(
+        "app.main.QDesktopServices.openUrl",
+        lambda url: opened.append(url.toLocalFile()) or True,
+    )
+    monkeypatch.setattr(
+        "app.main.QMessageBox.information",
+        lambda *args, **kwargs: missing.append(str(args)),
+    )
+    window._open_path("docs/03_标注手册.md")
+    assert not missing
+    assert opened and Path(opened[0]).exists()

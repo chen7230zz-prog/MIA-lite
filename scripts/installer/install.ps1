@@ -33,7 +33,7 @@ $uninstallPath = Join-Path $Dest "uninstall.bat"
 $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MemAudit-Lite"
 New-Item -Path $key -Force | Out-Null
 Set-ItemProperty -Path $key -Name "DisplayName" -Value "MemAudit-Lite"
-Set-ItemProperty -Path $key -Name "DisplayVersion" -Value "1.1.0"
+Set-ItemProperty -Path $key -Name "DisplayVersion" -Value "1.2.0"
 Set-ItemProperty -Path $key -Name "Publisher" -Value "MemAudit-Lite"
 Set-ItemProperty -Path $key -Name "InstallLocation" -Value $Dest
 Set-ItemProperty -Path $key -Name "DisplayIcon" -Value "$exe,0"

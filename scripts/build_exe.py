@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 
 
 def add(src: str, dest: str) -> list[str]:
@@ -28,13 +28,15 @@ def add(src: str, dest: str) -> list[str]:
     return ["--add-data", f"{p};{dest}"]
 
 
-QUICK_START = """MemAudit-Lite 1.1.0（Windows x64）
+QUICK_START = """MemAudit-Lite 1.2.0（Windows x64）
 
 1. 双击 MemAudit-Lite.exe 启动程序；无需 Python，不启动网络服务。
-2. 窗口顶部为菜单栏、工具栏与五个页签：审计、方法比较、参数与成本、数据与标注、文档与结果。
-3. 审计页可切换查询、方法、B、K、α、H；点击候选行查看评分构成与淘汰原因。
-4. 文件 → 打开审计输入：选择 dialog.json 与 memory.json 可运行离线审计。
-5. 首次启动如被 SmartScreen 提示，请核对来源后选择“更多信息 → 仍要运行”。
+2. 窗口顶部为菜单栏、工具栏与七个页签：审计、实时审计、方法比较、参数与成本、数据与标注、文档与结果、AI 联动。
+3. 审计页切换查询、方法、B、K、α、H 后立即重算；可点击“暂停实时重算”冻结自动刷新，“继续实时重算”恢复。
+4. 实时审计页选择范围与节流间隔后点击“开始实时审计”，逐题流式输出指标与趋势图；可随时“暂停”“继续”“停止”，并导出 CSV。
+5. 文件 → 打开审计输入：选择 dialog.json 与 memory.json 可运行离线审计。
+6. 帮助 → “使用说明与联系方式…”（F1）可查看完整使用方法；联系邮箱：chen7230zz@gmail.com。
+7. 首次启动如被 SmartScreen 提示，请核对来源后选择“更多信息 → 仍要运行”。
 
 数据：200 题，4,000 候选对；7 种方法；CPU 成本测量；主实验使用银标准标签。
 """

@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from .. import backend
-from ..theme import ACCENT, DANGER, INK, MUTED, SUCCESS, WARN
+from ..theme import DANGER, MUTED, SUCCESS, WARN
 from ..widgets import KV, Metric, QueryList, divider, muted, section_label
 
 REASON_LABEL = {
@@ -69,6 +69,9 @@ class AuditView(QWidget):
         self._payload: dict[str, Any] | None = None
         self._custom = False
         self._current_query: dict[str, Any] | None = None
+        self._live_paused = False
+        self._pending_rerun = False
+        self._pending_query: dict[str, Any] | None = None
         self._build()
         self._populate_queries()
 
@@ -172,6 +175,9 @@ class AuditView(QWidget):
         bl.addWidget(self.alpha, 1, 1)
         bl.addWidget(self._ctl_label("半衰期 H"), 1, 2)
         bl.addWidget(self.half_life, 1, 3)
+        self.live_pause_btn = QPushButton("暂停实时重算")
+        self.live_pause_btn.setToolTip("暂停后，调整参数或切换查询不会立即重算；点击“继续实时重算”应用挂起的更改。")
+        bl.addWidget(self.live_pause_btn, 1, 4, 1, 2)
         bl.setColumnStretch(6, 1)
         cl.addWidget(params)
 
@@ -310,10 +316,14 @@ class AuditView(QWidget):
         # signals
         self.search.textChanged.connect(self._filter)
         self.dataset.currentIndexChanged.connect(self._filter)
-        self.query_list.query_changed.connect(self.load_query)
+        self.query_list.query_changed.connect(self._on_query_changed)
         for w in (self.method, self.budget, self.topk, self.alpha, self.half_life):
-            w.currentIndexChanged.connect(self._rerun) if isinstance(w, QComboBox) else w.valueChanged.connect(self._rerun)
+            if isinstance(w, QComboBox):
+                w.currentIndexChanged.connect(self._on_control_changed)
+            else:
+                w.valueChanged.connect(self._on_control_changed)
         self.method.currentIndexChanged.connect(self._sync_controls)
+        self.live_pause_btn.clicked.connect(self.toggle_live_pause)
         self.export_md.clicked.connect(lambda: self._export("md"))
         self.export_html.clicked.connect(lambda: self._export("html"))
 
@@ -342,14 +352,65 @@ class AuditView(QWidget):
         self.alpha.setToolTip(tip)
         self.half_life.setToolTip(tip)
 
+    def _on_control_changed(self, *_args) -> None:
+        if self._live_paused:
+            self._pending_rerun = True
+            self.status_message.emit("实时重算已暂停；参数更改已挂起，点击“继续实时重算”后应用。")
+            return
+        self._rerun()
+
+    def _on_query_changed(self, query: dict[str, Any]) -> None:
+        if self._live_paused:
+            self._pending_query = dict(query or {})
+            self._pending_rerun = True
+            qid = (query or {}).get("query_id", "")
+            self.status_message.emit(f"实时重算已暂停；已记录查询 {qid}，点击“继续实时重算”后载入。")
+            return
+        self._pending_query = None
+        self.load_query(query)
+
     def _rerun(self, *_args) -> None:
+        if self._live_paused:
+            self._pending_rerun = True
+            return
         if self._custom:
             return
         if self._current_query:
             self.load_query(self._current_query, keep_selection=False)
 
+    def _update_live_button(self) -> None:
+        self.live_pause_btn.setText("继续实时重算" if self._live_paused else "暂停实时重算")
+
+    def toggle_live_pause(self) -> None:
+        self.set_live_paused(not self._live_paused)
+
+    def set_live_paused(self, paused: bool, *, apply_pending: bool = True) -> None:
+        """Pause or resume the instant re-computation of the audit page."""
+        paused = bool(paused)
+        if paused == self._live_paused:
+            return
+        self._live_paused = paused
+        self._update_live_button()
+        if paused:
+            self.status_message.emit("实时重算已暂停；调整参数或切换查询将挂起，点击“继续实时重算”后应用。")
+            return
+        pending_query = self._pending_query
+        pending_rerun = self._pending_rerun
+        self._pending_query = None
+        self._pending_rerun = False
+        if apply_pending and pending_query:
+            self._pending_query = None
+            self.load_query(pending_query, keep_selection=False)
+        elif apply_pending and pending_rerun and self._current_query:
+            self.load_query(self._current_query, keep_selection=False)
+        self.status_message.emit("实时重算已恢复。")
+
     def load_query(self, query: dict[str, Any], *, keep_selection: bool = False) -> None:
         if not query or not query.get("query_id"):
+            return
+        if self._live_paused:
+            self._pending_query = dict(query)
+            self._pending_rerun = True
             return
         self._custom = False
         self._current_query = query
@@ -363,7 +424,7 @@ class AuditView(QWidget):
                 alpha=float(self.alpha.value()),
                 half_life=float(self.half_life.value()),
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - surface backend errors in the UI
             self.question.setText("无法运行审计")
             self.answer_label.setText(str(exc))
             self.status_message.emit(f"审计失败：{exc}")
@@ -547,7 +608,7 @@ class AuditView(QWidget):
 
             Path(path).write_text(text, encoding="utf-8")
             self.status_message.emit(f"已导出：{path}")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - surface backend errors in the UI
             QMessageBox.warning(self, "导出失败", str(exc))
 
     def export_snapshot(self, kind: str = "md") -> str | None:
@@ -559,7 +620,6 @@ class AuditView(QWidget):
         text = self._payload.get(key, "")
         if not text:
             return None
-        from pathlib import Path
 
         out_dir = backend.ROOT / "reports"
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -573,6 +633,7 @@ class AuditView(QWidget):
         import json
         from pathlib import Path
 
+        self.set_live_paused(False, apply_pending=False)
         try:
             dialog = json.loads(Path(dialog_path).read_text(encoding="utf-8"))
             memory = json.loads(Path(memory_path).read_text(encoding="utf-8"))
@@ -584,7 +645,7 @@ class AuditView(QWidget):
                 alpha=float(self.alpha.value()),
                 half_life=float(self.half_life.value()),
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - surface backend errors in the UI
             QMessageBox.warning(self, "自定义审计失败", f"{type(exc).__name__}: {exc}")
             return
         self.show_custom(payload)

@@ -67,7 +67,9 @@ class AIView(QWidget):
         self.run_btn.clicked.connect(self._submit)
         row2.addWidget(self.run_btn)
         cl.addLayout(row2)
-        hint = muted("支持：识别当前桌面 AI、切换页签、选择查询、切换方法、设置 B/K/α/H、重新审计、导出 Markdown/HTML。")
+        hint = muted(
+            "支持：识别当前桌面 AI、切换页签、选择查询、切换方法、设置 B/K/α/H、开始/暂停/继续/停止实时审计、重新审计、导出 Markdown/HTML。"
+        )
         hint.setWordWrap(True)
         cl.addWidget(hint)
         root.addWidget(cmd_box)

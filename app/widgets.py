@@ -1,7 +1,8 @@
 """Small reusable widgets for the desktop program."""
 from __future__ import annotations
 
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
@@ -11,11 +12,10 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QSizePolicy,
-    QVBoxLayout,
     QWidget,
 )
 
-from .theme import FONT_CN, FONT_MONO
+from .theme import FONT_CN
 
 
 def section_label(text: str) -> QLabel:
@@ -62,6 +62,9 @@ class Metric(QWidget):
         if hint:
             self.hint.setText(hint)
             self.hint.setVisible(True)
+        else:
+            self.hint.setText("")
+            self.hint.setVisible(False)
 
 
 class QueryList(QListWidget):

@@ -25,30 +25,35 @@ from PySide6.QtWidgets import (
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from app import backend
-    from app.dispatch import TAB_KEYS, run_ai_command
+    from app.dispatch import run_ai_command
+    from app.help import CONTACT_EMAIL, HelpDialog
     from app.theme import apply_theme
     from app.views.ablation import AblationView
     from app.views.ai import AIView
     from app.views.audit import AuditView
     from app.views.compare import CompareView
     from app.views.data import DataView
+    from app.views.realtime import RealtimeView
     from app.views.reports import ReportsView
 else:
     from . import backend
-    from .dispatch import TAB_KEYS, run_ai_command
+    from .dispatch import run_ai_command
+    from .help import CONTACT_EMAIL, HelpDialog
     from .theme import apply_theme
     from .views.ablation import AblationView
     from .views.ai import AIView
     from .views.audit import AuditView
     from .views.compare import CompareView
     from .views.data import DataView
+    from .views.realtime import RealtimeView
     from .views.reports import ReportsView
 
 APP_NAME = "MemAudit-Lite"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 
 PAGES = [
     ("audit", "审计", "audit", "", "逐条查看候选记忆的评分、Token 与淘汰原因"),
+    ("realtime", "实时审计", "realtime", "", "流式批量审计，实时指标与趋势图，可随时暂停/继续/停止"),
     ("compare", "方法比较", "compare", "", "统一基准下的排序、预算与统计检验"),
     ("ablation", "参数与成本", "ablation", "", "参数敏感性、运行成本与 Token 口径"),
     ("data", "数据与标注", "data", "", "数据集构成、银标准标签与查询浏览"),
@@ -105,12 +110,14 @@ class MainWindow(QMainWindow):
             self._actions[key] = act
 
         m_help = mb.addMenu("帮助")
+        a_help = QAction("使用说明与联系方式…", self)
+        a_help.setShortcut(QKeySequence("F1"))
+        a_help.triggered.connect(self.show_help)
+        m_help.addAction(a_help)
+        m_help.addSeparator()
         a_readme = QAction("打开 README", self)
         a_readme.triggered.connect(lambda: self._open_path(backend.ROOT / "README.md"))
         m_help.addAction(a_readme)
-        a_report = QAction("打开论文", self)
-        a_report.triggered.connect(lambda: self._open_path(backend.resolve("reports/论文.pdf")))
-        m_help.addAction(a_report)
         a_index = QAction("打开文件说明", self)
         a_index.triggered.connect(lambda: self._open_path(backend.ROOT / "FILE_INDEX.md"))
         m_help.addAction(a_index)
@@ -138,6 +145,7 @@ class MainWindow(QMainWindow):
         tabs.setTabPosition(QTabWidget.TabPosition.North)
         tabs.setUsesScrollButtons(False)
         self._views["audit"] = AuditView()
+        self._views["realtime"] = RealtimeView()
         self._views["compare"] = CompareView()
         self._views["ablation"] = AblationView()
         self._views["data"] = DataView()
@@ -150,6 +158,8 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(tabs)
 
         self._views["audit"].status_message.connect(self._status)
+        self._views["realtime"].status_message.connect(self._status)
+        self._views["realtime"].open_query_requested.connect(self.open_query)
         self._views["reports"].status_message.connect(self._status)
         self._views["data"].open_query_requested.connect(self.open_query)
         self._views["data"].open_document_requested.connect(self._open_path)
@@ -184,6 +194,7 @@ class MainWindow(QMainWindow):
     def open_query(self, query_id: str) -> None:
         self._switch("audit")
         audit = self._views["audit"]
+        audit.set_live_paused(False, apply_pending=False)
         audit.search.clear()
         audit.dataset.setCurrentIndex(0)
         if not audit.query_list.select_query(query_id):
@@ -212,6 +223,7 @@ class MainWindow(QMainWindow):
         for line in log:
             ai.append_log(line)
         self.statusBar().showMessage("AI 指令已执行", 6000)
+        return log
 
     def _open_path(self, path: str | Path) -> None:
         p = Path(path)
@@ -230,8 +242,13 @@ class MainWindow(QMainWindow):
             "面向对话记忆筛选过程的轻量级可观测工具<br><br>"
             f"数据：{meta.get('n_queries', 0)} 题，{meta.get('n_pairs', 0):,} 候选对，{meta.get('n_methods', 0)} 种方法<br>"
             "运行方式：本地离线桌面程序（PySide6），不启动网络服务。<br><br>"
-            "主实验标签为证据可追溯的银标准标签；人工双标与可用性被试尚未实施。详见随附论文。",
+            f"联系方式：{CONTACT_EMAIL}<br>"
+            "主实验标签为证据可追溯的银标准标签；人工双标与可用性被试尚未实施。",
         )
+
+    def show_help(self) -> None:
+        dlg = HelpDialog(self)
+        dlg.exec()
 
     def _restore_state(self) -> None:
         s = QSettings("MemAudit-Lite", "MemAudit-Lite")
@@ -242,20 +259,51 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event) -> None:
         s = QSettings("MemAudit-Lite", "MemAudit-Lite")
         s.setValue("geometry", self.saveGeometry())
+        realtime = self._views.get("realtime")
+        if realtime is not None and hasattr(realtime, "shutdown"):
+            realtime.shutdown()
         super().closeEvent(event)
 
 
 def _capture(window: MainWindow, directory: Path) -> None:
+    import time
+
     from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    def pump(ms: int) -> None:
+        end = time.monotonic() + ms / 1000.0
+        while time.monotonic() < end:
+            QApplication.processEvents()
+            time.sleep(0.01)
 
     directory.mkdir(parents=True, exist_ok=True)
+    # Capture the realtime page mid-run while paused so the live counters,
+    # partial table and both charts are visible in one screenshot.
+    realtime = window._views["realtime"]
+    window._switch("realtime")
+    realtime.scope.setCurrentIndex(max(0, realtime.scope.findData("preview")))
+    realtime.interval.setValue(80)
+    realtime.start()
+    for _ in range(120):
+        pump(50)
+        if realtime.table.rowCount() >= 12 or not realtime.is_active():
+            break
+    if realtime.is_active():
+        realtime.pause()
+        pump(500)
+    window.grab().save(str(directory / "02_realtime.png"))
+    realtime.shutdown()
+    pump(250)
+    realtime.clear_results()
+
     mapping = [
         ("audit", "01_audit.png"),
-        ("compare", "02_compare.png"),
-        ("ablation", "03_ablation_cost.png"),
-        ("data", "04_data.png"),
-        ("reports", "05_reports.png"),
-        ("ai", "06_ai.png"),
+        ("compare", "03_compare.png"),
+        ("ablation", "04_ablation_cost.png"),
+        ("data", "05_data.png"),
+        ("reports", "06_reports.png"),
+        ("ai", "07_ai.png"),
     ]
     QTest.qWait(700)
     for key, name in mapping:

@@ -1,4 +1,4 @@
-MemAudit-Lite 1.1.0 安装说明
+MemAudit-Lite 1.2.0 安装说明
 
 1. 先把这个压缩包完整解压到一个文件夹。
 2. 双击“安装 MemAudit-Lite.bat”。

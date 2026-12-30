@@ -1,6 +1,6 @@
 # 文件说明
 
-版本：1.1.0（2026-12-30）。本文件列出仓库中各类文件的位置与用途；结果目录中的同名中间文件按实验批次组织，未逐一展开。
+版本：1.2.0（2026-12-30）。本文件列出仓库中各类文件的位置与用途；结果目录中的同名中间文件按实验批次组织，未逐一展开。
 
 ## 顶层
 
@@ -19,13 +19,16 @@
 
 | 文件 | 用途 |
 |---|---|
-| `app/main.py` | 程序入口；主窗口、菜单、工具栏、六个页签、状态栏、快捷键、截图与自检模式 |
+| `app/main.py` | 程序入口；主窗口、菜单、工具栏、七个页签、状态栏、快捷键、帮助入口、截图与自检模式 |
+| `app/help.py` | 使用说明与联系方式对话框（`F1`）及可复制的联系邮箱 |
+| `app/workers.py` | 实时批量审计后台工作器：逐题审计、暂停/继续/停止、错误报告与断点一致性 |
 | `app/backend.py` | 进程内数据访问：读取基准、稠密分数、论文路径，调用审计接口 |
 | `app/theme.py` | 浅色 Qt 调色板、样式表与图表配色 |
 | `app/widgets.py` | 查询列表、键值行、指标标签与分隔线 |
 | `app/dispatch.py` | 将 AI 指令解析结果分发到页签、查询、参数与导出动作 |
 | `app/charts.py` | QPainter 图表：预算折线、α×H 热力图、成本—精度散点 |
 | `app/views/audit.py` | 审计页：查询筛选、参数、筛选结果、候选表、详情、自定义 JSON、导出 |
+| `app/views/realtime.py` | 实时审计页：范围与方法、逐题流式结果、暂停/继续/停止、实时指标与趋势图、CSV 导出 |
 | `app/views/compare.py` | 方法比较页：主表、预算曲线、分数据集表、配对检验、预算明细 |
 | `app/views/ablation.py` | 参数与成本页：α×H 消融、单因素、关键词变体、成本表与散点 |
 | `app/views/data.py` | 数据与标注页：数据概览、标签分布、数据集表、查询浏览器 |
@@ -87,7 +90,8 @@
 | `build_report.py` | 由结果与 `reports/论文.md` 生成 HTML、DOCX、PDF 与数据汇总工作簿 |
 | `build_dashboard.py` | 生成桌面程序使用的 `results/dashboard.json` |
 | `build_exe.py` | 用 PyInstaller 生成目录版程序 `release/MemAudit-Lite/` 与便携压缩包 |
-| `build_setup_zip.py` | 生成 `release/MemAudit-Lite-1.1.0-Setup.zip` 安装包 |
+| `build_setup_zip.py` | 生成 `release/MemAudit-Lite-1.2.0-Setup.zip` 安装包 |
+| `build_source_zip.py` | 由 Git 跟踪文件与新增未忽略文件生成 `release/MemAudit-Lite-1.2.0-source.zip` 源码包 |
 | `installer/` | 安装包内的安装脚本、快捷方式/卸载脚本与安装说明 |
 | `run_all.py` | 按顺序执行数据、实验、图、论文与桌面数据步骤 |
 | `check_repro.py` | 检查哈希、数量与关键产物一致性 |
@@ -101,7 +105,10 @@
 | `test_audit.py`、`test_metrics_stats.py`、`test_analysis.py` | 审计、指标、统计、bootstrap 与 Holm |
 | `test_experiment.py`、`test_data_pipeline.py` | 实验流程、数据构建、标签、盲标与 κ |
 | `test_dense.py` | 稠密编码、池化、归一化与覆盖 |
-| `test_desktop.py` | 桌面程序页签、审计重算、自定义输入、表格与跨页跳转 |
+| `test_desktop.py` | 桌面程序七页签、审计实时重算与暂停、自定义输入、帮助与联系方式、表格与跨页跳转 |
+| `test_realtime.py` | 实时工作器暂停/继续/停止/错误处理；实时页运行、暂停、导出与跨页跳转 |
+| `test_assistant.py` | 桌面 AI 识别与中文指令解析（含开始/暂停/继续/停止实时审计） |
+| `test_dispatch.py` | AI 指令分发：帮助、切页、参数设置、单题审计、导出、实时审计控制与暂停回退 |
 
 ## `configs/`、`data/` 与 `results/`
 
@@ -138,7 +145,7 @@
 | `07_数据许可与伦理.md` | 数据许可、归属与使用边界 |
 | `08_过程日志.md` | 数据、实现与实验中的决定和偏差记录 |
 | `09_成本测评说明.md` | 计时口径、组件与结果解释 |
-| `10_桌面应用设计.md` | 桌面程序的界面结构、控件与配色说明 |
+| `10_桌面应用设计.md` | 桌面程序七个页签、实时审计与暂停语义、帮助与联系方式的说明 |
 
 ## `reports/` 与 `release/`
 
@@ -147,9 +154,9 @@
 - `reports/实验数据汇总.xlsx`：多工作表数据汇总。
 - `reports/项目清单.md`、`质量与复现清单.md`、`标注手册.md`：与 `docs/` 对应的副本。
 - `reports/文档索引.md`：`reports/` 目录说明。
-- `reports/figures/`、`reports/screenshots/`：图与界面截图。
+- `reports/figures/`、`reports/screenshots/`：实验图与八张程序界面截图（含实时审计暂停状态）。
 - `reports/_reference.docx`：DOCX 转换模板。
-- `release/MemAudit-Lite-1.1.0-Setup.zip`：Windows 安装包，安装目录版程序并创建桌面、开始菜单快捷方式（Release 主资产）。
+- `release/MemAudit-Lite-1.2.0-Setup.zip`：Windows 安装包，安装目录版程序并创建桌面、开始菜单快捷方式。
 - `release/MemAudit-Lite/`：目录版程序（`MemAudit-Lite.exe` 与运行库、数据文件）。
-- `release/MemAudit-Lite-1.1.0-win64.zip`：便携目录版压缩包，解压后运行 `启动 MemAudit-Lite.bat` 或 `MemAudit-Lite/MemAudit-Lite.exe`。
-- `release/MemAudit-Lite-1.1.0-source.zip`：源码包。
+- `release/MemAudit-Lite-1.2.0-win64.zip`：便携目录版压缩包，解压后运行 `启动 MemAudit-Lite.bat` 或 `MemAudit-Lite/MemAudit-Lite.exe`。
+- `release/MemAudit-Lite-1.2.0-source.zip`：源码包。

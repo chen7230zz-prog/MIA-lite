@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import math
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QBrush
+from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
-from .theme import ACCENT, BORDER, INK, MUTED, PANEL, SUBTLE, FONT_CN, FONT_MONO
+from .theme import ACCENT, FONT_CN, FONT_MONO, INK, MUTED, PANEL, SUBTLE
 
 GRID = "#d9d9d9"
 
@@ -31,15 +32,36 @@ class LineChart(QWidget):
         self._series: list[dict[str, Any]] = []
         self._title = ""
         self._y_label = ""
+        self._y_min = 0.0
+        self._y_max = 1.0
+        self._y_format = "{:.1f}"
         self._hover: tuple[float, float] | None = None
         self._points: list[tuple[QPointF, str, str, str]] = []
 
-    def set_data(self, x_labels: Sequence[str], series: Sequence[dict[str, Any]], title: str = "", y_label: str = "") -> None:
+    def set_data(
+        self,
+        x_labels: Sequence[str],
+        series: Sequence[dict[str, Any]],
+        title: str = "",
+        y_label: str = "",
+        *,
+        y_min: float = 0.0,
+        y_max: float = 1.0,
+        y_format: str = "{:.1f}",
+    ) -> None:
         self._x = list(x_labels)
         self._series = list(series)
         self._title = title
         self._y_label = y_label
+        self._y_min = float(y_min)
+        self._y_max = float(y_max) if y_max > y_min else float(y_min) + 1.0
+        self._y_format = y_format
         self.update()
+
+    def _y_pos(self, value: float, r: QRectF) -> float:
+        span = self._y_max - self._y_min
+        t = min(1.0, max(0.0, (float(value) - self._y_min) / span))
+        return r.bottom() - r.height() * t
 
     def _plot_rect(self) -> QRectF:
         return QRectF(58, 34 if self._title else 14, max(40, self.width() - 80), max(40, self.height() - 80))
@@ -61,19 +83,33 @@ class LineChart(QWidget):
             p.setFont(_font(9))
             p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "暂无数据")
             return
-        # y grid 0..1
+        # y grid in the configured [y_min, y_max] range
         p.setFont(_font(8))
         for i in range(5):
             y = r.bottom() - r.height() * i / 4.0
             p.setPen(QPen(QColor(GRID), 1))
             p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
             p.setPen(QColor(SUBTLE))
-            p.drawText(QRectF(6, y - 7, 44, 14), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, f"{i/4:.1f}")
+            tick = self._y_min + (self._y_max - self._y_min) * i / 4.0
+            p.drawText(
+                QRectF(6, y - 7, 44, 14),
+                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                self._y_format.format(tick),
+            )
         # x labels
         n = len(self._x)
         xs = [r.left() + (r.width() * i / (n - 1) if n > 1 else r.width() / 2) for i in range(n)]
         p.setFont(_font(8))
-        for i, label in enumerate(self._x):
+        # Keep long streaming series readable: show at most ~10 tick labels.
+        if n <= 11:
+            label_indices = list(range(n))
+        else:
+            step = max(1, math.ceil((n - 1) / 10))
+            label_indices = list(range(0, n, step))
+            if label_indices[-1] != n - 1:
+                label_indices.append(n - 1)
+        for i in label_indices:
+            label = self._x[i]
             p.setPen(QColor(MUTED))
             p.drawText(QRectF(xs[i] - 36, r.bottom() + 8, 72, 16), Qt.AlignmentFlag.AlignHCenter, str(label))
         if self._y_label:
@@ -98,8 +134,8 @@ class LineChart(QWidget):
                 for i, v in enumerate(vals):
                     if not v:
                         continue
-                    yh = r.bottom() - r.height() * min(1.0, max(0.0, float(v.get("ci_high", v["mean"]))))
-                    yl = r.bottom() - r.height() * min(1.0, max(0.0, float(v.get("ci_low", v["mean"]))))
+                    yh = self._y_pos(float(v.get("ci_high", v["mean"])), r)
+                    yl = self._y_pos(float(v.get("ci_low", v["mean"])), r)
                     upper.append(QPointF(xs[i], yh))
                     lower.append(QPointF(xs[i], yl))
                 if upper and lower:
@@ -125,7 +161,7 @@ class LineChart(QWidget):
                 if not v:
                     last = None
                     continue
-                y = r.bottom() - r.height() * min(1.0, max(0.0, float(v["mean"])))
+                y = self._y_pos(float(v["mean"]), r)
                 pt = QPointF(xs[i], y)
                 if last is not None:
                     p.drawLine(last, pt)
@@ -269,7 +305,6 @@ class ScatterChart(QWidget):
             return
         r = QRectF(60, 40 if self._title else 16, max(40, self.width() - 90), max(40, self.height() - 82))
         xs = [max(1e-3, float(pt.get("x_ms", 1))) for pt in self._points]
-        ys = [float(pt.get("y_ndcg", 0)) for pt in self._points]
         xmin, xmax = 10 ** math.floor(math.log10(min(xs))), 10 ** math.ceil(math.log10(max(xs)))
         if xmax <= xmin:
             xmax = xmin * 10

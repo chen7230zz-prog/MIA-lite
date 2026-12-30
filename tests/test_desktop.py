@@ -9,7 +9,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from app.main import MainWindow, PAGES
+from app.main import PAGES, MainWindow
 from app.views.audit import AuditView
 
 
@@ -131,3 +131,66 @@ def test_open_query_from_data(window, qapp):
     audit: AuditView = window._views["audit"]
     assert audit._current_query["query_id"] == "perltqa_0001"
     assert window.stack.currentWidget() is audit
+
+
+def test_audit_live_pause_freezes_and_resumes(window, qapp):
+    window._switch("audit")
+    audit: AuditView = window._views["audit"]
+    audit.budget.setValue(200)
+    original = audit._current_query["query_id"]
+    try:
+        audit.set_live_paused(True)
+        assert audit.live_pause_btn.text() == "继续实时重算"
+        before_budget = audit._payload["overview"]["budget"]
+        audit.budget.setValue(80)
+        qapp.processEvents()
+        assert audit._payload["overview"]["budget"] == before_budget
+        other = "perltqa_0001" if original != "perltqa_0001" else "locomo_0001"
+        assert audit.query_list.select_query(other)
+        qapp.processEvents()
+        assert audit._current_query["query_id"] == original
+        audit.set_live_paused(False)
+        qapp.processEvents()
+        assert audit.live_pause_btn.text() == "暂停实时重算"
+        assert audit._current_query["query_id"] == other
+        assert audit._payload["overview"]["budget"] == 80
+    finally:
+        audit.set_live_paused(False, apply_pending=False)
+        audit.budget.setValue(200)
+        audit.query_list.select_query(original)
+        qapp.processEvents()
+
+
+def test_help_menu_has_usage_and_contact_without_paper(window, qapp):
+    help_menu = next(a.menu() for a in window.menuBar().actions() if a.text() == "帮助")
+    labels = [a.text() for a in help_menu.actions() if a.text()]
+    assert not any("论文" in label for label in labels)
+    assert any("使用说明与联系方式" in label for label in labels)
+    assert any("README" in label for label in labels)
+
+    from app.help import CONTACT_EMAIL, HelpDialog
+
+    dlg = HelpDialog()
+    text = dlg.browser.toPlainText()
+    assert "使用方法" in text
+    assert "联系方式" in text
+    assert CONTACT_EMAIL in text
+    assert "开始实时审计" in text and "暂停" in text and "继续" in text and "停止" in text
+    dlg.close()
+
+
+def test_about_includes_contact_and_no_paper(window, qapp, monkeypatch):
+    captured = {}
+
+    def fake_about(parent, title, text):
+        captured["title"] = title
+        captured["text"] = text
+
+    from PySide6.QtWidgets import QMessageBox
+
+    monkeypatch.setattr(QMessageBox, "about", fake_about)
+    window.show_about()
+    assert "关于 MemAudit-Lite" in captured["title"]
+    assert "chen7230zz@gmail.com" in captured["text"]
+    assert "论文" not in captured["text"]
+

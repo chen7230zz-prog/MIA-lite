@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 TAB_WORDS = [
+    ("实时审计", ("实时审计", "实时", "批量", "realtime", "live")),
     ("方法比较", ("方法比较", "方法对比", "对照", "compare")),
     ("参数与成本", ("参数与成本", "参数", "消融", "成本", "ablation")),
     ("数据与标注", ("数据与标注", "数据", "标注", "data")),
@@ -27,6 +28,7 @@ METHOD_WORDS = [
 ]
 HELP = """可用指令示例：
   识别当前桌面 AI
+  开始实时审计 / 暂停 / 继续 / 停止
   切换到方法比较
   用 BM25，预算 300，审计 lme_0001
   预算 200，K=10，α=0.8，半衰期 30 天
@@ -53,6 +55,21 @@ def parse_commands(text: str) -> list[dict[str, Any]]:
             continue
         if re.search(r"帮助|help|指令|怎么用", low):
             actions.append({"action": "help"})
+            continue
+        if re.search(r"暂停|停一下|pause", low):
+            actions.append({"action": "pause"})
+            continue
+        if re.search(r"^(继续|恢复)|继续.*(审计|实时|运行|批量)|恢复.*(审计|实时|运行|批量)|resume", low):
+            actions.append({"action": "resume"})
+            continue
+        if re.search(r"^(停止|终止|结束)|停止.*(审计|实时|运行|批量)|终止.*(审计|实时|运行|批量)|stop", low):
+            actions.append({"action": "stop"})
+            continue
+        if re.search(
+            r"(开始|启动|运行|执行).*(实时|批量)|(实时|批量).*(开始|启动|运行|执行)",
+            low,
+        ):
+            actions.append({"action": "start_realtime"})
             continue
         # query id + audit
         qids = re.findall(r"\b([a-z]+_\d{4})\b", low)
@@ -93,14 +110,18 @@ def parse_commands(text: str) -> list[dict[str, Any]]:
             continue
         # tab switching (avoid treating a plain audit command as a tab switch)
         if not qids and not any(w in low for w in ("预算", "budget", "条数", "top", "α", "alpha", "半衰期", "half")):
+            switched = False
             for tab, words in TAB_WORDS:
                 if any(w == low or w in low for w in words):
                     if tab == "审计" and re.search(r"(运行|重新|计算|执行|开始)", low):
                         actions.append({"action": "audit"})
                     else:
                         actions.append({"action": "switch", "tab": tab})
+                    switched = True
                     matched = True
                     break
+            if switched:
+                continue
         # audit / recompute
         if re.search(r"(审计|重算|重新计算|运行|计算|应用|执行|audit|run)", low):
             if not any(a["action"] == "audit" for a in actions):
@@ -123,6 +144,10 @@ def describe_actions(actions: list[dict[str, Any]]) -> str:
         "half_life": "设置半衰期",
         "export": "导出报告",
         "audit": "重新审计",
+        "start_realtime": "开始实时审计",
+        "pause": "暂停",
+        "resume": "继续",
+        "stop": "停止",
         "help": "显示帮助",
         "unknown": "未识别指令",
     }

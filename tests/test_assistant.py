@@ -29,6 +29,14 @@ def test_parse_detect_export_help():
     assert assistant.parse_commands("帮助") == [{"action": "help"}]
 
 
+def test_parse_realtime_controls():
+    assert assistant.parse_commands("开始实时审计") == [{"action": "start_realtime"}]
+    assert assistant.parse_commands("暂停") == [{"action": "pause"}]
+    assert assistant.parse_commands("继续实时审计") == [{"action": "resume"}]
+    assert assistant.parse_commands("停止实时审计") == [{"action": "stop"}]
+    assert assistant.parse_commands("切换到实时审计") == [{"action": "switch", "tab": "实时审计"}]
+
+
 def test_detect_desktop_ai_shape():
     result = desktop_ai.detect_desktop_ai()
     assert set(result) >= {"clients", "foreground", "primary", "local_services"}

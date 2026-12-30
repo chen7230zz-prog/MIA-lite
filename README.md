@@ -6,7 +6,7 @@ MemAudit-Lite 是一个离线审计与评测工具，用于记录对话记忆候
 
 ## 1. 运行
 
-Windows 10/11 x64 可使用本仓库 `release/` 下的 `MemAudit-Lite-1.2.0-Setup.zip`，完整解压后双击 `安装 MemAudit-Lite.bat`；脚本会把程序安装到当前用户目录并创建桌面与开始菜单快捷方式，随后自动启动。便携包 `MemAudit-Lite-1.2.0-win64.zip` 解压后，双击 `启动 MemAudit-Lite.bat` 或 `MemAudit-Lite/MemAudit-Lite.exe` 即可运行，无需安装 Python。程序以目录版分发，`MemAudit-Lite.exe` 依赖同目录下的运行库与数据文件；首次启动若被 SmartScreen 提示，核对文件来源后选择“更多信息 → 仍要运行”。GitHub 上的 [Release v1.1.0](https://github.com/chen7230zz-prog/MemAudit-Lite/releases/tag/v1.1.0) 为上一版本快照。
+Windows 10/11 x64 可从 [Release v1.2.0](https://github.com/chen7230zz-prog/MemAudit-Lite/releases/tag/v1.2.0) 下载 `MemAudit-Lite-1.2.0-Setup.zip`，也可使用本仓库 `release/` 下的同名文件；完整解压后双击 `安装 MemAudit-Lite.bat`，脚本会把程序安装到当前用户目录并创建桌面与开始菜单快捷方式，随后自动启动。便携包 `MemAudit-Lite-1.2.0-win64.zip` 解压后，双击 `启动 MemAudit-Lite.bat` 或 `MemAudit-Lite/MemAudit-Lite.exe` 即可运行，无需安装 Python。程序以目录版分发，`MemAudit-Lite.exe` 依赖同目录下的运行库与数据文件；首次启动若被 SmartScreen 提示，核对文件来源后选择“更多信息 → 仍要运行”。GitHub 上的 [Release v1.1.0](https://github.com/chen7230zz-prog/MemAudit-Lite/releases/tag/v1.1.0) 为上一版本快照。
 
 从源码运行（`main.py` 默认审计 `data/dialog.json` 与 `data/memory.json`）：
 

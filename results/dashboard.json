@@ -3,7 +3,7 @@
   "meta": {
     "title": "MIA-lite",
     "subtitle": "面向对话记忆筛选过程的轻量级可观测工具",
-    "generated_at": "2026-12-30T02:42:41+00:00",
+    "generated_at": "2026-12-30T03:31:50+00:00",
     "version": "1.0.0",
     "n_queries": 200,
     "n_pairs": 4000,
@@ -17,11 +17,11 @@
     "human_usability_completed": false,
     "device": "CPU",
     "cuda_available": false,
-    "report_pdf": "/reports/过程报告.pdf",
+    "report_pdf": "/reports/论文.pdf",
     "audit_sample": "/reports/审计报告样例.html",
     "limitations": [
       "主实验使用证据可追溯的银标准标签，不是人工双人标注；未报告人工加权 κ。",
-      "可用性研究仅交付方案、任务界面与量表导出，未招募真实被试，不报告被试结果。",
+      "可用性研究仅提供方案、任务定义与量表；未招募真实被试，未采集结果。",
       "稠密检索在 CPU 上运行；未虚构 GPU 显存数据。",
       "离线审计结果不等同于真实系统在线注入日志；DP 最优仅针对给定评分目标。"
     ]
@@ -6661,7 +6661,7 @@
     "annotation_status": "silver",
     "human_double_annotation": false,
     "weighted_kappa": null,
-    "note": "主实验使用证据可追溯的银标准标签，未招募真实标注员，因此不报告人工加权 κ。标注手册、盲标队列、双人录入与 κ 计算工具已随附，论文阶段需完成真实双标与仲裁。"
+    "note": "主实验使用证据可追溯的银标准标签，未招募真实标注员，因此不报告人工加权 κ。标注手册、盲标队列、双人录入与 κ 计算工具已随附，真实双标与仲裁需在后续完成。"
   },
   "datasets": [
     {
@@ -8539,23 +8539,23 @@
       "path": "/reports/文档索引.md",
       "kind": "md",
       "exists": true,
-      "size": 1395
+      "size": 1682
     },
     {
-      "id": "process_report_pdf",
-      "label": "研究报告（PDF）",
-      "path": "/reports/过程报告.pdf",
+      "id": "paper_pdf",
+      "label": "论文（PDF）",
+      "path": "/reports/论文.pdf",
       "kind": "pdf",
       "exists": true,
-      "size": 2924765
+      "size": 2644238
     },
     {
-      "id": "process_report_docx",
-      "label": "研究报告（DOCX）",
-      "path": "/reports/过程报告.docx",
+      "id": "paper_docx",
+      "label": "论文（DOCX）",
+      "path": "/reports/论文.docx",
       "kind": "docx",
       "exists": true,
-      "size": 1814903
+      "size": 1807237
     },
     {
       "id": "audit_sample_html",
@@ -8579,7 +8579,7 @@
       "path": "/reports/实验数据汇总.xlsx",
       "kind": "xlsx",
       "exists": true,
-      "size": 1926332
+      "size": 1926333
     },
     {
       "id": "project_checklist",
@@ -8587,7 +8587,7 @@
       "path": "/reports/项目清单.md",
       "kind": "md",
       "exists": true,
-      "size": 6058
+      "size": 6057
     },
     {
       "id": "annotation_manual",
@@ -8595,7 +8595,7 @@
       "path": "/reports/标注手册.md",
       "kind": "md",
       "exists": true,
-      "size": 29259
+      "size": 28925
     },
     {
       "id": "quality_checklist",
@@ -8603,7 +8603,7 @@
       "path": "/reports/质量与复现清单.md",
       "kind": "md",
       "exists": true,
-      "size": 9439
+      "size": 9256
     },
     {
       "id": "readme",
@@ -8611,7 +8611,7 @@
       "path": "/README.md",
       "kind": "md",
       "exists": true,
-      "size": 7531
+      "size": 8026
     },
     {
       "id": "usability_protocol",
@@ -8627,7 +8627,7 @@
       "path": "/docs/04_实验方案.md",
       "kind": "md",
       "exists": true,
-      "size": 11083
+      "size": 11008
     },
     {
       "id": "system_design",
@@ -8635,7 +8635,7 @@
       "path": "/docs/02_系统设计与契约.md",
       "kind": "md",
       "exists": true,
-      "size": 15792
+      "size": 15658
     },
     {
       "id": "cost_notes",
@@ -8643,7 +8643,7 @@
       "path": "/docs/09_成本测评说明.md",
       "kind": "md",
       "exists": true,
-      "size": 19994
+      "size": 19771
     },
     {
       "id": "process_log",
@@ -8651,7 +8651,7 @@
       "path": "/docs/08_过程日志.md",
       "kind": "md",
       "exists": true,
-      "size": 4790
+      "size": 4624
     },
     {
       "id": "desktop_design",
@@ -8659,7 +8659,7 @@
       "path": "/docs/10_桌面应用设计.md",
       "kind": "md",
       "exists": true,
-      "size": 2434
+      "size": 2493
     },
     {
       "id": "data_ethics",
@@ -8667,7 +8667,7 @@
       "path": "/docs/07_数据许可与伦理.md",
       "kind": "md",
       "exists": true,
-      "size": 18442
+      "size": 18135
     },
     {
       "id": "annotation_queue",
@@ -10003,7 +10003,7 @@
   "study": {
     "status": "not_conducted",
     "protocol_path": "docs/05_可用性研究方案.md",
-    "note": "仅交付方案、任务界面与量表导出；不报告未实施的人员数据。"
+    "note": "仅提供方案、任务定义与量表；未实施被试研究。"
   },
   "benchmark": {
     "primary": "data/processed/benchmark_primary.jsonl",

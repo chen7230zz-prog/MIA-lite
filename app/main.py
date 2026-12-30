@@ -103,8 +103,8 @@ class MainWindow(QMainWindow):
         a_readme = QAction("打开 README", self)
         a_readme.triggered.connect(lambda: self._open_path(backend.ROOT / "README.md"))
         m_help.addAction(a_readme)
-        a_report = QAction("打开研究报告", self)
-        a_report.triggered.connect(lambda: self._open_path(backend.resolve("reports/过程报告.pdf")))
+        a_report = QAction("打开论文", self)
+        a_report.triggered.connect(lambda: self._open_path(backend.resolve("reports/论文.pdf")))
         m_help.addAction(a_report)
         a_index = QAction("打开文件说明", self)
         a_index.triggered.connect(lambda: self._open_path(backend.ROOT / "FILE_INDEX.md"))
@@ -214,7 +214,7 @@ class MainWindow(QMainWindow):
             "面向对话记忆筛选过程的轻量级可观测工具<br><br>"
             f"数据：{meta.get('n_queries', 0)} 题，{meta.get('n_pairs', 0):,} 候选对，{meta.get('n_methods', 0)} 种方法<br>"
             "运行方式：本地离线桌面程序（PySide6），不启动网络服务。<br><br>"
-            "主实验标签为证据可追溯的银标准标签；人工双标与可用性被试尚未实施。详见研究报告。",
+            "主实验标签为证据可追溯的银标准标签；人工双标与可用性被试尚未实施。详见随附论文。",
         )
 
     def _restore_state(self) -> None:

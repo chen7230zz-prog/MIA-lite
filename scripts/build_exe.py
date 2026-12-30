@@ -1,10 +1,10 @@
 #!/usr/bin/env python
-"""Build the standalone Windows desktop executable with PyInstaller.
+"""Build the MIA-lite desktop program in directory mode.
 
-Outputs:
-    dist/MIA-lite.exe               one-file windowed executable
-    release/MIA-lite.exe            copy of the built executable
-    release/MIA-lite-<version>-win64.zip  exe + quick-start documents
+A directory build is used instead of a one-file executable so that startup
+does not depend on extracting a bundled runtime into the system temporary
+directory.  The output folder can be zipped for portable use or packaged by
+``scripts/build_installer.py``.
 """
 from __future__ import annotations
 
@@ -26,6 +26,18 @@ def add(src: str, dest: str) -> list[str]:
         print(f"[warn] missing bundle input: {src}")
         return []
     return ["--add-data", f"{p};{dest}"]
+
+
+QUICK_START = """MIA-lite 1.1.0（Windows x64）
+
+1. 双击 MIA-lite.exe 启动程序；无需 Python，不启动网络服务。
+2. 窗口顶部为菜单栏、工具栏与五个页签：审计、方法比较、参数与成本、数据与标注、文档与结果。
+3. 审计页可切换查询、方法、B、K、α、H；点击候选行查看评分构成与淘汰原因。
+4. 文件 → 打开审计输入：选择 dialog.json 与 memory.json 可运行离线审计。
+5. 首次启动如被 SmartScreen 提示，请核对来源后选择“更多信息 → 仍要运行”。
+
+数据：200 题，4,000 候选对；7 种方法；CPU 成本测量；主实验使用银标准标签。
+"""
 
 
 def main() -> int:
@@ -54,7 +66,7 @@ def main() -> int:
         ("docs", "docs"),
         ("README.md", "."),
         ("FILE_INDEX.md", "."),
-        ("reports/过程报告.pdf", "reports"),
+        ("reports/论文.pdf", "reports"),
         ("reports/文档索引.md", "reports"),
         ("reports/项目清单.md", "reports"),
         ("reports/标注手册.md", "reports"),
@@ -64,13 +76,15 @@ def main() -> int:
     ]:
         adds += add(rel, dest)
 
+    dist_root = ROOT / ("dist_debug" if args.console else "dist")
     cmd = [
         PY, "-m", "PyInstaller",
         "--noconfirm", "--clean" if args.clean else "--noconfirm",
-        "--onefile", "--console" if args.console else "--windowed",
+        "--onedir",
+        "--console" if args.console else "--windowed",
         "--name", args.name,
         "--icon", str(ROOT / "app" / "assets" / "mia-lite.ico"),
-        "--distpath", str(ROOT / ("dist_debug" if args.console else "dist")),
+        "--distpath", str(dist_root),
         "--workpath", str(ROOT / "build" / "pyinstaller"),
         "--specpath", str(ROOT / "build"),
         "--paths", str(ROOT / "src"),
@@ -101,29 +115,41 @@ def main() -> int:
     if proc.returncode != 0:
         print("PyInstaller failed", file=sys.stderr)
         return proc.returncode
-    exe = ROOT / "dist" / "MIA-lite.exe"
+
+    built_dir = dist_root / args.name
+    exe = built_dir / f"{args.name}.exe"
     if not exe.exists():
-        print("exe not produced", file=sys.stderr)
+        print(f"exe not produced: {exe}", file=sys.stderr)
         return 1
+    if args.console:
+        print(f"debug exe: {exe} ({exe.stat().st_size / 1e6:.1f} MB); folder {built_dir}")
+        return 0
+
     rel = ROOT / "release"
     rel.mkdir(exist_ok=True)
-    if args.console:
-        target = rel / "MIA-lite-debug.exe"
-    else:
-        target = rel / "MIA-lite.exe"
-    shutil.copyfile(exe, target)
-    print(f"exe: {target} ({target.stat().st_size / 1e6:.1f} MB)")
-    if (not args.no_zip) and (not args.console):
+    target = rel / args.name
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(built_dir, target)
+    for name in ("README.md", "FILE_INDEX.md"):
+        src = ROOT / name
+        if src.exists():
+            shutil.copyfile(src, target / name)
+    (target / "使用说明.txt").write_text(QUICK_START, encoding="utf-8")
+    exe_size = exe.stat().st_size / 1e6
+    total_size = sum(p.stat().st_size for p in target.rglob("*") if p.is_file()) / 1e6
+    print(f"app folder: {target} ({total_size:.1f} MB; exe {exe_size:.1f} MB)")
+
+    if not args.no_zip:
         zpath = rel / f"MIA-lite-{APP_VERSION}-win64.zip"
         with zipfile.ZipFile(zpath, "w", compression=zipfile.ZIP_DEFLATED) as z:
-            z.write(target, "MIA-lite.exe")
-            for name in ["README.md", "FILE_INDEX.md"]:
-                if (ROOT / name).exists():
-                    z.write(ROOT / name, name)
-            for name in ["文档索引.md", "项目清单.md", "质量与复现清单.md"]:
-                if (ROOT / "reports" / name).exists():
-                    z.write(ROOT / "reports" / name, f"docs/{name}")
-            z.writestr("快速开始.txt", "MIA-lite（Windows x64）\n\n1. 双击 MIA-lite.exe；无需 Python，不启动网络服务。\n2. 窗口顶部为菜单栏、工具栏与五个页签：审计、方法比较、参数与成本、数据与标注、文档与结果。\n3. 审计页可切换查询、方法、B、K、α、H；点击候选行查看评分构成与淘汰原因。\n4. 文件 → 打开审计输入：选择 dialog.json 与 memory.json 运行离线审计。\n5. 首次启动如被 SmartScreen 提示，请核对来源后选择“更多信息 → 仍要运行”。\n\n数据：200 题，4,000 候选对；7 种方法；CPU 成本测量；主实验标签为银标准标签。\n")
+            for p in sorted(target.rglob("*")):
+                if p.is_file():
+                    z.write(p, Path("MIA-lite") / p.relative_to(target))
+            z.writestr(
+                "启动 MIA-lite.bat",
+                '@echo off\r\nstart "" "%~dp0MIA-lite\\MIA-lite.exe"\r\n',
+            )
         print(f"zip: {zpath} ({zpath.stat().st_size / 1e6:.1f} MB)")
     return 0
 

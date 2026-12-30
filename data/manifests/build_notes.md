@@ -44,7 +44,7 @@
    - 3 个角色的 `social_relationship` 以 Python-repr 字符串存储（上游序列化问题），用 `ast.literal_eval` 安全解析（各 9 条关系）。
    - `Reference Memory` 无法映射到现有记忆单元的 QA 不进入抽样：Cao Lili 的 7 条 events（`25_0_2` 不存在）、Yang Wei 的 4 条 social（`8_2` 不存在）。
    - 角色排除：`dragon beautiful`（32 个 QA 角色之一，但 `perltmem_en_v2.json` 无记录）；`Chen Zhi`（候选池在 64/48/36/32 下分别为 35/38/44/46，均 <200）。最终 30 个可用角色全部覆盖（50 题，每角色 ≤2）。
-   - 时间：事件 `Creation Time` 仅月/年时按期间首日归一化并记录 `creation_time_precision`；叙述性/不可解析值 → `created_at=null`；4 个畸形对话时间戳（`20XX-...`/`YYYY-...`）→ `null`；不伪造日期。时间基准 = 该角色所有可解析事件/对话时间最大值 + 1 天。
+   - 时间：事件 `Creation Time` 仅月/年时按期间首日归一化并记录 `creation_time_precision`；叙述性/不可解析值 → `created_at=null`；4 个畸形对话时间戳（`20XX-...`/`YYYY-...`）→ `null`；不推测日期。时间基准 = 该角色所有可解析事件/对话时间最大值 + 1 天。
 5. **LoCoMo**：
    - 证据字段含畸形字符串（如 `D8:6; D9:17`、`D:11:26`、`D 4`）；用正则拆分/规范化，丢弃无法解析或不存在的 `dia_id`；仅当 ≥1 个证据 `dia_id` 可解析到实际 turn 时该题可抽样。因此 conv-26 的 2 道 category-3 题与 conv-50 的 2 道 category-3 题（无证据）不参与抽样。
    - 时间基准 = 对话中最后一个 `session_<n>_date_time`（含无已发布 turn 的仅日期会话，如 conv-26 的 session_35）+ 1 天。

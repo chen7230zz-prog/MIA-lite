@@ -1,12 +1,12 @@
 # MIA-lite：面向对话记忆筛选过程的轻量级可观测工具
 
-本科毕业设计程序部分（兰州工商学院，张宸，20230742146）。本仓库包含桌面程序、核心算法库、三数据集评测基准、对照实验、统计结果、研究报告与复现脚本；学位论文正文不在此仓库中。
+MIA-lite 是一个离线审计与评测工具，用于记录对话记忆候选的评分构成、Token 消耗、排序位置、入选状态与淘汰原因。仓库包含桌面程序、算法库、三数据集评测基准、对照实验、统计结果、论文与复现脚本。
 
-MIA-lite 用关键词与时间衰减的复合评分对候选记忆排序，在 Token 预算和条数上限下执行贪心装入，并为每条候选记录评分构成、Token 消耗、排名、入选或淘汰原因。程序为 PySide6 桌面应用，不启动 Web 服务，不调用在线模型。
+工具使用关键词重叠与时间衰减的复合评分对候选记忆排序，在 Token 预算和条数上限下执行贪心装入，并为每条候选记录评分构成、Token 消耗、排名、入选或淘汰原因。程序为 PySide6 桌面应用，不启动 Web 服务，不调用在线模型。
 
 ## 1. 运行
 
-Windows 10/11 x64 可直接从 [Release v1.1.0](https://github.com/chen7230zz-prog/MIA-lite/releases/tag/v1.1.0) 下载 `MIA-lite.exe` 后双击运行，无需安装 Python。首次运行若被 SmartScreen 提示，核对文件来源后选择“更多信息 → 仍要运行”。
+Windows 10/11 x64 可从 [Release v1.1.0](https://github.com/chen7230zz-prog/MIA-lite/releases/tag/v1.1.0) 下载 `MIA-lite-1.1.0-Setup.zip`，完整解压后双击 `安装 MIA-lite.bat`；脚本会把程序安装到当前用户目录并创建桌面与开始菜单快捷方式，随后自动启动。便携包 `MIA-lite-1.1.0-win64.zip` 解压后，双击 `启动 MIA-lite.bat` 或 `MIA-lite/MIA-lite.exe` 即可运行，无需安装 Python。程序以目录版分发，`MIA-lite.exe` 依赖同目录下的运行库与数据文件；首次启动若被 SmartScreen 提示，核对文件来源后选择“更多信息 → 仍要运行”。
 
 从源码运行：
 
@@ -29,7 +29,7 @@ Windows 10/11 x64 可直接从 [Release v1.1.0](https://github.com/chen7230zz-pr
 | 方法比较 | 7 种方法的 nDCG@10、Recall@10、Precision@10 等指标；预算敏感性曲线；分数据集结果；Wilcoxon 配对检验与 Holm 校正 |
 | 参数与成本 | α×H 网格消融、单因素对照、关键词变体；CPU 运行成本表与成本—精度散点 |
 | 数据与标注 | 数据集构成、候选池规模、0/1/2 标签分布、查询浏览器 |
-| 文档与结果 | 报告与数据文件清单；文件说明与 README；测试与复现状态 |
+| 文档与结果 | 论文与数据文件清单；文件说明与 README；测试与复现状态 |
 
 快捷键：`Ctrl+O` 打开输入文件，`Ctrl+E` 导出当前审计，`Ctrl+1`–`Ctrl+5` 切换页签，`Ctrl+Q` 退出。
 
@@ -43,7 +43,7 @@ Windows 10/11 x64 可直接从 [Release v1.1.0](https://github.com/chen7230zz-pr
 
 主基准共 200 题（LoCoMo 50、LongMemEval-S 100、PerLTQA v2 50），每题 20 条候选，共 4,000 对；各题完整候选池为 232–2,308 条，全池共 260,690 对。标签采用证据可追溯的银标准：`evidence_grounded_silver_v1`，0/1/2 的数量为 2,728/533/739。主集 20 条由直接证据、同会话上下文、BM25 高排名负例与随机候选组成。
 
-对照方法为 Random、Recency、Keyword、BM25、Contriever、BGE-M3 与 MIA-lite。主实验使用 5 折交叉验证，MIA-lite 与 BM25 的参数只在训练折选择；评价指标包括 Precision@10、Recall@10、nDCG@10（定义见研究报告 §4.4）、预算利用率、相关记忆淘汰率和不相关入选比例。统计检验为双侧 Wilcoxon 符号秩检验、Cliff's δ、1,000 次 bootstrap 95% 置信区间与 Holm 校正。
+对照方法为 Random、Recency、Keyword、BM25、Contriever、BGE-M3 与 MIA-lite。主实验使用 5 折交叉验证，MIA-lite 与 BM25 的参数只在训练折选择；评价指标包括 Precision@10、Recall@10、nDCG@10（定义见论文）、预算利用率、相关记忆淘汰率和不相关入选比例。统计检验为双侧 Wilcoxon 符号秩检验、Cliff's δ、1,000 次 bootstrap 95% 置信区间与 Holm 校正。
 
 ## 4. 主要结果（B=200，K=10，n=200）
 
@@ -63,7 +63,7 @@ Windows 10/11 x64 可直接从 [Release v1.1.0](https://github.com/chen7230zz-pr
 - 贪心装入相对评分目标的 DP 参照，平均损失 5.63%，中位 0.11%，P95 20.70%，Jaccard 0.649。DP 最优仅针对给定评分。
 - α×H 消融中 α=0.9、H=7 的 nDCG@10 为 0.439；IDF 与长度归一变体为 0.447，该变体为探索性结果，未做交叉验证和全池验证。
 
-上述结果来自 `results/` 下的脚本输出。完整方法、数据构造、统计表、效度威胁与限制见 [reports/过程报告.pdf](reports/过程报告.pdf)。
+上述结果来自 `results/` 下的脚本输出。方法、数据构造、统计表、效度威胁与限制见 [reports/论文.pdf](reports/论文.pdf)。
 
 ## 5. 复现
 
@@ -74,31 +74,33 @@ python scripts\check_repro.py
 python scripts\build_dashboard.py
 ```
 
-`run_all.py --skip-download` 依次处理数据构建、稠密分数、主实验、消融、全池、成本、统计、图表、报告和桌面数据。原始数据与模型权重因体积较大未收入仓库：`python scripts/download_data.py` 可获取数据并校验哈希；稠密模型需按 `results/dense/README.md` 放置在 `models/` 下。随机种子、文件哈希与运行清单记录在 `data/manifests/` 与各结果目录的 `run_manifest.json`。
+当前检查结果：pytest 113 项通过，覆盖率 78.9%；`scripts/check_repro.py` 31/31 项通过。GPU 未测量；人工双标与可用性被试研究未实施。
+
+`run_all.py --skip-download` 依次处理数据构建、稠密分数、主实验、消融、全池、成本、统计、图表、论文和桌面数据。原始数据与模型权重因体积较大未收入仓库：`python scripts/download_data.py` 可获取数据并校验哈希；稠密模型需按 `results/dense/README.md` 放置在 `models/` 下。随机种子、文件哈希与运行清单记录在 `data/manifests/` 与各结果目录的 `run_manifest.json`。
 
 ## 6. 目录
 
 ```
 app/          PySide6 桌面程序（入口、主题、表格、图表与五个页签）
-src/mia_lite/ 核心库：校验、分词、评分、装入、DP、BM25、审计、指标、统计、稠密、实验与数据管线
-scripts/      数据构建、实验、绘图、报告、程序打包与一致性检查
+src/mia_lite/ 算法库：校验、分词、评分、装入、DP、BM25、审计、指标、统计、稠密、实验与数据管线
+scripts/      数据构建、实验、绘图、论文、程序打包与一致性检查
 tests/        pytest 测试
 data/         处理后的基准、标签、清单与样例；raw/ 不入库
 results/      main、ablation、fullpool、dense、cost、stats、tables、figures 与 dashboard.json
-docs/         需求、设计、标注手册、实验方案、可用性方案、质量检查、许可与过程日志
-reports/      研究报告（PDF/DOCX/HTML/MD）、审计报告样例、数据汇总、截图与文档索引
-release/      MIA-lite.exe 及压缩包（同时作为 GitHub Release 资产）
+docs/         范围与需求、系统设计、标注手册、实验方案、可用性方案、质量检查、许可与实现记录
+reports/      论文（PDF/DOCX/HTML/MD）、审计报告样例、数据汇总、截图与文档索引
+release/      安装包、目录版程序与压缩包（GitHub Release 资产）
 ```
 
 逐项说明见 [FILE_INDEX.md](FILE_INDEX.md)。
 
 ## 7. 限制
 
-1. 主实验标签是依据证据文本构造的银标准标签；尚未实施双人独立标注、仲裁和加权 κ 检验。标注手册、盲标队列与 κ 工具已提供，`docs/05_可用性研究方案.md` 与人工标注协议可用于后续工作。
-2. 未招募可用性研究被试，未采集 SUS、NASA-TLX、完成时间与正确率。
+1. 主实验标签是依据证据文本构造的银标准标签；尚未实施双人独立标注、仲裁和加权 κ 检验。人工标注协议见 `docs/03_标注手册.md`，盲标队列与 κ 工具已提供。
+2. 未招募可用性研究被试，未采集 SUS、NASA-TLX、完成时间与正确率；研究方案见 `docs/05_可用性研究方案.md`。
 3. 实验在单台 CPU 机器上完成，未测量 GPU 显存与 GPU 延迟；稠密方法的成本结论限于缓存语料、20 条候选的场景。
 4. 全池实验只运行了词法方法。主集 20 条包含 BM25 高排名负例，可能对词法方法有利。
-5. 学位论文正文尚未撰写，本仓库为程序与实验材料。
+5. 研究结论与限制的完整讨论见 [reports/论文.pdf](reports/论文.pdf)。
 
 ## 8. 许可与引用
 

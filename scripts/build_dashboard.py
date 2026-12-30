@@ -513,14 +513,14 @@ def build_dashboard(root: Path) -> dict[str, Any]:
         "weighted_kappa": None,
         "note": (
             "主实验使用证据可追溯的银标准标签，未招募真实标注员，因此不报告人工加权 κ。"
-            "标注手册、盲标队列、双人录入与 κ 计算工具已随附，论文阶段需完成真实双标与仲裁。"
+            "标注手册、盲标队列、双人录入与 κ 计算工具已随附，真实双标与仲裁需在后续完成。"
         ),
     }
 
     docs_spec = [
         ("delivery_notes", "文档索引", "reports/文档索引.md", "md"),
-        ("process_report_pdf", "研究报告（PDF）", "reports/过程报告.pdf", "pdf"),
-        ("process_report_docx", "研究报告（DOCX）", "reports/过程报告.docx", "docx"),
+        ("paper_pdf", "论文（PDF）", "reports/论文.pdf", "pdf"),
+        ("paper_docx", "论文（DOCX）", "reports/论文.docx", "docx"),
         ("audit_sample_html", "审计报告样例（HTML）", "reports/审计报告样例.html", "html"),
         ("audit_sample_pdf", "审计报告样例（PDF）", "reports/审计报告样例.pdf", "pdf"),
         ("experiment_workbook", "实验数据汇总（XLSX）", "reports/实验数据汇总.xlsx", "xlsx"),
@@ -601,13 +601,13 @@ def build_dashboard(root: Path) -> dict[str, Any]:
         "human_usability_completed": False,
         "device": device,
         "cuda_available": cuda_available,
-        "report_pdf": "/reports/过程报告.pdf" if (root / "reports" / "过程报告.pdf").exists() else None,
+        "report_pdf": "/reports/论文.pdf" if (root / "reports" / "论文.pdf").exists() else None,
         "audit_sample": "/reports/审计报告样例.html"
         if (root / "reports" / "审计报告样例.html").exists()
         else None,
         "limitations": [
             "主实验使用证据可追溯的银标准标签，不是人工双人标注；未报告人工加权 κ。",
-            "可用性研究仅交付方案、任务界面与量表导出，未招募真实被试，不报告被试结果。",
+            "可用性研究仅提供方案、任务定义与量表；未招募真实被试，未采集结果。",
             f"稠密检索在 {device} 上运行；未虚构 GPU 显存数据。",
             "离线审计结果不等同于真实系统在线注入日志；DP 最优仅针对给定评分目标。",
         ],
@@ -645,7 +645,7 @@ def build_dashboard(root: Path) -> dict[str, Any]:
             "study": {
                 "status": "not_conducted",
                 "protocol_path": "docs/05_可用性研究方案.md",
-                "note": "仅交付方案、任务界面与量表导出；不报告未实施的人员数据。",
+                "note": "仅提供方案、任务定义与量表；未实施被试研究。",
             },
             "benchmark": {
                 "primary": "data/processed/benchmark_primary.jsonl",

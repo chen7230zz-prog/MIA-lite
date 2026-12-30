@@ -19,7 +19,7 @@
 | 文件 | 用途 |
 |---|---|
 | `app/main.py` | 程序入口；主窗口、菜单、工具栏、五个页签、状态栏、快捷键、截图与自检模式 |
-| `app/backend.py` | 进程内数据访问：读取基准、稠密分数、报告路径，调用审计接口 |
+| `app/backend.py` | 进程内数据访问：读取基准、稠密分数、论文路径，调用审计接口 |
 | `app/theme.py` | 浅色 Qt 调色板、样式表与图表配色 |
 | `app/widgets.py` | 查询列表、键值行、指标标签与分隔线 |
 | `app/charts.py` | QPainter 图表：预算折线、α×H 热力图、成本—精度散点 |
@@ -30,7 +30,7 @@
 | `app/views/reports.py` | 文档与结果页：文档清单、README 与文件说明、复现状态 |
 | `app/assets/` | 程序图标资源 |
 
-## `src/mia_lite/` 核心库
+## `src/mia_lite/` 算法库
 
 | 文件 | 用途 |
 |---|---|
@@ -79,10 +79,12 @@
 | `run_stats.py` | 统计检验与汇总 |
 | `make_tables.py`、`make_figures.py` | 生成表与图 |
 | `build_audit_sample.py` | 生成真实与边缘情形审计样例 |
-| `build_report.py` | 由结果与 `reports/过程报告.md` 生成 HTML、DOCX、PDF 与数据汇总工作簿 |
+| `build_report.py` | 由结果与 `reports/论文.md` 生成 HTML、DOCX、PDF 与数据汇总工作簿 |
 | `build_dashboard.py` | 生成桌面程序使用的 `results/dashboard.json` |
-| `build_exe.py` | 用 PyInstaller 打包 `release/MIA-lite.exe` 与压缩包 |
-| `run_all.py` | 按顺序执行数据、实验、图、报告与桌面数据步骤 |
+| `build_exe.py` | 用 PyInstaller 生成目录版程序 `release/MIA-lite/` 与便携压缩包 |
+| `build_setup_zip.py` | 生成 `release/MIA-lite-1.1.0-Setup.zip` 安装包 |
+| `installer/` | 安装包内的安装脚本、快捷方式/卸载脚本与安装说明 |
+| `run_all.py` | 按顺序执行数据、实验、图、论文与桌面数据步骤 |
 | `check_repro.py` | 检查哈希、数量与关键产物一致性 |
 | `pdf_utils.py` | PDF 页数与文本检查辅助 |
 
@@ -131,16 +133,17 @@
 | `08_过程日志.md` | 数据、实现与实验中的决定和偏差记录 |
 | `09_成本测评说明.md` | 计时口径、组件与结果解释 |
 | `10_桌面应用设计.md` | 桌面程序的界面结构、控件与配色说明 |
-| `source/` | 开题报告 PDF |
 
 ## `reports/` 与 `release/`
 
-- `reports/过程报告.*`：研究报告的 PDF、DOCX、HTML 与 Markdown 源文件。
+- `reports/论文.*`：论文的 PDF、DOCX、HTML 与 Markdown 源文件。
 - `reports/审计报告样例*`：真实查询与边缘情形审计样例。
 - `reports/实验数据汇总.xlsx`：多工作表数据汇总。
-- `reports/项目清单.md`、`质量与复现清单.md`、`标注手册.md`：与 `docs/` 对应的报告副本。
-- `reports/文档索引.md`：报告目录说明。
+- `reports/项目清单.md`、`质量与复现清单.md`、`标注手册.md`：与 `docs/` 对应的副本。
+- `reports/文档索引.md`：`reports/` 目录说明。
 - `reports/figures/`、`reports/screenshots/`：图与界面截图。
 - `reports/_reference.docx`：DOCX 转换模板。
-- `release/MIA-lite.exe`：Windows 单文件程序（不进入 Git 历史，作为 Release 资产）。
-- `release/MIA-lite-1.1.0-win64.zip`、`release/MIA-lite-1.1.0-source.zip`：程序包与源码包（Release 资产）。
+- `release/MIA-lite-1.1.0-Setup.zip`：Windows 安装包，安装目录版程序并创建桌面、开始菜单快捷方式（Release 主资产）。
+- `release/MIA-lite/`：目录版程序（`MIA-lite.exe` 与运行库、数据文件）。
+- `release/MIA-lite-1.1.0-win64.zip`：便携目录版压缩包，解压后运行 `启动 MIA-lite.bat` 或 `MIA-lite/MIA-lite.exe`。
+- `release/MIA-lite-1.1.0-source.zip`：源码包。

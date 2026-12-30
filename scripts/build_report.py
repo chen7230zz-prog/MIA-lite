@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Build the process report deliverables: DOCX/PDF/HTML, XLSX, copies, audit sample.
 
-The report source is ``reports/过程报告.md`` (written from the generated tables
+The report source is ``reports/论文.md`` (written from the generated tables
 and digest).  This script never invents numbers: it only converts, packages and
 copies artefacts that already exist.
 """
@@ -103,7 +103,7 @@ def markdown_to_html(md_path: Path, html_path: Path) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MIA-lite 研究对照与过程报告</title>
+<title>MIA-lite：面向对话记忆筛选过程的轻量级可观测工具</title>
 <style>{REPORT_CSS}</style>
 </head>
 <body>
@@ -290,7 +290,7 @@ def build_xlsx(out_path: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--md", default=str(ROOT / "reports" / "过程报告.md"))
+    parser.add_argument("--md", default=str(ROOT / "reports" / "论文.md"))
     parser.add_argument("--skip-pdf", action="store_true")
     parser.add_argument("--skip-docx", action="store_true")
     args = parser.parse_args()
@@ -334,18 +334,18 @@ def main() -> int:
     if not md_path.exists():
         print(f"report markdown not found: {md_path}")
         return 1
-    html_path = reports / "过程报告.html"
+    html_path = reports / "论文.html"
     markdown_to_html(md_path, html_path)
     print(f"html written: {html_path}")
     if not args.skip_pdf:
-        pdf_path = reports / "过程报告.pdf"
+        pdf_path = reports / "论文.pdf"
         ok = html_to_pdf(html_path, pdf_path)
         print(f"pdf: {ok} ({pdf_path.stat().st_size if pdf_path.exists() else 0} bytes)")
     if not args.skip_docx:
         ref = reports / "_reference.docx"
         build_reference_docx(ref)
-        ok = markdown_to_docx(md_path, reports / "过程报告.docx", ref)
-        print(f"docx: {ok} ({(reports / '过程报告.docx').stat().st_size if (reports / '过程报告.docx').exists() else 0} bytes)")
+        ok = markdown_to_docx(md_path, reports / "论文.docx", ref)
+        print(f"docx: {ok} ({(reports / '论文.docx').stat().st_size if (reports / '论文.docx').exists() else 0} bytes)")
     print("report build complete")
     return 0
 

@@ -563,7 +563,7 @@ def main() -> int:
 | `fig_error_composition.png` | 候选决策构成（B=200, K=10） | `results/main/per_query.csv` |
 | `fig_k_sensitivity.png` | K=5/10/20 敏感性 | `results/main/k_sensitivity.csv` |
 
-图中文字使用英文以避免字体缺失；中文题注见过程报告。所有图由 `scripts/make_figures.py` 从结果文件生成，未手工改数。
+图中文字使用英文以避免字体缺失；中文题注见论文。所有图由 `scripts/make_figures.py` 从结果文件生成，未手工改数。
 """
     (out / "README.md").write_text(captions, encoding="utf-8")
     print(f"figures written to {out}")

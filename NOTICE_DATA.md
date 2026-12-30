@@ -9,6 +9,6 @@
 | PerLTQA v2 | Elvin-Yiming-Du/PerLTQA（`Dataset/en_v2`） | CC BY-NC 4.0 | 非商业、署名；本实验排除无记忆记录/候选池不足角色的题 |
 
 - 原始数据**不进入本仓库**：`data/raw/` 与 `models/` 由 `.gitignore` 排除，使用 `scripts/download_data.py` 下载并校验 SHA-256；数据来源/版本/哈希/许可证据见 `data/manifests/` 与 `docs/07_数据许可与伦理.md`。
-- `benchmark_full.jsonl`（约 174MB）因 GitHub 单文件限制不进入仓库；可用脚本从原始数据重建；主基准（3MB）、标签与统计已随仓库提供。
-- 引用：请同时引用 LoCoMo、LongMemEval、PerLTQA 原文（见过程报告参考文献）及本项目的引用说明。
-- 非商业研究用途；公开再分发派生数据前请核对上游许可，尤其是 CC BY-NC 条款。联系人/维护者请在论文/项目主页补充。
+- `benchmark_full.jsonl`（约 174MB）因体积较大不进入仓库；可用脚本从原始数据重建；主基准（3MB）、标签与统计已随仓库提供。
+- 引用：请同时引用 LoCoMo、LongMemEval、PerLTQA 原文（见论文参考文献）及本项目的引用说明。
+- 非商业研究用途；公开再分发派生数据前请核对上游许可，尤其是 CC BY-NC 条款。维护与引用信息以仓库主页为准。

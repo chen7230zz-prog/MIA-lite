@@ -102,8 +102,8 @@ def main() -> int:
         "results/fullpool/fullpool_summary.csv",
         "results/cost/cost_summary.csv",
         "results/dashboard.json",
-        "reports/过程报告.pdf",
-        "reports/过程报告.docx",
+        "reports/论文.pdf",
+        "reports/论文.docx",
         "reports/实验数据汇总.xlsx",
         "reports/审计报告样例.html",
         "reports/审计报告样例.pdf",
@@ -111,7 +111,7 @@ def main() -> int:
         check(f"{name} exists", (ROOT / name).exists())
 
     # Report figures referenced exist
-    report = ROOT / "reports" / "过程报告.md"
+    report = ROOT / "reports" / "论文.md"
     if report.exists():
         import re
 

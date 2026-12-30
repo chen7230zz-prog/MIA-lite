@@ -1,9 +1,9 @@
 # 桌面程序截图
 
-采集方式：
+采集方式（在仓库根目录执行）：
 
 ```powershell
-.\release\MIA-lite.exe --screenshot-dir reports\screenshots
+.\release\MIA-lite\MIA-lite.exe --screenshot-dir reports\screenshots
 ```
 
 窗口逻辑尺寸 1320×840，高 DPI 下截图为 1980×1260。界面为 Qt 标准菜单栏、工具栏、页签、分组框、网格表格与状态栏；配色为浅灰背景、白色内容区和低饱和度图表色。数据来自 `results/dashboard.json`（7 种方法、200 题、4,000 对）。
@@ -17,4 +17,4 @@
 | `04_data.png` | 数据与标注页：数据概览、标注说明、数据集表、标签分布与查询浏览器 |
 | `05_reports.png` | 文档与结果页：复现状态、文档清单、README 与文件说明 |
 
-界面说明见 `docs/10_桌面应用设计.md`。截图由打包程序生成；本次未做人工目视审阅，排版检查依据 Qt 控件几何与截图尺寸。
+界面说明见 `docs/10_桌面应用设计.md`。截图由打包后的程序生成。
